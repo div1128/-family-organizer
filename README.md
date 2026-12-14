@@ -1,0 +1,19 @@
+# Family organizer
+
+A private family board for a wall tablet and phones: daily tasks with streaks and stars, rewards,
+a month/week calendar with Hijri dates, shared lists, reminders, a timer, and English/Arabic.
+
+Each family gets its own private board. Families need an **invite code** to create a board, and
+their devices join with the board's **family code**. Data is stored in Google Firebase (Firestore).
+
+## Setup
+1. **Firebase**: create a project → enable **Authentication → Anonymous** → create a **Firestore** database
+   (production mode) → paste `firestore.rules` into the Rules tab and publish.
+2. **Config**: in `index.html`, replace `window.FO_CONFIG = null;` with your Firebase web config object.
+3. **Authorized domain**: Firebase → Authentication → Settings → Authorized domains → add `div1128.github.io`.
+4. **Invites**: Firestore → collection `invites` → one document per family, ID = the invite code
+   (lowercase letters and numbers), with a `note` field. Each invite works once.
+
+Until step 2 is done, the app runs in "this device only" mode (saved in the browser, no sync).
+
+Never commit family backups or other family data to this repository – it is public.
