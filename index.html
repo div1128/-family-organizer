@@ -595,7 +595,7 @@ function setupDict(){if(!dict){$('#aiMic').hidden=true;return}$('#aiMic').hidden
   $('#aiMic').addEventListener('click',()=>{if(dictOn){dict.stop().catch(()=>{});return}base=$('#aiIn').value.trim();dict.start().catch(e=>{if(e&&e.code==='not_granted')$('#aiMic').hidden=true})})}
 $('#aiPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!smp)return;const out=$('#aiOut');out.className='out on';out.textContent=t('readingPhoto');pending=null;$('#aiGo').disabled=true;
   try{const img=await shrink(f,1600);const r=await smp.json(`Read the attached photo (it may be a school circular, invitation, timetable, appointment card, medicine label or shopping list) and turn what is clearly in it into organizer items for this family. ${ctx()} Resolve dates against today. Use member ids from the list, or "" if unclear. Return JSON only: {"events":[{"title","date":"YYYY-MM-DD","time":"HH:MM or empty","member","remindMinutesBefore":60 for appointments, -1 for none}],"items":[{"list":"existing list id or new list name","text","member","remind":"YYYY-MM-DDTHH:MM or empty"}],"habits":[{"title","member","days":[0-6, 0=Sunday],"time":"HH:MM or empty"}]}`,{images:[img]});
-    setAi('quick');pending={m:'quick',r};showResult('quick',r)}catch(err){out.className='out on';out.textContent=t(err&&err.code==='rate_limited'?'busy':err&&err.code==='not_granted'?'off':'wrong');if(err&&err.message){const d=document.createElement('div');d.className='mute';d.style.cssText='font-size:12px;margin-top:6px;word-break:break-word';d.textContent=String(err.message).slice(0,240)+' · '+(window.FO_BUILD||'');out.appendChild(d)}}finally{$('#aiGo').disabled=false}});
+    setAi('quick');out.className='out on';pending={m:'quick',r};showResult('quick',r)}catch(err){out.className='out on';out.textContent=t(err&&err.code==='rate_limited'?'busy':err&&err.code==='not_granted'?'off':'wrong');if(err&&err.message){const d=document.createElement('div');d.className='mute';d.style.cssText='font-size:12px;margin-top:6px;word-break:break-word';d.textContent=String(err.message).slice(0,240)+' · '+(window.FO_BUILD||'');out.appendChild(d)}}finally{$('#aiGo').disabled=false}});
 const famShown=()=>S.family==='Our home'&&lang==='ar'?'بيتنا':S.family;
 $('#famEdit').addEventListener('click',()=>{if(readOnly)return;$('#famIn').value=famShown();$('#famForm').hidden=false;$('#famName').parentElement.hidden=true;$('#famIn').focus();$('#famIn').select()});
 const famClose=()=>{$('#famForm').hidden=true;$('#famName').parentElement.hidden=false};
@@ -749,7 +749,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v8';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
+window.FO_BUILD = 'v9';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
 window.FO_AI_P = new Promise(r => { window.FO_AI_RES = r; setTimeout(() => r(null), 20000); });
 </script>
