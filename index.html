@@ -276,6 +276,20 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
 .toast b{display:block}.toast .mute{white-space:pre-line}.toast div{flex:1}
 @keyframes pop{from{transform:translateY(20px);opacity:0}}
 </style>
+<style>
+body.locked .pz,body.locked #addHabit,body.locked #addEvent,body.locked #aiBox,body.locked #addReward,body.locked #addItem,body.locked #addList,body.locked #clearDone,body.locked #mAdd,body.locked #editMember,body.locked #addMember,body.locked #famEdit,body.locked [data-dh],body.locked [data-de],body.locked [data-di],body.locked [data-dl],body.locked [data-drw],body.locked [data-addon],body.locked #chgPin{display:none!important}
+body.locked button.wc{pointer-events:none}
+.lockbar{display:none;margin:0 0 8px;font-size:14px;color:var(--mute)}body.locked .lockbar{display:block}
+.pin-in{font-size:28px!important;letter-spacing:.4em;text-align:center;width:100%;margin-top:8px}
+</style>
+<style>
+:root[data-palette=ocean]{--bg:light-dark(#f6fafd,#121a20);--hd:light-dark(#cfe5f4,#1d2d39);--pri:light-dark(#a6cbed,#4f86b8);--acc:#f2b880;--soft:light-dark(#edf3f8,#24303a);--lil:light-dark(#e3eefa,#22303e)}
+:root[data-palette=desert]{--bg:light-dark(#fdf9f3,#1b1713);--hd:light-dark(#f2e2c9,#3a3024);--pri:light-dark(#e8c79f,#a37b4f);--acc:#e39a7b;--soft:light-dark(#f5ede2,#2e2822);--lil:light-dark(#f6ebdc,#352c22)}
+:root[data-palette=garden]{--bg:light-dark(#fafcf7,#151a13);--hd:light-dark(#d8ebcd,#26331f);--pri:light-dark(#b8d8a9,#5e8c4f);--acc:#f4b7a6;--soft:light-dark(#eef5ea,#252c22);--lil:light-dark(#e8f3e1,#25301f)}
+:root[data-palette=rose]{--bg:light-dark(#fff9fb,#1a1315);--hd:light-dark(#f7dbe4,#3a2229);--pri:light-dark(#f1bacb,#b06a82);--acc:#f4c08e;--soft:light-dark(#f8eef1,#2e2327);--lil:light-dark(#fbe8ee,#33222a)}
+.pals{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pal{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 6px;border-radius:999px;background:var(--soft);font-size:14px}
+.pal i{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.pal[aria-pressed=true]{outline:3px solid var(--acc)}
+</style>
 <div id="toasts" aria-live="assertive"></div>
 
 <style>
@@ -319,7 +333,7 @@ const PHONE='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColo
 
 /* translations */
 const T={en:{saving:'Saving…',saved:'Saved',sample:'Sample board',viewOnly:'View only',localOnly:'Changes kept on this screen only',preview:'Preview — changes are not saved',conflict:'Updated on another device',couldNot:'Could not save',
-everyone:'Everyone',person:'Person',name:'Name',photo:'Photo',addPerson:'Add person',changePhoto:'Change photo',save:'Save',cancel:'Cancel',savedFor:n=>`Saved: ${n}`,removePerson:'Remove person',Parent:'Parent',Child:'Child',Helper:'Helper',uploading:'Uploading photo…',photoFail:'Photo upload is available on the published page for editors.',
+everyone:'Everyone',person:'Person',name:'Name',photo:'Photo',addPerson:'Add person',changePhoto:'Change photo',save:'Save',cancel:'Cancel',colours:'Colours',pal_pastel:'Pastel',pal_ocean:'Ocean',pal_desert:'Desert',pal_garden:'Garden',pal_rose:'Rose',setPin:'Set parent PIN',parent:'Parent',lockNow:'Lock',pinEnterT:'Parent PIN',pinEnterSub:'Enter the parent PIN to add or change things.',pinSetT:'Create a parent PIN',pinSetSub:'Only a parent with this PIN can add or change tasks, events, lists, people and rewards. Kids can still tick off their own tasks.',pinNew:'New PIN (4–6 digits)',pinAgain:'Type it again',pinRule:'The PIN must be 4–6 digits.',pinMismatch:'The two PINs don’t match.',wrongPin:'Wrong PIN, try again.',pinWait:'Too many tries. Wait 30 seconds.',pinForgot:'Forgot it? Ask the app owner to reset it.',unlock:'Unlock',chgPin:'Change parent PIN',wzPin:'Parent PIN (4–6 digits), needed to add or change things',pinSaved:'Parent PIN saved',locked:'Kids mode: ask a parent to add or change things.',savedFor:n=>`Saved: ${n}`,removePerson:'Remove person',Parent:'Parent',Child:'Child',Helper:'Helper',uploading:'Uploading photo…',photoFail:'Photo upload is available on the published page for editors.',
 sampleNote:'Sample family and items to show how it works — rename, delete and add your own.',habitsH:'Tasks',thisWeek:'This week',lgDone:'Done',lgMiss:'Not done',lgUp:'Coming up',noTasksWk:'No tasks yet. Add one below.',wkScore:(a,b)=>`${a}/${b} this week`,nudgeL:'Reminders for unfinished tasks and appointments at',andW:'and',screenFor:'This screen is for',mainBoard:'Main board (everyone)',apptT:'Appointments',tomorrowL:'Tomorrow',screenHint:'On a phone, pick your name to get reminders only for your own tasks and appointments.',speak:'Speak',listening:'Listening… tap to stop',photoAdd:'Photo',readingPhoto:'Reading the photo…',review:'Weekly review',rewards:'Rewards',phReview:'Anything to focus on? (optional)',phRewards:'Budget or ideas? e.g. “No sweets, mostly outings and screen time.” (optional)',readAloud:'Read aloud',voiceCheers:'Voice cheers and spoken reminders on this screen',rewardsH:'Rewards',rewardPh:'Reward, e.g. Trip to the park',claim:'Claim',unlocked:(n,r)=>`${n} unlocked: ${r}!`,unlockedSub:'Enjoy your reward!',noRewards:'No rewards yet. Add one below, like a park trip or choosing Friday’s dinner.',applyRewards:'Add these rewards',wellDone:n=>`Well done ${n}! You finished everything today!`,starsL:'Stars',wzT:'Welcome! Let’s set up your family',wzFam:'Family name',wzFamPh:'e.g. The Al Noor Family',wzPeople:'Who’s in your family?',wzNamePh:'Name',wzDone:'Start using our board',wzNeed:'Add at least one person first.',wzHint:'You can add photos, more people and tasks any time later.',whoT:'Who is using this screen?',whoSub:'The board and its reminders will focus on this person. You can change it anytime from the top of the page.',asMain:'Main board',phoneCal:'Add my reminders to my phone calendar',phoneCalHint:'Your phone will then notify you even when the board is closed. Do it again after tasks change.',checkT:n=>`Tasks check: ${n}`,pendingT:'Unfinished tasks',leftN:n=>n===1?'1 task left':`${n} tasks left`,habitPh:'New task, e.g. Read 10 pages',add:'Add',habitHint:'Set a time to get a daily reminder (optional).',remindDaily:'Daily reminder',nothingToday:'Nothing today. Add a task below.',noHabits:'No tasks scheduled for today.',streak:n=>`${n} day streak`,startStreak:'Start a streak',doneOf:(a,b)=>`${a} of ${b} done`,
 weekH:'Calendar',weekV:'Week',monthV:'Month',addOn:'Add event on this day',noEvents:'No events this day.',today:'Today',eventPh:'Event, e.g. Dentist',anyone:'Anyone',remNone:'No reminder',remAt:'At start time',rem15:'15 min before',rem60:'1 hour before',rem1d:'1 day before',
 askH:'Ask AI',askSub:'Let AI do the planning, then add the results to the board in one tap.',quick:'Quick add',balance:'Balance chores',meals:'Meal plan',brief:"Today's brief",ask:'Ask AI',thinking:'Thinking…',added:'Added to the board ✓',
@@ -331,7 +345,7 @@ reminder:'Reminder',dismiss:'Dismiss',toPhone:'Add to phone calendar',phoneFail:
 cheers:['Great job','Superstar','Well done','Amazing','Keep going','Brilliant'],allDone:n=>`${n} finished everything today!`,allSub:'Every task done. You’re a star!',starsN:n=>`${n} stars`,tapClose:'Tap anywhere to close',
 lists:{Groceries:'Groceries',Chores:'Chores',Bills:'Bills'}},
 ar:{saving:'جارٍ الحفظ…',saved:'تم الحفظ',sample:'لوحة تجريبية',viewOnly:'للعرض فقط',localOnly:'التغييرات محفوظة على هذه الشاشة فقط',preview:'معاينة — لا يتم حفظ التغييرات',conflict:'تم التحديث من جهاز آخر',couldNot:'تعذّر الحفظ',
-everyone:'الجميع',person:'فرد',name:'الاسم',photo:'صورة',addPerson:'إضافة فرد',changePhoto:'تغيير الصورة',save:'حفظ',cancel:'إلغاء',savedFor:n=>`تم الحفظ: ${n}`,removePerson:'حذف الفرد',Parent:'والد/ة',Child:'طفل',Helper:'مساعد/ة',uploading:'جارٍ رفع الصورة…',photoFail:'رفع الصور متاح في الصفحة المنشورة للمحرّرين.',
+everyone:'الجميع',person:'فرد',name:'الاسم',photo:'صورة',addPerson:'إضافة فرد',changePhoto:'تغيير الصورة',save:'حفظ',cancel:'إلغاء',colours:'الألوان',pal_pastel:'باستيل',pal_ocean:'المحيط',pal_desert:'الصحراء',pal_garden:'الحديقة',pal_rose:'وردي',setPin:'تعيين رمز الوالدين',parent:'الوالدين',lockNow:'قفل',pinEnterT:'رمز الوالدين',pinEnterSub:'أدخل رمز الوالدين لإضافة أو تعديل أي شيء.',pinSetT:'أنشئ رمز الوالدين',pinSetSub:'فقط الوالد الذي يعرف هذا الرمز يمكنه إضافة أو تعديل المهام والمواعيد والقوائم والأشخاص والمكافآت. يستطيع الأطفال تأشير مهامهم المنجزة.',pinNew:'رمز جديد (4–6 أرقام)',pinAgain:'أعد كتابته',pinRule:'يجب أن يكون الرمز من 4 إلى 6 أرقام.',pinMismatch:'الرمزان غير متطابقين.',wrongPin:'رمز خاطئ، حاول مرة أخرى.',pinWait:'محاولات كثيرة. انتظر 30 ثانية.',pinForgot:'نسيته؟ اطلب من مالك التطبيق إعادة تعيينه.',unlock:'فتح',chgPin:'تغيير رمز الوالدين',wzPin:'رمز الوالدين (4–6 أرقام)، مطلوب للإضافة أو التعديل',pinSaved:'تم حفظ رمز الوالدين',locked:'وضع الأطفال: اطلب من أحد الوالدين الإضافة أو التعديل.',savedFor:n=>`تم الحفظ: ${n}`,removePerson:'حذف الفرد',Parent:'والد/ة',Child:'طفل',Helper:'مساعد/ة',uploading:'جارٍ رفع الصورة…',photoFail:'رفع الصور متاح في الصفحة المنشورة للمحرّرين.',
 sampleNote:'عائلة ومهام تجريبية لتوضيح الفكرة — عدّلها أو احذفها وأضف ما يخصّك.',habitsH:'المهام',thisWeek:'هذا الأسبوع',lgDone:'منجز',lgMiss:'غير منجز',lgUp:'قادم',noTasksWk:'لا توجد مهام بعد. أضف مهمة بالأسفل.',wkScore:(a,b)=>`${a}/${b} هذا الأسبوع`,nudgeL:'تذكير بالمهام غير المنجزة والمواعيد الساعة',andW:'و',screenFor:'هذه الشاشة لـ',mainBoard:'اللوحة الرئيسية (الجميع)',apptT:'المواعيد',tomorrowL:'غداً',screenHint:'على الهاتف، اختر اسمك لتصلك تذكيرات مهامك ومواعيدك فقط.',speak:'تحدّث',listening:'أستمع… اضغط للإيقاف',photoAdd:'صورة',readingPhoto:'أقرأ الصورة…',review:'مراجعة الأسبوع',rewards:'المكافآت',phReview:'هل هناك ما تريد التركيز عليه؟ (اختياري)',phRewards:'ميزانية أو أفكار؟ مثل «بدون حلويات، نزهات ووقت شاشة.» (اختياري)',readAloud:'اقرأ بصوت عالٍ',voiceCheers:'تشجيع صوتي وتذكيرات منطوقة على هذه الشاشة',rewardsH:'المكافآت',rewardPh:'مكافأة، مثل: نزهة إلى الحديقة',claim:'استلم',unlocked:(n,r)=>`${n} حصل على: ${r}!`,unlockedSub:'استمتع بمكافأتك!',noRewards:'لا مكافآت بعد. أضف واحدة بالأسفل، مثل نزهة أو اختيار عشاء الجمعة.',applyRewards:'أضف هذه المكافآت',wellDone:n=>`أحسنت يا ${n}! أنهيت كل مهام اليوم!`,starsL:'نجوم',wzT:'أهلاً! لنجهّز عائلتك',wzFam:'اسم العائلة',wzFamPh:'مثل: عائلة آل نور',wzPeople:'من أفراد عائلتك؟',wzNamePh:'الاسم',wzDone:'ابدأ باستخدام لوحتنا',wzNeed:'أضف شخصاً واحداً على الأقل أولاً.',wzHint:'يمكنك إضافة الصور والمزيد من الأشخاص والمهام لاحقاً في أي وقت.',whoT:'من يستخدم هذه الشاشة؟',whoSub:'ستركّز اللوحة وتذكيراتها على هذا الشخص. يمكنك تغييره في أي وقت من أعلى الصفحة.',asMain:'اللوحة الرئيسية',phoneCal:'أضف تذكيراتي إلى تقويم الهاتف',phoneCalHint:'سيذكّرك هاتفك حتى عندما تكون اللوحة مغلقة. كرّر ذلك بعد تغيير المهام.',checkT:n=>`مراجعة المهام: ${n}`,pendingT:'مهام غير منجزة',leftN:n=>n===1?'مهمة واحدة متبقية':`${n} مهام متبقية`,habitPh:'مهمة جديدة، مثل: قراءة ١٠ صفحات',add:'إضافة',habitHint:'حدّد وقتاً لتذكير يومي (اختياري).',remindDaily:'تذكير يومي',nothingToday:'لا شيء اليوم. أضف مهمة بالأسفل.',noHabits:'لا توجد مهام مجدولة اليوم.',streak:n=>`${n} يوم متتالي`,startStreak:'ابدأ سلسلة',doneOf:(a,b)=>`أُنجز ${a} من ${b}`,
 weekH:'التقويم',weekV:'أسبوع',monthV:'شهر',addOn:'أضف موعداً في هذا اليوم',noEvents:'لا مواعيد في هذا اليوم.',today:'اليوم',eventPh:'موعد، مثل: طبيب الأسنان',anyone:'أي أحد',remNone:'بدون تذكير',remAt:'عند الموعد',rem15:'قبل ١٥ دقيقة',rem60:'قبل ساعة',rem1d:'قبل يوم',
 askH:'اسأل الذكاء الاصطناعي',askSub:'دع الذكاء الاصطناعي يخطط، ثم أضف النتائج للوحة بلمسة واحدة.',quick:'إضافة سريعة',balance:'توزيع المهام',meals:'خطة الوجبات',brief:'ملخص اليوم',ask:'اسأل الذكاء الاصطناعي',thinking:'يفكّر…',added:'تمت الإضافة إلى اللوحة ✓',
@@ -376,7 +390,7 @@ function mergeObj(b,m,t){const o={...t};for(const k in m){if(JSON.stringify(m[k]
   if(k==='items')o.items=merge3(b.items||[],m.items||[],t.items||[]);
   else if(k==='done'){const d={...(t.done||{})};for(const dk in m.done||{})if(!(b.done||{})[dk])d[dk]=true;for(const dk in b.done||{})if(!(m.done||{})[dk])delete d[dk];o.done=d}
   else o[k]=m[k]}return o}
-function mergeState(b,m,t){const o={...t};for(const c of ['members','habits','lists','events','rewards'])o[c]=merge3(b[c]||[],m[c]||[],t[c]||[]);if(JSON.stringify(m.spent)!==JSON.stringify(b.spent))o.spent={...(t.spent||{}),...(m.spent||{})};if(JSON.stringify(m.nudges)!==JSON.stringify(b.nudges))o.nudges=m.nudges;if(m.family!==b.family)o.family=m.family;o.sample=false;if(m.fresh!==b.fresh)o.fresh=m.fresh;return o}
+function mergeState(b,m,t){const o={...t};for(const c of ['members','habits','lists','events','rewards'])o[c]=merge3(b[c]||[],m[c]||[],t[c]||[]);if(JSON.stringify(m.spent)!==JSON.stringify(b.spent))o.spent={...(t.spent||{}),...(m.spent||{})};if(JSON.stringify(m.nudges)!==JSON.stringify(b.nudges))o.nudges=m.nudges;if(m.family!==b.family)o.family=m.family;if(m.pinHash!==b.pinHash){o.pinHash=m.pinHash;o.pinSalt=m.pinSalt}if(m.palette!==b.palette)o.palette=m.palette;o.sample=false;if(m.fresh!==b.fresh)o.fresh=m.fresh;return o}
 const BASE=JSON.parse(JSON.stringify(S));let restored=false;
 try{const p=JSON.parse(ls.get('fo-pending')||'null');ls.set('fo-pending','');
   if(p&&p.mine&&p.base&&Date.now()-p.at<864e5&&!(p.base.sample&&S.sample)){const mg=mergeState(p.base,p.mine,S);if(JSON.stringify(mg)!==JSON.stringify(S)){S=mg;restored=true}}}catch(e){}
@@ -423,6 +437,7 @@ const fmtT=s=>{if(!s)return'';const [h,m]=s.split(':').map(Number);return new Da
 const fmtDT=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})};
 function opts(sel,blank){$(sel).innerHTML=(blank?`<option value="">${esc(blank)}</option>`:'')+S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}
 function render(){
+  if(typeof applyLock==='function'&&$('#lockBtn'))applyLock();if(typeof applyPalette==='function'&&$('#pals'))applyPalette();{const lb=document.querySelector('.lockbar');if(lb)lb.textContent='🔒 '+t('locked')}
   const today=new Date(),tk=key(today),dow=today.getDay();
   $('#famName').textContent=S.family==='Our home'&&lang==='ar'?'بيتنا':S.family;$('#sampleNote').style.display=S.sample?'':'none';
   $('#people').innerHTML=`<button class="chip" data-who="all" aria-pressed="${view.who==='all'}"><span class="av" style="background:var(--pri)">✦</span>${esc(t('everyone'))}</button>`+
@@ -501,6 +516,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(D.who){view.who=D.who;$('#addMember').classList.remove('on');render();if(D.who!=='all')$('#hWho').value=D.who;return}
   if(D.claim){const r=(S.rewards||[]).find(x=>x.id===D.claim),m=r&&M(r.member);if(!m||starCount(m.id)<r.cost)return;S.spent=S.spent||{};S.spent[m.id]=(S.spent[m.id]||0)+r.cost;r.claimed=key(new Date());save(8000);bigCheer(m,t('unlocked',m.name,r.title),t('unlockedSub'));return}
   if(D.drw){S.rewards=(S.rewards||[]).filter(x=>x.id!==D.drw);save();return}
+  if(isLocked()&&(D.claim||D.dh||D.de||D.di||D.dl||D.drw||D.addon||D.hd||b.id==='emDel'||b.id==='mAdd'||b.id==='clearDone')){pinDialog('enter',()=>b.click());return}
   if(b.id==='meBtn'){showWho();return}
   if(b.id==='phoneCal'){phoneCal();return}
   if('me' in D&&b.closest('.wpick')){setMe(D.me);b.closest('.wpick').remove();return}
@@ -563,8 +579,8 @@ function happy(v=1){if(!actx)return;[523,659,784,1047].forEach((f,i)=>tone(f,i*.
 function fanfare(){if(!actx)return;[[523,0],[659,.12],[784,.24],[1047,.36],[784,.6],[1047,.72]].forEach(([f,s])=>tone(f,s,.35,.18));tone(1319,.9,.8,.15)}
 function floatText(x,y,txt){const d=document.createElement('div');d.className='float';d.innerHTML=STAR+'<span></span>';d.querySelector('span').textContent=txt;
   d.style.left=Math.min(Math.max(x,90),innerWidth-90)+'px';d.style.top=y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
-function bigCheer(m,h,sub){if(!m)return;document.querySelector('.cheer')?.remove();
-  const o=document.createElement('div');o.className='cheer';o.setAttribute('role','dialog');o.style.setProperty('--c',m.color);
+function bigCheer(m,h,sub){if(!m)return;document.querySelector('.cheer.celebrate')?.remove();if(document.querySelector('.pinbox,.wiz,.fo-ov'))return;
+  const o=document.createElement('div');o.className='cheer celebrate';o.setAttribute('role','dialog');o.style.setProperty('--c',m.color);
   o.innerHTML=`<div>${av(m.id)}<div class="big3">${STAR}${STAR}${STAR}</div><h3></h3><p class="mute" style="margin:0"></p><p class="stars" style="justify-content:center;margin:10px 0 0;font-size:16px">${STAR}<span></span></p><p class="mute" style="margin:12px 0 0;font-size:13px"></p></div>`;
   o.querySelector('h3').textContent=h||t('allDone',m.name);o.querySelector('.mute').textContent=sub||t('allSub');
   o.querySelector('.stars span').textContent=t('starsN',starCount(m.id));o.querySelectorAll('.mute')[1].textContent=t('tapClose');
@@ -717,19 +733,57 @@ function wizard(){document.querySelector('.wiz')?.remove();const o=document.crea
     <label class="lbl" style="margin-top:12px"><span id="wzFamL"></span><input id="wzFam" maxlength="40"></label>
     <p id="wzPeopleL" style="margin:16px 0 6px;font-weight:600"></p><div id="wzList" class="row"></div>
     <form class="row" id="wzForm" style="margin-top:8px"><input id="wzName" required maxlength="30" style="flex:1 1 140px"><select id="wzRole" style="width:auto"></select><button class="pri" id="wzAdd"></button></form>
+    <label class="lbl" style="margin-top:14px"><span id="wzPinL"></span><input id="wzPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"></label>
     <p class="mute" id="wzHint" style="margin:10px 0 0"></p><p id="wzErr" style="color:#c0503c;min-height:1em;margin:6px 0"></p>
     <button type="button" class="pri" id="wzDone" style="width:100%;min-height:52px;font-size:17px"></button></div>`;
   const q=x=>o.querySelector(x);q('h3').textContent=t('wzT');q('#wzLang').textContent=lang==='ar'?'English':'العربية';q('#wzFamL').textContent=t('wzFam');q('#wzFam').placeholder=t('wzFamPh');
-  q('#wzFam').value=S.family==='Our home'?'':S.family;q('#wzPeopleL').textContent=t('wzPeople');q('#wzName').placeholder=t('wzNamePh');q('#wzAdd').textContent=t('add');q('#wzHint').textContent=t('wzHint');q('#wzDone').textContent=t('wzDone');
+  q('#wzFam').value=S.family==='Our home'?'':S.family;q('#wzPeopleL').textContent=t('wzPeople');q('#wzName').placeholder=t('wzNamePh');q('#wzAdd').textContent=t('add');q('#wzHint').textContent=t('wzHint');q('#wzPinL').textContent=t('wzPin');q('#wzDone').textContent=t('wzDone');
   q('#wzRole').innerHTML=['Parent','Child','Helper'].map(r=>`<option value="${r}">${esc(t(r))}</option>`).join('');
   const list=()=>{q('#wzList').innerHTML=S.members.map(m=>`<span class="chip" style="padding-inline-end:4px">${av(m.id)}${esc(m.name)}<span class="mute">${esc(t(m.role))}</span><button type="button" class="x" data-wzdel="${esc(m.id)}" aria-label="${esc(t('del'))}">×</button></span>`).join('')};list();
   q('#wzList').addEventListener('click',e=>{const b=e.target.closest('[data-wzdel]');if(b){S.members=S.members.filter(m=>m.id!==b.dataset.wzdel);list()}});
   q('#wzForm').addEventListener('submit',e=>{e.preventDefault();const n=q('#wzName').value.trim().slice(0,30);if(!n)return;S.members.push({id:uid(),name:n,role:q('#wzRole').value,color:COLS[S.members.length%COLS.length],photo:''});q('#wzName').value='';q('#wzErr').textContent='';list();q('#wzName').focus()});
   q('#wzLang').addEventListener('click',()=>{S.family=q('#wzFam').value.trim()||S.family;$('#langBtn').click();wizard()});
-  q('#wzDone').addEventListener('click',()=>{const n=q('#wzName').value.trim();if(n)q('#wzForm').requestSubmit();if(!S.members.length){q('#wzErr').textContent=t('wzNeed');return}
-    const fam=q('#wzFam').value.trim().slice(0,40);if(fam)S.family=fam;S.fresh=false;o.remove();view.who='all';fillForms();save();setTimeout(showWho,500)});
+  q('#wzDone').addEventListener('click',async()=>{const n=q('#wzName').value.trim();if(n)q('#wzForm').requestSubmit();if(!S.members.length){q('#wzErr').textContent=t('wzNeed');return}
+    const pin=q('#wzPin').value.trim();if(!/^\d{4,6}$/.test(pin)){q('#wzErr').textContent=t('pinRule');q('#wzPin').focus();return}
+    S.pinSalt=uid()+uid();S.pinHash=await hashPin(pin);unlockFor();
+    const fam=q('#wzFam').value.trim().slice(0,40);if(fam)S.family=fam;S.fresh=false;o.remove();view.who='all';fillForms();save();applyLock();setTimeout(showWho,500)});
   document.body.appendChild(o);setTimeout(()=>q('#wzFam').focus(),50)}
 if(S.fresh)setTimeout(wizard,300);
+/* ---- parent PIN: kids mode unless a parent unlocks ---- */
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+const PK=()=>'fo-unlock:'+(window.FO_PREFIX||'');
+function isLocked(){return !!S.pinHash&&Date.now()>(+ss.get(PK())||0)}
+function unlockFor(){ss.set(PK(),String(Date.now()+15*60e3))}
+function touchUnlock(){if(S.pinHash&&!isLocked())unlockFor()}
+async function hashPin(p){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode((S.pinSalt||'')+':'+p));return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,'0')).join('')}
+function applyLock(){const L=isLocked();document.body.classList.toggle('locked',L);const b=$('#lockBtn');if(b)b.textContent=!S.pinHash?'🔐 '+t('setPin'):L?'🔒 '+t('parent'):'🔓 '+t('lockNow')}
+let pinFails=0,pinBlock=0;
+function pinDialog(mode,onOk){document.querySelector('.pinbox')?.remove();const set=mode==='set';const o=document.createElement('div');o.className='cheer pinbox';o.style.cursor='default';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.innerHTML=`<div style="max-width:380px;width:100%"><h3></h3><p class="mute" style="margin:0"></p><input class="pin-in" id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="${set?'new-password':'current-password'}">${set?'<input class="pin-in" id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">':''}<p id="pinErr" style="color:#c0503c;min-height:1.2em;margin:8px 0"></p><button type="button" class="pri" id="pinOk" style="width:100%;min-height:50px;font-size:17px"></button><button type="button" class="x" id="pinX" style="margin-top:6px"></button>${set?'':'<p class="mute" style="font-size:12px;margin:8px 0 0" id="pinF"></p>'}</div>`;
+  const q=x=>o.querySelector(x);q('h3').textContent=t(set?'pinSetT':'pinEnterT');q('.mute').textContent=t(set?'pinSetSub':'pinEnterSub');q('#pin1').placeholder=set?t('pinNew'):'••••';if(set)q('#pin2').placeholder=t('pinAgain');
+  q('#pinOk').textContent=set?t('save'):t('unlock');q('#pinX').textContent=t('cancel');if(!set)q('#pinF').textContent=t('pinForgot');
+  const err=k=>{q('#pinErr').textContent=t(k)};
+  const ok=async()=>{const p=q('#pin1').value.trim();
+    if(set){if(!/^\d{4,6}$/.test(p))return err('pinRule');if(p!==q('#pin2').value.trim())return err('pinMismatch');
+      S.pinSalt=uid()+uid();S.pinHash=await hashPin(p);unlockFor();o.remove();save();applyLock();flash('✓ '+t('pinSaved'));onOk&&onOk();return}
+    if(Date.now()<pinBlock)return err('pinWait');
+    if(await hashPin(p)===S.pinHash){pinFails=0;unlockFor();o.remove();applyLock();onOk&&onOk()}
+    else{pinFails++;q('#pin1').value='';if(pinFails>=5){pinBlock=Date.now()+30e3;pinFails=0;err('pinWait')}else err('wrongPin')}};
+  q('#pinOk').addEventListener('click',ok);o.addEventListener('keydown',e=>{if(e.key==='Enter')ok();if(e.key==='Escape')o.remove()});q('#pinX').addEventListener('click',()=>o.remove());
+  document.body.appendChild(o);setTimeout(()=>q('#pin1').focus(),50)}
+function initLock(){if(!$('#lockBtn')){const b=document.createElement('button');b.type='button';b.className='lang';b.id='lockBtn';$('#meBtn').after(b);
+    b.addEventListener('click',()=>{if(!S.pinHash)pinDialog('set');else if(isLocked())pinDialog('enter');else{ss.set(PK(),'0');applyLock()}})}
+  if(!$('#chgPin')){const c=document.createElement('button');c.type='button';c.className='x';c.id='chgPin';c.style.marginTop='6px';c.textContent='🔐 '+t('chgPin');c.addEventListener('click',()=>pinDialog('set'));$('#phoneCal').after(c)}
+  if(!$('.lockbar')){const lb=document.createElement('p');lb.className='lockbar';$('#people').before(lb)}
+  document.querySelector('[data-t="habitHint"]')?.classList.add('pz');$('#nudgeT')?.closest('div')?.classList.add('pz');
+  document.addEventListener('click',touchUnlock,true);setInterval(applyLock,10000);applyLock()}
+initLock();
+/* ---- colour themes, chosen by a parent, shared by the family's devices ---- */
+const PALS=[['pastel','#d5efe5','#c8bcf3'],['ocean','#cfe5f4','#a6cbed'],['desert','#f2e2c9','#e8c79f'],['garden','#d8ebcd','#b8d8a9'],['rose','#f7dbe4','#f1bacb']];
+function applyPalette(){document.documentElement.dataset.palette=PALS.some(p=>p[0]===S.palette)?S.palette:'pastel';const w=$('#pals');if(w)w.innerHTML=`<span class="mute" style="width:100%;font-size:14px">🎨 ${esc(t('colours'))}</span>`+PALS.map(([k,a,b])=>`<button type="button" class="pal" data-pal="${k}" aria-pressed="${(S.palette||'pastel')===k}"><i style="--a:${a};--b:${b}"></i>${esc(t('pal_'+k))}</button>`).join('')}
+{const w=document.createElement('div');w.id='pals';w.className='pals pz';$('#chgPin').after(w);
+ w.addEventListener('click',e=>{const b=e.target.closest('[data-pal]');if(!b)return;if(isLocked()){pinDialog('enter',()=>b.click());return}S.palette=b.dataset.pal;applyPalette();save()});applyPalette()}
+
 }
 </script>
 <!-- ===== Standalone boot: family boards on Firebase (or this device only) ===== -->
@@ -762,7 +816,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v10';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
+window.FO_BUILD = 'v11';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
 window.FO_AI_P = new Promise(r => { window.FO_AI_RES = r; setTimeout(() => r(null), 20000); });
 </script>
