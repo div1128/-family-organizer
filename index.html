@@ -595,7 +595,7 @@ function setupDict(){if(!dict){$('#aiMic').hidden=true;return}$('#aiMic').hidden
   $('#aiMic').addEventListener('click',()=>{if(dictOn){dict.stop().catch(()=>{});return}base=$('#aiIn').value.trim();dict.start().catch(e=>{if(e&&e.code==='not_granted')$('#aiMic').hidden=true})})}
 $('#aiPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!smp)return;const out=$('#aiOut');out.className='out on';out.textContent=t('readingPhoto');pending=null;$('#aiGo').disabled=true;
   try{const img=await shrink(f,1600);const r=await smp.json(`Read the attached photo (it may be a school circular, invitation, timetable, appointment card, medicine label or shopping list) and turn what is clearly in it into organizer items for this family. ${ctx()} Resolve dates against today. Use member ids from the list, or "" if unclear. Return JSON only: {"events":[{"title","date":"YYYY-MM-DD","time":"HH:MM or empty","member","remindMinutesBefore":60 for appointments, -1 for none}],"items":[{"list":"existing list id or new list name","text","member","remind":"YYYY-MM-DDTHH:MM or empty"}],"habits":[{"title","member","days":[0-6, 0=Sunday],"time":"HH:MM or empty"}]}`,{images:[img]});
-    setAi('quick');pending={m:'quick',r};showResult('quick',r)}catch(err){out.className='out on';out.textContent=t(err&&err.code==='rate_limited'?'busy':'wrong')}finally{$('#aiGo').disabled=false}});
+    setAi('quick');pending={m:'quick',r};showResult('quick',r)}catch(err){out.className='out on';out.textContent=t(err&&err.code==='rate_limited'?'busy':err&&err.code==='not_granted'?'off':'wrong');if(err&&err.message){const d=document.createElement('div');d.className='mute';d.style.cssText='font-size:12px;margin-top:6px;word-break:break-word';d.textContent=String(err.message).slice(0,240);out.appendChild(d)}}finally{$('#aiGo').disabled=false}});
 const famShown=()=>S.family==='Our home'&&lang==='ar'?'بيتنا':S.family;
 $('#famEdit').addEventListener('click',()=>{if(readOnly)return;$('#famIn').value=famShown();$('#famForm').hidden=false;$('#famName').parentElement.hidden=true;$('#famIn').focus();$('#famIn').select()});
 const famClose=()=>{$('#famForm').hidden=true;$('#famName').parentElement.hidden=false};
@@ -675,7 +675,7 @@ async function ask(){const out=$('#aiOut');if(!smp){out.className='out on';out.t
     if(m==='rewards'){const kids=S.members.filter(x=>x.role==='Child');p=`Suggest 1-2 motivating, age-appropriate rewards for each child in this family, earned with stars (1 star = 1 completed task). ${ctx()} Children and their current stars: ${(kids.length?kids:S.members).map(x=>`${x.id}: ${x.name} ${starCount(x.id)}`).join('; ')}. Existing rewards: ${(S.rewards||[]).filter(r=>!r.claimed).map(r=>r.title).join(', ')||'none'}. Preferences: ${u||'none'}. Mix small (10-20 stars) and bigger (40-80 stars) rewards; favour time together, outings and privileges over sweets and money. Return JSON only: {"rewards":[{"member":"id","title":"short reward","cost":number}]}`}
     if(m==='meals')p=`Plan 7 family dinners starting today and a grocery list of what to buy, skipping items already on the groceries list. ${ctx()} Preferences: ${u||'balanced family meals'}. Return JSON only: {"meals":[{"day":"weekday name","dish"}],"groceries":["item"]}`;
     const r=await smp.json(p);pending={m,r};showResult(m,r);
-  }catch(e){const c=e&&e.code;out.textContent=t(c==='rate_limited'?'busy':c==='not_granted'?'off':'wrong')}
+  }catch(e){const c=e&&e.code;out.textContent=t(c==='rate_limited'?'busy':c==='not_granted'?'off':'wrong');if(e&&e.message){const d=document.createElement('div');d.className='mute';d.style.cssText='font-size:12px;margin-top:6px;word-break:break-word';d.textContent=String(e.message).slice(0,240);out.appendChild(d)}}
   finally{$('#aiGo').disabled=false}}
 function showResult(m,r){const out=$('#aiOut'),nm=id=>M(id)?.name||t('anyone');let h='';
   if(m==='quick'){const ev=r.events||[],it=r.items||[],hb=r.habits||[];
@@ -763,15 +763,21 @@ if (!window.FO_CONFIG || !window.FO_AI_ON) { window.FO_AI_RES(null); } else {
       initializeAppCheck(app, { provider: new ReCaptchaV3Provider(window.FO_RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true });
     }
     const ai = getAI(app, { backend: new GoogleAIBackend() });
-    const MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
-    let mi = Math.min(+(localStorage.getItem('fo-ai-model') || 0) || 0, MODELS.length - 1);
+    const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-4-hydrogen'];
+    let mi = Math.min(+(localStorage.getItem('fo-ai-model2') || 0) || 0, MODELS.length - 1);
     const mapErr = e => { const m = String(e && (e.message || e)); if (/429|quota|rate|exhausted/i.test(m)) return { code: 'rate_limited', message: m };
       if (/403|permission|app.?check|has not been used|disabled|not enabled|billing/i.test(m)) return { code: 'not_granted', message: m }; return { code: 'error', message: m }; };
     async function run(fn) {
-      for (let i = mi; i < MODELS.length; i++) {
-        try { const r = await fn(getGenerativeModel(ai, { model: MODELS[i] })); if (i !== mi) { mi = i; localStorage.setItem('fo-ai-model', String(i)); } return r; }
-        catch (e) { const m = String(e && (e.message || e)); if (/not found|404|not supported|unknown model|is not available|invalid model/i.test(m) && i < MODELS.length - 1) continue; console.warn('AI error', e); throw mapErr(e); }
+      let last = null;
+      const order = [mi, ...MODELS.map((_, i) => i).filter(i => i !== mi)];
+      for (const i of order) {
+        try { const r = await fn(getGenerativeModel(ai, { model: MODELS[i] })); if (i !== mi) { mi = i; localStorage.setItem('fo-ai-model2', String(i)); } return r; }
+        catch (e) { last = e; const m = String(e && (e.message || e)); console.warn('AI model ' + MODELS[i] + ' failed:', m);
+          /* model missing, not in the free tier, or out of quota: try the next model */
+          if (/not found|404|not supported|unknown model|is not available|invalid model|429|quota|exhausted|limit|free.?tier|billing|400/i.test(m)) continue;
+          throw mapErr(e); }
       }
+      throw mapErr(last);
     }
     const toText = input => Array.isArray(input) ? input.map(x => (x.role === 'assistant' ? 'Assistant: ' : '') + x.content).join('\n\n') : String(input);
     async function b64(blob) { const u = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
