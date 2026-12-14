@@ -198,7 +198,9 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
 .aib{background:var(--card)}label.btn.aib{background:var(--card)}.aib.on{background:var(--acc);color:#2b2a33}
 .ai .go{background:var(--acc);color:#2b2a33;font-weight:600;margin-top:8px}
 .out{margin-top:12px;background:var(--card);border-radius:14px;padding:12px;font-size:15px;display:none}
-.out.on{display:block}.out ul{margin:6px 0;padding-inline-start:20px}
+.out.on{display:block}
+.qr{border-top:1px solid var(--line);padding:8px 0}.qr select,.qr input{min-height:38px;font-size:15px;padding:4px 8px}.qr input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:#9d8be0}
+.qr[data-k=event] .f-it,.qr[data-k=task] .f-it,.qr[data-k=task] .qd,.qr[data-k=task] .qrem,.qr[data-k=item] .f-ev{display:none}.out ul{margin:6px 0;padding-inline-start:20px}
 </style>
     <section class="card ai" id="aiBox">
       <h2 data-t="askH">Ask AI</h2>
@@ -322,7 +324,7 @@ sampleNote:'Sample family and items to show how it works — rename, delete and 
 weekH:'Calendar',weekV:'Week',monthV:'Month',addOn:'Add event on this day',noEvents:'No events this day.',today:'Today',eventPh:'Event, e.g. Dentist',anyone:'Anyone',remNone:'No reminder',remAt:'At start time',rem15:'15 min before',rem60:'1 hour before',rem1d:'1 day before',
 askH:'Ask AI',askSub:'Let AI do the planning, then add the results to the board in one tap.',quick:'Quick add',balance:'Balance chores',meals:'Meal plan',brief:"Today's brief",ask:'Ask AI',thinking:'Thinking…',added:'Added to the board ✓',
 phQuick:'Type it how you’d say it: “Omar has the dentist next Tuesday at 4, remind me an hour before. We need milk and bread.”',phBalance:'Anything to consider? e.g. “Dad travels Wed–Thu, the kids have exams.” (optional)',phMeals:'Preferences: e.g. “Emirati and Indian food, one fish night, 5 people.”',phBrief:'Anything to add? (optional)',
-applyQuick:'Add all to the board',applyBalance:'Apply assignments',applyMeals:'Add groceries & dinners',busy:'The AI is busy, try again in a minute.',off:'Google blocked the AI request. In Firebase, check AI Logic is set up and App Check for AI Logic is “Unenforced” (or that the reCAPTCHA key is added).',wrong:'Something went wrong. Try rephrasing.',onlyApp:'The AI helpers aren’t available right now. Check the internet connection and try again.',nothingAdd:'Nothing to add.',eventsL:'Events',itemsL:'List items',habitsL:'Daily tasks',dinners:'Dinners',toBuy:'To buy',dinner:'Dinner',
+applyQuick:'Add selected to the board',applyBalance:'Apply assignments',applyMeals:'Add groceries & dinners',busy:'The AI is busy, try again in a minute.',off:'Google blocked the AI request. In Firebase, check AI Logic is set up and App Check for AI Logic is “Unenforced” (or that the reCAPTCHA key is added).',wrong:'Something went wrong. Try rephrasing.',onlyApp:'The AI helpers aren’t available right now. Check the internet connection and try again.',nothingAdd:'Nothing to add.',qrHint:'Check each one: choose where it goes and who it’s for, then tap Add.',kEvent:'Calendar',kTask:'Daily task',kItem:'List item',include:'Include',eventsL:'Events',itemsL:'List items',habitsL:'Daily tasks',dinners:'Dinners',toBuy:'To buy',dinner:'Dinner',
 listsH:'Lists',clearDone:'Clear done',addItem:'Add item',remindAt:'Remind at',newList:'New list name',newListBtn:'New list',emptyList:'Empty list.',firstList:'Make your first list below.',deleteList:n=>`Delete “${n}” list`,
 timerH:'Timer',start:'Start',pause:'Pause',resume:'Resume',reset:'Reset',timerHint:'Homework, screen time, bedtime.',running:'Running…',timesUp:'Time’s up!',min:'min',
 reminder:'Reminder',dismiss:'Dismiss',toPhone:'Add to phone calendar',phoneFail:'Couldn’t save the calendar file.',del:'Delete',
@@ -334,7 +336,7 @@ sampleNote:'عائلة ومهام تجريبية لتوضيح الفكرة — �
 weekH:'التقويم',weekV:'أسبوع',monthV:'شهر',addOn:'أضف موعداً في هذا اليوم',noEvents:'لا مواعيد في هذا اليوم.',today:'اليوم',eventPh:'موعد، مثل: طبيب الأسنان',anyone:'أي أحد',remNone:'بدون تذكير',remAt:'عند الموعد',rem15:'قبل ١٥ دقيقة',rem60:'قبل ساعة',rem1d:'قبل يوم',
 askH:'اسأل الذكاء الاصطناعي',askSub:'دع الذكاء الاصطناعي يخطط، ثم أضف النتائج للوحة بلمسة واحدة.',quick:'إضافة سريعة',balance:'توزيع المهام',meals:'خطة الوجبات',brief:'ملخص اليوم',ask:'اسأل الذكاء الاصطناعي',thinking:'يفكّر…',added:'تمت الإضافة إلى اللوحة ✓',
 phQuick:'اكتبها كما تقولها: «عند عمر موعد أسنان الثلاثاء الساعة ٤، ذكّرني قبلها بساعة. نحتاج حليب وخبز.»',phBalance:'أي شيء نأخذه بالاعتبار؟ مثل: «الأب مسافر الأربعاء والخميس، والأطفال عندهم امتحانات.» (اختياري)',phMeals:'التفضيلات: مثل «أكل إماراتي وهندي، ليلة سمك، ٥ أشخاص.»',phBrief:'أي إضافة؟ (اختياري)',
-applyQuick:'أضف الكل إلى اللوحة',applyBalance:'طبّق التوزيع',applyMeals:'أضف المشتريات والعشاء',busy:'الذكاء الاصطناعي مشغول، حاول بعد دقيقة.',off:'رفضت Google طلب الذكاء الاصطناعي. في Firebase تأكّد من إعداد AI Logic وأن App Check لـ AI Logic «Unenforced» (أو أن مفتاح reCAPTCHA مضاف).',wrong:'حدث خطأ. حاول بصياغة أخرى.',onlyApp:'مساعدات الذكاء الاصطناعي غير متاحة الآن. تحقّق من الاتصال وحاول مرة أخرى.',nothingAdd:'لا شيء لإضافته.',eventsL:'المواعيد',itemsL:'عناصر القوائم',habitsL:'المهام اليومية',dinners:'وجبات العشاء',toBuy:'للشراء',dinner:'عشاء',
+applyQuick:'أضف المحدد إلى اللوحة',applyBalance:'طبّق التوزيع',applyMeals:'أضف المشتريات والعشاء',busy:'الذكاء الاصطناعي مشغول، حاول بعد دقيقة.',off:'رفضت Google طلب الذكاء الاصطناعي. في Firebase تأكّد من إعداد AI Logic وأن App Check لـ AI Logic «Unenforced» (أو أن مفتاح reCAPTCHA مضاف).',wrong:'حدث خطأ. حاول بصياغة أخرى.',onlyApp:'مساعدات الذكاء الاصطناعي غير متاحة الآن. تحقّق من الاتصال وحاول مرة أخرى.',nothingAdd:'لا شيء لإضافته.',qrHint:'راجع كل عنصر: اختر مكانه ولمن هو، ثم اضغط إضافة.',kEvent:'التقويم',kTask:'مهمة يومية',kItem:'عنصر قائمة',include:'تضمين',eventsL:'المواعيد',itemsL:'عناصر القوائم',habitsL:'المهام اليومية',dinners:'وجبات العشاء',toBuy:'للشراء',dinner:'عشاء',
 listsH:'القوائم',clearDone:'حذف المنجز',addItem:'أضف عنصراً',remindAt:'التذكير في',newList:'اسم القائمة الجديدة',newListBtn:'قائمة جديدة',emptyList:'القائمة فارغة.',firstList:'أنشئ أول قائمة بالأسفل.',deleteList:n=>`حذف قائمة «${n}»`,
 timerH:'المؤقّت',start:'ابدأ',pause:'إيقاف مؤقت',resume:'استئناف',reset:'إعادة',timerHint:'الواجبات، وقت الشاشة، وقت النوم.',running:'يعمل…',timesUp:'انتهى الوقت!',min:'د',
 reminder:'تذكير',dismiss:'إغلاق',toPhone:'أضف إلى تقويم الهاتف',phoneFail:'تعذّر حفظ ملف التقويم.',del:'حذف',
@@ -677,20 +679,31 @@ async function ask(){const out=$('#aiOut');if(!smp){out.className='out on';out.t
     const r=await smp.json(p);pending={m,r};showResult(m,r);
   }catch(e){const c=e&&e.code;out.textContent=t(c==='rate_limited'?'busy':c==='not_granted'?'off':'wrong');if(e&&e.message){const d=document.createElement('div');d.className='mute';d.style.cssText='font-size:12px;margin-top:6px;word-break:break-word';d.textContent=String(e.message).slice(0,240)+' · '+(window.FO_BUILD||'');out.appendChild(d)}}
   finally{$('#aiGo').disabled=false}}
+function qrow(x){const L=S.lists.find(l=>l.id===x.list||l.name.toLowerCase()===String(x.list||'').toLowerCase())||S.lists[0];
+  const who=`<option value="">${esc(t('everyone'))}</option>`+S.members.map(m=>`<option value="${esc(m.id)}"${m.id===x.who?' selected':''}>${esc(m.name)}</option>`).join('');
+  const rem=[[-1,'remNone'],[0,'remAt'],[15,'rem15'],[60,'rem60'],[1440,'rem1d']].map(([v,k])=>`<option value="${v}"${+x.rem===v?' selected':''}>${esc(t(k))}</option>`).join('');
+  const lists=S.lists.map(l=>`<option value="${esc(l.id)}"${L&&l.id===L.id?' selected':''}>${esc(listName(l))}</option>`).join('');
+  const dt=/^\d{4}-\d\d-\d\d$/.test(x.date||'')?x.date:key(new Date()),tv=/^\d\d:\d\d$/.test(x.time||'')?x.time:'',rv=/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x.remind||'')?x.remind:'';
+  const kk=['event','task','item'].includes(x.k)?x.k:'item',ko=[['event','📅',t('kEvent')],['task','✅',t('kTask')],['item','📝',t('kItem')]].map(([v,i,l])=>`<option value="${v}"${v===kk?' selected':''}>${i} ${esc(l)}</option>`).join('');
+  return`<div class="qr" data-k="${kk}" data-days="${esc((Array.isArray(x.days)&&x.days.length?x.days:[0,1,2,3,4,5,6]).join(','))}"><div class="row" style="gap:6px;flex-wrap:nowrap"><input type="checkbox" class="qon" checked aria-label="${esc(t('include'))}"><input class="qt" value="${esc(x.t||'')}" aria-label="${esc(t('name'))}" style="flex:1"></div>
+  <div class="row" style="gap:6px;margin-top:6px"><select class="qk">${ko}</select><select class="qw" aria-label="${esc(t('person'))}">${who}</select>
+  <input type="date" class="qd f-ev" value="${dt}"><input type="time" class="qtm f-ev f-tk" value="${tv}"><select class="qrem f-ev">${rem}</select>
+  <select class="ql f-it">${lists}</select><input type="datetime-local" class="qra f-it" value="${rv}" aria-label="${esc(t('remindAt'))}"></div></div>`}
 function showResult(m,r){const out=$('#aiOut'),nm=id=>M(id)?.name||t('anyone');let h='';
-  if(m==='quick'){const ev=r.events||[],it=r.items||[],hb=r.habits||[];
-    h=(ev.length?`<b>${esc(t('eventsL'))}</b><ul>${ev.map(e=>`<li>${esc(e.date)} ${esc(e.time||'')} — ${esc(e.title)} (${esc(nm(e.member))})${e.remindMinutesBefore>=0?' 🔔':''}</li>`).join('')}</ul>`:'')+
-      (it.length?`<b>${esc(t('itemsL'))}</b><ul>${it.map(i=>`<li>${esc(i.text)} → ${esc(S.lists.find(l=>l.id===i.list)?listName(S.lists.find(l=>l.id===i.list)):i.list)}${i.remind?' 🔔':''}</li>`).join('')}</ul>`:'')+
-      (hb.length?`<b>${esc(t('habitsL'))}</b><ul>${hb.map(x=>`<li>${esc(x.title)} — ${esc(nm(x.member))}</li>`).join('')}</ul>`:'')||esc(t('nothingAdd'))}
+  if(m==='quick'){const rows=[...(r.events||[]).map(e=>({k:'event',t:e.title,who:e.member,date:e.date,time:e.time,rem:Number.isFinite(+e.remindMinutesBefore)?+e.remindMinutesBefore:-1})),
+      ...(r.items||[]).map(i=>({k:'item',t:i.text,who:i.member,list:i.list,remind:i.remind})),...(r.habits||[]).map(x=>({k:'task',t:x.title,who:x.member,time:x.time,days:x.days}))];
+    h=rows.length?`<p class="mute" style="margin:0 0 4px">${esc(t('qrHint'))}</p>`+rows.map(qrow).join(''):esc(t('nothingAdd'))}
   if(m==='balance')h=`<ul>${(r.assign||[]).map(a=>`<li>${esc(a.text)} → <b>${esc(nm(a.member))}</b> <span class="mute">${esc(a.why||'')}</span></li>`).join('')}</ul><p>${esc(r.note||'')}</p>`;
   if(m==='rewards')h=`<ul>${(r.rewards||[]).map(x=>`<li>${E(x.title)}${esc(x.title)} — <b>${esc(nm(x.member))}</b> · ${esc(x.cost)} ⭐</li>`).join('')}</ul>`;
   if(m==='meals')h=`<b>${esc(t('dinners'))}</b><ul>${(r.meals||[]).map(x=>`<li>${esc(x.day)}: ${esc(x.dish)}</li>`).join('')}</ul><b>${esc(t('toBuy'))}</b><p>${esc((r.groceries||[]).join('، '))}</p>`;
   out.innerHTML=h+`<button class="pri" id="aiApply" style="margin-top:6px">${esc(t(m==='meals'?'applyMeals':m==='balance'?'applyBalance':m==='rewards'?'applyRewards':'applyQuick'))}</button>`}
 $('#aiGo').addEventListener('click',ask);
+$('#aiOut').addEventListener('change',e=>{const k=e.target.closest('.qk');if(k)k.closest('.qr').dataset.k=k.value});
 $('#aiOut').addEventListener('click',e=>{if(e.target.id!=='aiApply'||!pending)return;const {m,r}=pending;const ok=id=>M(id)?id:'';const tm=s=>/^\d\d:\d\d$/.test(s||'')?s:'';
-  if(m==='quick'){(r.events||[]).forEach(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&S.events.push({id:uid(),title:String(x.title),date:x.date,time:tm(x.time),member:ok(x.member),rem:Number.isFinite(+x.remindMinutesBefore)?+x.remindMinutesBefore:-1}));
-    (r.items||[]).forEach(x=>{let L=S.lists.find(l=>l.id===x.list||l.name.toLowerCase()===String(x.list).toLowerCase());if(!L){L={id:uid(),name:String(x.list||'To do'),items:[]};S.lists.push(L)}L.items.push({id:uid(),text:String(x.text),member:ok(x.member),remind:/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x.remind||'')?x.remind:'',done:false})});
-    (r.habits||[]).forEach(x=>ok(x.member)&&S.habits.push({id:uid(),title:String(x.title),member:x.member,days:(x.days||[0,1,2,3,4,5,6]).map(Number).filter(d=>d>=0&&d<7),time:tm(x.time),done:{}}))}
+  if(m==='quick'){document.querySelectorAll('#aiOut .qr').forEach(row=>{if(!row.querySelector('.qon').checked)return;const q=c=>row.querySelector(c).value,title=q('.qt').trim().slice(0,120);if(!title)return;const k=row.querySelector('.qk').value,who=ok(q('.qw'));
+    if(k==='event')S.events.push({id:uid(),title,date:/^\d{4}-\d\d-\d\d$/.test(q('.qd'))?q('.qd'):key(new Date()),time:tm(q('.qtm')),member:who,rem:+q('.qrem')});
+    else if(k==='item'){let L=S.lists.find(l=>l.id===q('.ql'))||S.lists[0];if(!L){L={id:uid(),name:'To do',items:[]};S.lists.push(L)}L.items.push({id:uid(),text:title,member:who,remind:/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(q('.qra'))?q('.qra'):'',done:false})}
+    else{const days=row.dataset.days.split(',').map(Number).filter(d=>d>=0&&d<7);(who?[who]:S.members.map(x=>x.id)).forEach(id=>S.habits.push({id:uid(),title,member:id,days:days.length?days:[0,1,2,3,4,5,6],time:tm(q('.qtm')),done:{}}))}})}
   if(m==='balance')(r.assign||[]).forEach(a=>S.lists.forEach(l=>l.items.forEach(i=>{if(i.text===a.text&&!i.done)i.member=ok(a.member)})));
   if(m==='rewards'){S.rewards=S.rewards||[];(r.rewards||[]).forEach(x=>{if(ok(x.member))S.rewards.push({id:uid(),member:x.member,title:String(x.title),cost:Math.max(1,Math.min(500,Math.round(+x.cost)||20)),claimed:''})})}
   if(m==='meals'){let G=S.lists.find(l=>/grocer|مشتريات/i.test(l.name));if(!G){G={id:uid(),name:'Groceries',items:[]};S.lists.push(G)}(r.groceries||[]).forEach(x=>G.items.push({id:uid(),text:String(x),member:'',remind:'',done:false}));
@@ -749,7 +762,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v9';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
+window.FO_BUILD = 'v10';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
 window.FO_AI_P = new Promise(r => { window.FO_AI_RES = r; setTimeout(() => r(null), 20000); });
 </script>
