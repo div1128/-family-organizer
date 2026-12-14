@@ -748,7 +748,8 @@ window.FO_CONFIG = {
 <!-- ===== AI helpers: Gemini through Firebase AI Logic (free Spark tier) ===== -->
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
-window.FO_RECAPTCHA_KEY = '6LeyqUcuAAAAAP_nnwNiV9TckyVWRCENthWIajm5';    // optional: reCAPTCHA v3 site key for Firebase App Check
+window.FO_RECAPTCHA_KEY = '6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
+window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
 window.FO_AI_P = new Promise(r => { window.FO_AI_RES = r; setTimeout(() => r(null), 20000); });
 </script>
 <script type="module">
@@ -759,8 +760,9 @@ if (!window.FO_CONFIG || !window.FO_AI_ON) { window.FO_AI_RES(null); } else {
     const { getAI, getGenerativeModel, GoogleAIBackend } = await import(V + 'firebase-ai.js');
     const app = initializeApp(window.FO_CONFIG, 'fo-ai');
     if (window.FO_RECAPTCHA_KEY) {
-      const { initializeAppCheck, ReCaptchaV3Provider } = await import(V + 'firebase-app-check.js');
-      initializeAppCheck(app, { provider: new ReCaptchaV3Provider(window.FO_RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true });
+      const { initializeAppCheck, ReCaptchaEnterpriseProvider, ReCaptchaV3Provider } = await import(V + 'firebase-app-check.js');
+      const P = window.FO_RECAPTCHA_TYPE === 'v3' ? ReCaptchaV3Provider : ReCaptchaEnterpriseProvider;
+      initializeAppCheck(app, { provider: new P(window.FO_RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true });
     }
     const ai = getAI(app, { backend: new GoogleAIBackend() });
     const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-4-hydrogen'];
