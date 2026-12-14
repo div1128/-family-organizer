@@ -595,7 +595,7 @@ function setupDict(){if(!dict){$('#aiMic').hidden=true;return}$('#aiMic').hidden
   $('#aiMic').addEventListener('click',()=>{if(dictOn){dict.stop().catch(()=>{});return}base=$('#aiIn').value.trim();dict.start().catch(e=>{if(e&&e.code==='not_granted')$('#aiMic').hidden=true})})}
 $('#aiPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!smp)return;const out=$('#aiOut');out.className='out on';out.textContent=t('readingPhoto');pending=null;$('#aiGo').disabled=true;
   try{const img=await shrink(f,1600);const r=await smp.json(`Read the attached photo (it may be a school circular, invitation, timetable, appointment card, medicine label or shopping list) and turn what is clearly in it into organizer items for this family. ${ctx()} Resolve dates against today. Use member ids from the list, or "" if unclear. Return JSON only: {"events":[{"title","date":"YYYY-MM-DD","time":"HH:MM or empty","member","remindMinutesBefore":60 for appointments, -1 for none}],"items":[{"list":"existing list id or new list name","text","member","remind":"YYYY-MM-DDTHH:MM or empty"}],"habits":[{"title","member","days":[0-6, 0=Sunday],"time":"HH:MM or empty"}]}`,{images:[img]});
-    setAi('quick');pending={m:'quick',r};showResult('quick',r)}catch(err){out.className='out on';out.textContent=t(err&&err.code==='rate_limited'?'busy':err&&err.code==='not_granted'?'off':'wrong');if(err&&err.message){const d=document.createElement('div');d.className='mute';d.style.cssText='font-size:12px;margin-top:6px;word-break:break-word';d.textContent=String(err.message).slice(0,240);out.appendChild(d)}}finally{$('#aiGo').disabled=false}});
+    setAi('quick');pending={m:'quick',r};showResult('quick',r)}catch(err){out.className='out on';out.textContent=t(err&&err.code==='rate_limited'?'busy':err&&err.code==='not_granted'?'off':'wrong');if(err&&err.message){const d=document.createElement('div');d.className='mute';d.style.cssText='font-size:12px;margin-top:6px;word-break:break-word';d.textContent=String(err.message).slice(0,240)+' · '+(window.FO_BUILD||'');out.appendChild(d)}}finally{$('#aiGo').disabled=false}});
 const famShown=()=>S.family==='Our home'&&lang==='ar'?'بيتنا':S.family;
 $('#famEdit').addEventListener('click',()=>{if(readOnly)return;$('#famIn').value=famShown();$('#famForm').hidden=false;$('#famName').parentElement.hidden=true;$('#famIn').focus();$('#famIn').select()});
 const famClose=()=>{$('#famForm').hidden=true;$('#famName').parentElement.hidden=false};
@@ -675,7 +675,7 @@ async function ask(){const out=$('#aiOut');if(!smp){out.className='out on';out.t
     if(m==='rewards'){const kids=S.members.filter(x=>x.role==='Child');p=`Suggest 1-2 motivating, age-appropriate rewards for each child in this family, earned with stars (1 star = 1 completed task). ${ctx()} Children and their current stars: ${(kids.length?kids:S.members).map(x=>`${x.id}: ${x.name} ${starCount(x.id)}`).join('; ')}. Existing rewards: ${(S.rewards||[]).filter(r=>!r.claimed).map(r=>r.title).join(', ')||'none'}. Preferences: ${u||'none'}. Mix small (10-20 stars) and bigger (40-80 stars) rewards; favour time together, outings and privileges over sweets and money. Return JSON only: {"rewards":[{"member":"id","title":"short reward","cost":number}]}`}
     if(m==='meals')p=`Plan 7 family dinners starting today and a grocery list of what to buy, skipping items already on the groceries list. ${ctx()} Preferences: ${u||'balanced family meals'}. Return JSON only: {"meals":[{"day":"weekday name","dish"}],"groceries":["item"]}`;
     const r=await smp.json(p);pending={m,r};showResult(m,r);
-  }catch(e){const c=e&&e.code;out.textContent=t(c==='rate_limited'?'busy':c==='not_granted'?'off':'wrong');if(e&&e.message){const d=document.createElement('div');d.className='mute';d.style.cssText='font-size:12px;margin-top:6px;word-break:break-word';d.textContent=String(e.message).slice(0,240);out.appendChild(d)}}
+  }catch(e){const c=e&&e.code;out.textContent=t(c==='rate_limited'?'busy':c==='not_granted'?'off':'wrong');if(e&&e.message){const d=document.createElement('div');d.className='mute';d.style.cssText='font-size:12px;margin-top:6px;word-break:break-word';d.textContent=String(e.message).slice(0,240)+' · '+(window.FO_BUILD||'');out.appendChild(d)}}
   finally{$('#aiGo').disabled=false}}
 function showResult(m,r){const out=$('#aiOut'),nm=id=>M(id)?.name||t('anyone');let h='';
   if(m==='quick'){const ev=r.events||[],it=r.items||[],hb=r.habits||[];
@@ -748,7 +748,8 @@ window.FO_CONFIG = {
 <!-- ===== AI helpers: Gemini through Firebase AI Logic (free Spark tier) ===== -->
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
-window.FO_RECAPTCHA_KEY = '6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
+window.FO_RECAPTCHA_KEY = '';  // App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
+window.FO_BUILD = 'v8';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
 window.FO_AI_P = new Promise(r => { window.FO_AI_RES = r; setTimeout(() => r(null), 20000); });
 </script>
