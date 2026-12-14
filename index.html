@@ -200,8 +200,8 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
 .out{margin-top:12px;background:var(--card);border-radius:14px;padding:12px;font-size:15px;display:none}
 .out.on{display:block}.out ul{margin:6px 0;padding-inline-start:20px}
 </style>
-    <section class="card ai" id="aiBox" hidden>
-      <h2 data-t="askH">Ask Claude</h2>
+    <section class="card ai" id="aiBox">
+      <h2 data-t="askH">Ask AI</h2>
       <p class="mute" style="margin:4px 0 0" data-t="askSub">Let AI do the planning, then add the results to the board in one tap.</p>
       <div class="tabs" role="tablist" id="aiTabs">
         <button class="tab" role="tab" data-m="quick" data-t="quick" aria-selected="true">Quick add</button>
@@ -212,7 +212,7 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
         <button class="tab" role="tab" data-m="brief" data-t="brief" aria-selected="false">Today's brief</button>
       </div>
       <textarea id="aiIn"></textarea>
-      <div class="row" style="margin-top:8px"><button class="go" id="aiGo" data-t="ask" style="margin:0">Ask Claude</button><button type="button" class="aib" id="aiMic" hidden>🎤 <span data-t="speak">Speak</span></button><label class="btn aib" id="aiSnap" hidden>📷 <span data-t="photoAdd">Photo</span><input type="file" accept="image/*" id="aiPhoto"></label></div>
+      <div class="row" style="margin-top:8px"><button class="go" id="aiGo" data-t="ask" style="margin:0">Ask AI</button><button type="button" class="aib" id="aiMic" hidden>🎤 <span data-t="speak">Speak</span></button><label class="btn aib" id="aiSnap" hidden>📷 <span data-t="photoAdd">Photo</span><input type="file" accept="image/*" id="aiPhoto"></label></div>
       <div class="out" id="aiOut" aria-live="polite"></div>
     </section>
 
@@ -320,9 +320,9 @@ const T={en:{saving:'Saving…',saved:'Saved',sample:'Sample board',viewOnly:'Vi
 everyone:'Everyone',person:'Person',name:'Name',photo:'Photo',addPerson:'Add person',changePhoto:'Change photo',save:'Save',cancel:'Cancel',savedFor:n=>`Saved: ${n}`,removePerson:'Remove person',Parent:'Parent',Child:'Child',Helper:'Helper',uploading:'Uploading photo…',photoFail:'Photo upload is available on the published page for editors.',
 sampleNote:'Sample family and items to show how it works — rename, delete and add your own.',habitsH:'Tasks',thisWeek:'This week',lgDone:'Done',lgMiss:'Not done',lgUp:'Coming up',noTasksWk:'No tasks yet. Add one below.',wkScore:(a,b)=>`${a}/${b} this week`,nudgeL:'Reminders for unfinished tasks and appointments at',andW:'and',screenFor:'This screen is for',mainBoard:'Main board (everyone)',apptT:'Appointments',tomorrowL:'Tomorrow',screenHint:'On a phone, pick your name to get reminders only for your own tasks and appointments.',speak:'Speak',listening:'Listening… tap to stop',photoAdd:'Photo',readingPhoto:'Reading the photo…',review:'Weekly review',rewards:'Rewards',phReview:'Anything to focus on? (optional)',phRewards:'Budget or ideas? e.g. “No sweets, mostly outings and screen time.” (optional)',readAloud:'Read aloud',voiceCheers:'Voice cheers and spoken reminders on this screen',rewardsH:'Rewards',rewardPh:'Reward, e.g. Trip to the park',claim:'Claim',unlocked:(n,r)=>`${n} unlocked: ${r}!`,unlockedSub:'Enjoy your reward!',noRewards:'No rewards yet. Add one below, like a park trip or choosing Friday’s dinner.',applyRewards:'Add these rewards',wellDone:n=>`Well done ${n}! You finished everything today!`,starsL:'Stars',wzT:'Welcome! Let’s set up your family',wzFam:'Family name',wzFamPh:'e.g. The Al Noor Family',wzPeople:'Who’s in your family?',wzNamePh:'Name',wzDone:'Start using our board',wzNeed:'Add at least one person first.',wzHint:'You can add photos, more people and tasks any time later.',whoT:'Who is using this screen?',whoSub:'The board and its reminders will focus on this person. You can change it anytime from the top of the page.',asMain:'Main board',phoneCal:'Add my reminders to my phone calendar',phoneCalHint:'Your phone will then notify you even when the board is closed. Do it again after tasks change.',checkT:n=>`Tasks check: ${n}`,pendingT:'Unfinished tasks',leftN:n=>n===1?'1 task left':`${n} tasks left`,habitPh:'New task, e.g. Read 10 pages',add:'Add',habitHint:'Set a time to get a daily reminder (optional).',remindDaily:'Daily reminder',nothingToday:'Nothing today. Add a task below.',noHabits:'No tasks scheduled for today.',streak:n=>`${n} day streak`,startStreak:'Start a streak',doneOf:(a,b)=>`${a} of ${b} done`,
 weekH:'Calendar',weekV:'Week',monthV:'Month',addOn:'Add event on this day',noEvents:'No events this day.',today:'Today',eventPh:'Event, e.g. Dentist',anyone:'Anyone',remNone:'No reminder',remAt:'At start time',rem15:'15 min before',rem60:'1 hour before',rem1d:'1 day before',
-askH:'Ask Claude',askSub:'Let AI do the planning, then add the results to the board in one tap.',quick:'Quick add',balance:'Balance chores',meals:'Meal plan',brief:"Today's brief",ask:'Ask Claude',thinking:'Thinking…',added:'Added to the board ✓',
+askH:'Ask AI',askSub:'Let AI do the planning, then add the results to the board in one tap.',quick:'Quick add',balance:'Balance chores',meals:'Meal plan',brief:"Today's brief",ask:'Ask AI',thinking:'Thinking…',added:'Added to the board ✓',
 phQuick:'Type it how you’d say it: “Omar has the dentist next Tuesday at 4, remind me an hour before. We need milk and bread.”',phBalance:'Anything to consider? e.g. “Dad travels Wed–Thu, the kids have exams.” (optional)',phMeals:'Preferences: e.g. “Emirati and Indian food, one fish night, 5 people.”',phBrief:'Anything to add? (optional)',
-applyQuick:'Add all to the board',applyBalance:'Apply assignments',applyMeals:'Add groceries & dinners',busy:'Claude is busy, try again in a minute.',off:'Claude helpers are off for this page.',wrong:'Something went wrong. Try rephrasing.',onlyApp:'Claude helpers work on the published page in the Claude app.',nothingAdd:'Nothing to add.',eventsL:'Events',itemsL:'List items',habitsL:'Daily tasks',dinners:'Dinners',toBuy:'To buy',dinner:'Dinner',
+applyQuick:'Add all to the board',applyBalance:'Apply assignments',applyMeals:'Add groceries & dinners',busy:'The AI is busy, try again in a minute.',off:'The AI isn’t switched on yet. In Firebase, turn on AI Services → AI Logic (Gemini Developer API).',wrong:'Something went wrong. Try rephrasing.',onlyApp:'The AI helpers aren’t available right now. Check the internet connection and try again.',nothingAdd:'Nothing to add.',eventsL:'Events',itemsL:'List items',habitsL:'Daily tasks',dinners:'Dinners',toBuy:'To buy',dinner:'Dinner',
 listsH:'Lists',clearDone:'Clear done',addItem:'Add item',remindAt:'Remind at',newList:'New list name',newListBtn:'New list',emptyList:'Empty list.',firstList:'Make your first list below.',deleteList:n=>`Delete “${n}” list`,
 timerH:'Timer',start:'Start',pause:'Pause',resume:'Resume',reset:'Reset',timerHint:'Homework, screen time, bedtime.',running:'Running…',timesUp:'Time’s up!',min:'min',
 reminder:'Reminder',dismiss:'Dismiss',toPhone:'Add to phone calendar',phoneFail:'Couldn’t save the calendar file.',del:'Delete',
@@ -332,9 +332,9 @@ ar:{saving:'جارٍ الحفظ…',saved:'تم الحفظ',sample:'لوحة ت�
 everyone:'الجميع',person:'فرد',name:'الاسم',photo:'صورة',addPerson:'إضافة فرد',changePhoto:'تغيير الصورة',save:'حفظ',cancel:'إلغاء',savedFor:n=>`تم الحفظ: ${n}`,removePerson:'حذف الفرد',Parent:'والد/ة',Child:'طفل',Helper:'مساعد/ة',uploading:'جارٍ رفع الصورة…',photoFail:'رفع الصور متاح في الصفحة المنشورة للمحرّرين.',
 sampleNote:'عائلة ومهام تجريبية لتوضيح الفكرة — عدّلها أو احذفها وأضف ما يخصّك.',habitsH:'المهام',thisWeek:'هذا الأسبوع',lgDone:'منجز',lgMiss:'غير منجز',lgUp:'قادم',noTasksWk:'لا توجد مهام بعد. أضف مهمة بالأسفل.',wkScore:(a,b)=>`${a}/${b} هذا الأسبوع`,nudgeL:'تذكير بالمهام غير المنجزة والمواعيد الساعة',andW:'و',screenFor:'هذه الشاشة لـ',mainBoard:'اللوحة الرئيسية (الجميع)',apptT:'المواعيد',tomorrowL:'غداً',screenHint:'على الهاتف، اختر اسمك لتصلك تذكيرات مهامك ومواعيدك فقط.',speak:'تحدّث',listening:'أستمع… اضغط للإيقاف',photoAdd:'صورة',readingPhoto:'أقرأ الصورة…',review:'مراجعة الأسبوع',rewards:'المكافآت',phReview:'هل هناك ما تريد التركيز عليه؟ (اختياري)',phRewards:'ميزانية أو أفكار؟ مثل «بدون حلويات، نزهات ووقت شاشة.» (اختياري)',readAloud:'اقرأ بصوت عالٍ',voiceCheers:'تشجيع صوتي وتذكيرات منطوقة على هذه الشاشة',rewardsH:'المكافآت',rewardPh:'مكافأة، مثل: نزهة إلى الحديقة',claim:'استلم',unlocked:(n,r)=>`${n} حصل على: ${r}!`,unlockedSub:'استمتع بمكافأتك!',noRewards:'لا مكافآت بعد. أضف واحدة بالأسفل، مثل نزهة أو اختيار عشاء الجمعة.',applyRewards:'أضف هذه المكافآت',wellDone:n=>`أحسنت يا ${n}! أنهيت كل مهام اليوم!`,starsL:'نجوم',wzT:'أهلاً! لنجهّز عائلتك',wzFam:'اسم العائلة',wzFamPh:'مثل: عائلة آل نور',wzPeople:'من أفراد عائلتك؟',wzNamePh:'الاسم',wzDone:'ابدأ باستخدام لوحتنا',wzNeed:'أضف شخصاً واحداً على الأقل أولاً.',wzHint:'يمكنك إضافة الصور والمزيد من الأشخاص والمهام لاحقاً في أي وقت.',whoT:'من يستخدم هذه الشاشة؟',whoSub:'ستركّز اللوحة وتذكيراتها على هذا الشخص. يمكنك تغييره في أي وقت من أعلى الصفحة.',asMain:'اللوحة الرئيسية',phoneCal:'أضف تذكيراتي إلى تقويم الهاتف',phoneCalHint:'سيذكّرك هاتفك حتى عندما تكون اللوحة مغلقة. كرّر ذلك بعد تغيير المهام.',checkT:n=>`مراجعة المهام: ${n}`,pendingT:'مهام غير منجزة',leftN:n=>n===1?'مهمة واحدة متبقية':`${n} مهام متبقية`,habitPh:'مهمة جديدة، مثل: قراءة ١٠ صفحات',add:'إضافة',habitHint:'حدّد وقتاً لتذكير يومي (اختياري).',remindDaily:'تذكير يومي',nothingToday:'لا شيء اليوم. أضف مهمة بالأسفل.',noHabits:'لا توجد مهام مجدولة اليوم.',streak:n=>`${n} يوم متتالي`,startStreak:'ابدأ سلسلة',doneOf:(a,b)=>`أُنجز ${a} من ${b}`,
 weekH:'التقويم',weekV:'أسبوع',monthV:'شهر',addOn:'أضف موعداً في هذا اليوم',noEvents:'لا مواعيد في هذا اليوم.',today:'اليوم',eventPh:'موعد، مثل: طبيب الأسنان',anyone:'أي أحد',remNone:'بدون تذكير',remAt:'عند الموعد',rem15:'قبل ١٥ دقيقة',rem60:'قبل ساعة',rem1d:'قبل يوم',
-askH:'اسأل Claude',askSub:'دع الذكاء الاصطناعي يخطط، ثم أضف النتائج للوحة بلمسة واحدة.',quick:'إضافة سريعة',balance:'توزيع المهام',meals:'خطة الوجبات',brief:'ملخص اليوم',ask:'اسأل Claude',thinking:'يفكّر…',added:'تمت الإضافة إلى اللوحة ✓',
+askH:'اسأل الذكاء الاصطناعي',askSub:'دع الذكاء الاصطناعي يخطط، ثم أضف النتائج للوحة بلمسة واحدة.',quick:'إضافة سريعة',balance:'توزيع المهام',meals:'خطة الوجبات',brief:'ملخص اليوم',ask:'اسأل الذكاء الاصطناعي',thinking:'يفكّر…',added:'تمت الإضافة إلى اللوحة ✓',
 phQuick:'اكتبها كما تقولها: «عند عمر موعد أسنان الثلاثاء الساعة ٤، ذكّرني قبلها بساعة. نحتاج حليب وخبز.»',phBalance:'أي شيء نأخذه بالاعتبار؟ مثل: «الأب مسافر الأربعاء والخميس، والأطفال عندهم امتحانات.» (اختياري)',phMeals:'التفضيلات: مثل «أكل إماراتي وهندي، ليلة سمك، ٥ أشخاص.»',phBrief:'أي إضافة؟ (اختياري)',
-applyQuick:'أضف الكل إلى اللوحة',applyBalance:'طبّق التوزيع',applyMeals:'أضف المشتريات والعشاء',busy:'Claude مشغول، حاول بعد دقيقة.',off:'مساعدات Claude متوقفة لهذه الصفحة.',wrong:'حدث خطأ. حاول بصياغة أخرى.',onlyApp:'مساعدات Claude تعمل في الصفحة المنشورة داخل تطبيق Claude.',nothingAdd:'لا شيء لإضافته.',eventsL:'المواعيد',itemsL:'عناصر القوائم',habitsL:'المهام اليومية',dinners:'وجبات العشاء',toBuy:'للشراء',dinner:'عشاء',
+applyQuick:'أضف الكل إلى اللوحة',applyBalance:'طبّق التوزيع',applyMeals:'أضف المشتريات والعشاء',busy:'الذكاء الاصطناعي مشغول، حاول بعد دقيقة.',off:'الذكاء الاصطناعي غير مفعّل بعد. في Firebase فعّل AI Services ← AI Logic (Gemini Developer API).',wrong:'حدث خطأ. حاول بصياغة أخرى.',onlyApp:'مساعدات الذكاء الاصطناعي غير متاحة الآن. تحقّق من الاتصال وحاول مرة أخرى.',nothingAdd:'لا شيء لإضافته.',eventsL:'المواعيد',itemsL:'عناصر القوائم',habitsL:'المهام اليومية',dinners:'وجبات العشاء',toBuy:'للشراء',dinner:'عشاء',
 listsH:'القوائم',clearDone:'حذف المنجز',addItem:'أضف عنصراً',remindAt:'التذكير في',newList:'اسم القائمة الجديدة',newListBtn:'قائمة جديدة',emptyList:'القائمة فارغة.',firstList:'أنشئ أول قائمة بالأسفل.',deleteList:n=>`حذف قائمة «${n}»`,
 timerH:'المؤقّت',start:'ابدأ',pause:'إيقاف مؤقت',resume:'استئناف',reset:'إعادة',timerHint:'الواجبات، وقت الشاشة، وقت النوم.',running:'يعمل…',timesUp:'انتهى الوقت!',min:'د',
 reminder:'تذكير',dismiss:'إغلاق',toPhone:'أضف إلى تقويم الهاتف',phoneFail:'تعذّر حفظ ملف التقويم.',del:'حذف',
@@ -745,6 +745,51 @@ window.FO_CONFIG = {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!-- ===== AI helpers: Gemini through Firebase AI Logic (free Spark tier) ===== -->
+<script>
+window.FO_AI_ON = true;          // set to false to hide the AI helpers
+window.FO_RECAPTCHA_KEY = '';    // optional: reCAPTCHA v3 site key for Firebase App Check
+window.FO_AI_P = new Promise(r => { window.FO_AI_RES = r; setTimeout(() => r(null), 20000); });
+</script>
+<script type="module">
+if (!window.FO_CONFIG || !window.FO_AI_ON) { window.FO_AI_RES(null); } else {
+  try {
+    const V = 'https://www.gstatic.com/firebasejs/13.5.0/';
+    const { initializeApp } = await import(V + 'firebase-app.js');
+    const { getAI, getGenerativeModel, GoogleAIBackend } = await import(V + 'firebase-ai.js');
+    const app = initializeApp(window.FO_CONFIG, 'fo-ai');
+    if (window.FO_RECAPTCHA_KEY) {
+      const { initializeAppCheck, ReCaptchaV3Provider } = await import(V + 'firebase-app-check.js');
+      initializeAppCheck(app, { provider: new ReCaptchaV3Provider(window.FO_RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true });
+    }
+    const ai = getAI(app, { backend: new GoogleAIBackend() });
+    const MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+    let mi = Math.min(+(localStorage.getItem('fo-ai-model') || 0) || 0, MODELS.length - 1);
+    const mapErr = e => { const m = String(e && (e.message || e)); if (/429|quota|rate|exhausted/i.test(m)) return { code: 'rate_limited', message: m };
+      if (/403|permission|app.?check|has not been used|disabled|not enabled|billing/i.test(m)) return { code: 'not_granted', message: m }; return { code: 'error', message: m }; };
+    async function run(fn) {
+      for (let i = mi; i < MODELS.length; i++) {
+        try { const r = await fn(getGenerativeModel(ai, { model: MODELS[i] })); if (i !== mi) { mi = i; localStorage.setItem('fo-ai-model', String(i)); } return r; }
+        catch (e) { const m = String(e && (e.message || e)); if (/not found|404|not supported|unknown model|is not available|invalid model/i.test(m) && i < MODELS.length - 1) continue; console.warn('AI error', e); throw mapErr(e); }
+      }
+    }
+    const toText = input => Array.isArray(input) ? input.map(x => (x.role === 'assistant' ? 'Assistant: ' : '') + x.content).join('\n\n') : String(input);
+    async function b64(blob) { const u = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+    async function parts(input, opts) { const p = [{ text: toText(input) }]; for (const im of (opts && opts.images) || []) p.push({ inlineData: { data: await b64(im), mimeType: im.type || 'image/jpeg' } }); return p; }
+    const sample = async (input, opts = {}) => run(async m => {
+      const p = await parts(input, opts);
+      if (opts.onText) { const r = await m.generateContentStream(p); let t = ''; for await (const c of r.stream) { const d = c.text(); t += d; opts.onText({ text: t, delta: d }); } return { text: t, truncated: false }; }
+      const r = await m.generateContent(p); return { text: r.response.text(), truncated: false };
+    });
+    sample.json = async (input, opts = {}) => run(async m => {
+      const r = await m.generateContent({ contents: [{ role: 'user', parts: await parts(input, opts) }], generationConfig: { responseMimeType: 'application/json' } });
+      return JSON.parse(r.response.text().replace(/^\s*```(?:json)?/, '').replace(/```\s*$/, '').trim());
+    });
+    sample.limits = async () => ({ images: true });
+    window.FO_AI_RES(sample);
+  } catch (e) { console.warn('AI helpers unavailable', e); window.FO_AI_RES(null); }
+}
+</script>
 <script>
 {
 const L={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -772,8 +817,17 @@ function installShim(){
   const assets={upload:blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({url:r.result});r.onerror=()=>rej({code:'error'});r.readAsDataURL(blob)})};
   const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}};
   let cb=null;const tts=('speechSynthesis' in window)?{onState(f){cb=f},stop(){speechSynthesis.cancel()},speak(text,o={}){return new Promise((res,rej)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(Array.isArray(text)?text.map(x=>x.text).join(' '):String(text));u.lang=o.language==='ar'?'ar-SA':'en-GB';u.onstart=()=>cb&&cb({state:'speaking'});u.onend=()=>{cb&&cb({state:'idle',reason:'completed'});res()};u.onerror=()=>{cb&&cb({state:'idle',reason:'error'});rej({code:'error'})};speechSynthesis.speak(u)}catch(e){rej({code:'error'})}})}}:null;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const dict=SR?(()=>{let rec=null,cP,cF,cS;return{onPartial(f){cP=f},onFinal(f){cF=f},onState(f){cS=f},
+    start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang=L.get('fo-lang')==='ar'?'ar-AE':'en-GB';rec.interimResults=true;rec.continuous=false;
+      rec.onstart=()=>{cS&&cS({state:'listening'});res()};
+      rec.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)cF&&cF({text:r[0].transcript});else im+=r[0].transcript}if(im)cP&&cP({text:im})};
+      rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')rej({code:'not_granted'})};
+      rec.onend=()=>cS&&cS({state:'idle',reason:'stopped'});rec.start()}catch(e){rej({code:'error'})}})},
+    stop(){try{rec&&rec.stop()}catch(e){}return Promise.resolve()}}})():null;
+  const aiP=()=>window.FO_AI_P||Promise.resolve(null);
   const map={artifact:art,assets,downloads,tts};
-  window.claude={use:n=>Promise.resolve(map[n]||null)};
+  window.claude={use:n=>n==='sample'?aiP():n==='dictation'?aiP().then(s=>s?dict:null):Promise.resolve(map[n]||null)};
 }
 function startMain(state){window.FO_last=state;window.FO_PREFIX=fam+':';
   $$('#state').textContent=state?JSON.stringify(state).replace(/</g,'\\u003c'):'null';
