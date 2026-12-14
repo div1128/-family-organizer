@@ -17,3 +17,9 @@ their devices join with the board's **family code**. Data is stored in Google Fi
 Until step 2 is done, the app runs in "this device only" mode (saved in the browser, no sync).
 
 Never commit family backups or other family data to this repository – it is public.
+
+## Also included
+- **Prayer times** for UAE cities (or the device's location), calculated on the device, with optional reminders.
+- **Photo slideshow** on the wall screen after a set idle time. Photos stay on that device only.
+- **Install as an app**: `manifest.webmanifest`, icons and `sw.js` let browsers add it to the home screen, full screen, and keep working offline.
+- **Parent PIN** (kids mode) and **colour themes**.
