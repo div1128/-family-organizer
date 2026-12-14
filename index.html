@@ -812,7 +812,7 @@ function welcome(msg){
     if(f){try{st=await readFile(f);st.sample=false}catch(err){o.querySelector('#foErr').textContent=w('badFile');e.target.disabled=false;return}}
     const inv=clean(o.querySelector('#foInv').value),err=m=>{o.querySelector('#foErr').textContent=w(m);e.target.disabled=false};
     if(!inv)return err('needInvite');
-    const invRef=db.collection('invites').doc(inv);
+    const invRef=db.collection('Invites').doc(inv);
     try{const is=await invRef.get();if(!is.exists){err('badInvite');o.querySelector('#foErr').textContent+=' ('+inv+')';return}if(is.data().usedBy)return err('usedInvite')}catch(x){err(String(x&&x.code).includes('permission')?'denied':'offline');o.querySelector('#foErr').textContent+=' ['+(x&&x.code||'error')+']';return}
     const id=newId(),ts=firebase.firestore.FieldValue.serverTimestamp(),bt=db.batch();
     bt.set(db.collection('families').doc(id),{state:JSON.stringify(st),rev:1,updated:ts,invite:inv});

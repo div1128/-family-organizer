@@ -5,7 +5,7 @@ service cloud.firestore {
     // Invite codes. Only you create them (in the Firebase console, which ignores these rules).
     // The app may read one to check it, and mark it used exactly once, at the same moment
     // the family board that uses it is created.
-    match /invites/{inv} {
+    match /Invites/{inv} {
       allow get: if request.auth != null;
       allow update: if request.auth != null
         && resource.data.get('usedBy', null) == null
@@ -24,8 +24,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['state', 'rev', 'updated', 'invite'])
         && request.resource.data.rev == 1
         && request.resource.data.invite is string
-        && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.get('usedBy', null) == null
-        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.usedBy == fid
+        && get(/databases/$(database)/documents/Invites/$(request.resource.data.invite)).data.get('usedBy', null) == null
+        && getAfter(/databases/$(database)/documents/Invites/$(request.resource.data.invite)).data.usedBy == fid
         && request.resource.data.state.size() < 900000;
       allow update: if request.auth != null
         && request.resource.data.keys().hasOnly(['state', 'rev', 'updated', 'invite'])
