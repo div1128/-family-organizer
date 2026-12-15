@@ -77,6 +77,7 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
 .pform{display:none;margin:4px 0 12px}.pform.on{display:flex}
 .big{width:72px;height:72px;font-size:28px}
 </style>
+<div id="helperDash" hidden></div>
 <main>
   <div class="people" id="people"></div>
   <form class="row pform card" id="addMember">
@@ -181,6 +182,13 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
 .sc{background:var(--soft);border-radius:16px;padding:10px 12px;margin-top:8px}.sc h3{margin:0 0 6px;font-size:15px}.sc .r{display:flex;align-items:center;gap:8px;padding:3px 0}.sc .r .n{flex:0 0 7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc .bar{flex:1;margin:0}.sc .r b{min-width:2.6em;text-align:end}.sc .top{background:linear-gradient(90deg,#ffe9a8,#ffd6e0);border-radius:12px;padding:6px 10px;margin-bottom:6px;font-weight:600}
 .morn .fo-card,.kidv .fo-card{max-width:720px;max-height:92vh;overflow:auto;text-align:start}.morn h2{font-size:30px;margin:0}.morn .big{font-size:20px}.morn .mp{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:18px}.morn .ev{font-size:18px;padding:10px 12px}.morn .mp .av{width:40px;height:40px;font-size:18px;animation:none;border:0;margin:0;flex:none}
 .kidv .fo-card{max-width:860px}.kidv .kh{display:flex;align-items:center;gap:16px}.kidv .kh .av{width:84px;height:84px;font-size:36px}.kidv h2{font-size:34px;margin:0}.kidv .kt{display:flex;align-items:center;gap:16px;padding:14px;margin-top:10px;border-radius:22px;background:var(--soft);font-size:24px;font-weight:600;width:100%;border:0;text-align:start;color:inherit;font-family:inherit;cursor:pointer}.kidv .kt.done{background:color-mix(in srgb,var(--c) 30%,var(--card));text-decoration:line-through;opacity:.8}.kidv .kt .bx{width:52px;height:52px;border-radius:16px;background:var(--card);display:grid;place-items:center;font-size:30px;flex:none}
+body.helper main,body.helper #langBtn,body.helper #meBtn,body.helper .lockbar,body.locked #fob,body.helper #fob{display:none!important}
+#helperDash{max-width:900px;margin:-44px auto 0;padding:0 max(4vw,14px) 96px;position:relative}
+.hd2{display:grid;gap:16px}.hd2 .card h2{font-size:20px;margin:0 0 8px}.hdh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hdh .av{width:64px;height:64px;font-size:26px}.hdh h2{margin:0;font-size:26px}
+.hrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.hrow:first-child{border-top:0}.hrow .tx{flex:1;font-size:18px}.hrow .tx small{display:block;color:var(--mute);font-size:13px}.hrow.done .tx{text-decoration:line-through;color:var(--mute)}
+.hck{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:22px;display:grid;place-items:center;flex:none;cursor:pointer;padding:0}.hrow.done .hck{background:var(--pri);border-color:var(--pri)}
+.hform{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.hform input{flex:1 1 160px}
+.hcook .meal{background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:8px}#helperDash a.btn{text-decoration:none;color:inherit}.hdh>label{flex:1 1 100%}.hdh>label select{flex:1}
 .dayp{margin-top:12px;background:var(--soft);border-radius:14px;padding:12px}.dayp h3{margin:0 0 6px;font-size:16px;font-weight:600}
 @media(max-width:760px){.md{min-height:54px}.et{display:none}}@media(max-width:420px){.md .h{display:none}}
 .dn{font-weight:600;font-size:15px}.dh{font-size:12px;color:var(--mute)}
@@ -394,7 +402,7 @@ listsH:'Lists',clearDone:'Clear done',addItem:'Add item',remindAt:'Remind at',ne
 timerH:'Timer',start:'Start',pause:'Pause',resume:'Resume',reset:'Reset',timerHint:'Homework, screen time, bedtime.',running:'Running…',timesUp:'Time’s up!',min:'min',
 reminder:'Reminder',dismiss:'Dismiss',toPhone:'Add to phone calendar',phoneFail:'Couldn’t save the calendar file.',del:'Delete',
 cheers:['Great job','Superstar','Well done','Amazing','Keep going','Brilliant'],allDone:n=>`${n} finished everything today!`,allSub:'Every task done. You’re a star!',starsN:n=>`${n} stars`,tapClose:'Tap anywhere to close',
-lists:{Groceries:'Groceries',Chores:'Chores',Bills:'Bills'}},
+lists:{Groceries:'Groceries',Chores:'Chores',Bills:'Bills',Reminders:'Reminders'}},
 ar:{saving:'جارٍ الحفظ…',saved:'تم الحفظ',sample:'لوحة تجريبية',viewOnly:'للعرض فقط',localOnly:'التغييرات محفوظة على هذه الشاشة فقط',preview:'معاينة — لا يتم حفظ التغييرات',conflict:'تم التحديث من جهاز آخر',couldNot:'تعذّر الحفظ',
 everyone:'الجميع',person:'فرد',name:'الاسم',photo:'صورة',addPerson:'إضافة فرد',changePhoto:'تغيير الصورة',save:'حفظ',cancel:'إلغاء',prayH:'مواقيت الصلاة',pr_fajr:'الفجر',pr_sunrise:'الشروق',pr_dhuhr:'الظهر',pr_asr:'العصر',pr_maghrib:'المغرب',pr_isha:'العشاء',prayNow:n=>`حان وقت صلاة ${n}`,prayIn:(n,x)=>`التالية: ${n} بعد ${x}`,prayFor:'🕌 مواقيت الصلاة في',prayRem:'تذكير بالصلاة',prayOff:'إخفاء مواقيت الصلاة',prayHere:'موقعي',prayNote:'محسوبة للإمارات (قد تختلف عن مسجدك بدقيقة أو دقيقتين).',city_dubai:'دبي',city_abudhabi:'أبوظبي',city_sharjah:'الشارقة',city_ajman:'عجمان',city_uaq:'أم القيوين',city_rak:'رأس الخيمة',city_fujairah:'الفجيرة',city_alain:'العين',showL:'📸 عرض صور على هذه الشاشة بعد',showOffL:'إيقاف',showAdd:'إضافة صور',showN:n=>`${n} صورة على هذه الشاشة`,showClear:'حذف الصور',showHint:'تبقى الصور على هذه الشاشة فقط. اضغط على العرض للعودة إلى اللوحة.',showNow:'ابدأ الآن',colours:'الألوان',pal_pastel:'باستيل',pal_ocean:'المحيط',pal_desert:'الصحراء',pal_garden:'الحديقة',pal_rose:'وردي',setPin:'تعيين رمز الوالدين',parent:'الوالدين',lockNow:'قفل',pinEnterT:'رمز الوالدين',pinEnterSub:'أدخل رمز الوالدين لإضافة أو تعديل أي شيء.',pinSetT:'أنشئ رمز الوالدين',pinSetSub:'فقط الوالد الذي يعرف هذا الرمز يمكنه إضافة أو تعديل المهام والمواعيد والقوائم والأشخاص والمكافآت. يستطيع الأطفال تأشير مهامهم المنجزة.',pinNew:'رمز جديد (4–6 أرقام)',pinAgain:'أعد كتابته',pinRule:'يجب أن يكون الرمز من 4 إلى 6 أرقام.',pinMismatch:'الرمزان غير متطابقين.',wrongPin:'رمز خاطئ، حاول مرة أخرى.',pinWait:'محاولات كثيرة. انتظر 30 ثانية.',pinForgot:'نسيته؟ اطلب من مالك التطبيق إعادة تعيينه.',unlock:'فتح',chgPin:'تغيير رمز الوالدين',wzPin:'رمز الوالدين (4–6 أرقام)، مطلوب للإضافة أو التعديل',pinSaved:'تم حفظ رمز الوالدين',locked:'وضع الأطفال: اطلب من أحد الوالدين الإضافة أو التعديل.',savedFor:n=>`تم الحفظ: ${n}`,removePerson:'حذف الفرد',Parent:'والد/ة',Child:'طفل',Helper:'مساعد/ة',uploading:'جارٍ رفع الصورة…',photoFail:'رفع الصور متاح في الصفحة المنشورة للمحرّرين.',
 sampleNote:'عائلة ومهام تجريبية لتوضيح الفكرة — عدّلها أو احذفها وأضف ما يخصّك.',habitsH:'المهام',thisWeek:'هذا الأسبوع',lgDone:'منجز',lgMiss:'غير منجز',lgUp:'قادم',noTasksWk:'لا توجد مهام بعد. أضف مهمة بالأسفل.',wkScore:(a,b)=>`${a}/${b} هذا الأسبوع`,nudgeL:'تذكير بالمهام غير المنجزة والمواعيد الساعة',andW:'و',screenFor:'هذه الشاشة لـ',mainBoard:'اللوحة الرئيسية (الجميع)',apptT:'المواعيد',tomorrowL:'غداً',screenHint:'على الهاتف، اختر اسمك لتصلك تذكيرات مهامك ومواعيدك فقط.',speak:'تحدّث',listening:'أستمع… اضغط للإيقاف',photoAdd:'صورة',readingPhoto:'أقرأ الصورة…',review:'مراجعة الأسبوع',rewards:'المكافآت',phReview:'هل هناك ما تريد التركيز عليه؟ (اختياري)',phRewards:'ميزانية أو أفكار؟ مثل «بدون حلويات، نزهات ووقت شاشة.» (اختياري)',readAloud:'اقرأ بصوت عالٍ',voiceCheers:'تشجيع صوتي وتذكيرات منطوقة على هذه الشاشة',rewardsH:'المكافآت',rewardPh:'مكافأة، مثل: نزهة إلى الحديقة',claim:'استلم',unlocked:(n,r)=>`${n} حصل على: ${r}!`,unlockedSub:'استمتع بمكافأتك!',noRewards:'لا مكافآت بعد. أضف واحدة بالأسفل، مثل نزهة أو اختيار عشاء الجمعة.',applyRewards:'أضف هذه المكافآت',wellDone:n=>`أحسنت يا ${n}! أنهيت كل مهام اليوم!`,starsL:'نجوم',wzT:'أهلاً! لنجهّز عائلتك',wzFam:'اسم العائلة',wzFamPh:'مثل: عائلة آل نور',wzPeople:'من أفراد عائلتك؟',wzNamePh:'الاسم',wzDone:'ابدأ باستخدام لوحتنا',wzNeed:'أضف شخصاً واحداً على الأقل أولاً.',wzHint:'يمكنك إضافة الصور والمزيد من الأشخاص والمهام لاحقاً في أي وقت.',whoT:'من يستخدم هذه الشاشة؟',whoSub:'ستركّز اللوحة وتذكيراتها على هذا الشخص. يمكنك تغييره في أي وقت من أعلى الصفحة.',asMain:'اللوحة الرئيسية',phoneCal:'أضف تذكيراتي إلى تقويم الهاتف',phoneCalHint:'سيذكّرك هاتفك حتى عندما تكون اللوحة مغلقة. كرّر ذلك بعد تغيير المهام.',checkT:n=>`مراجعة المهام: ${n}`,pendingT:'مهام غير منجزة',leftN:n=>n===1?'مهمة واحدة متبقية':`${n} مهام متبقية`,habitPh:'مهمة جديدة، مثل: قراءة ١٠ صفحات',add:'إضافة',habitHint:'حدّد وقتاً لتذكير يومي (اختياري).',remindDaily:'تذكير يومي',nothingToday:'لا شيء اليوم. أضف مهمة بالأسفل.',noHabits:'لا توجد مهام مجدولة اليوم.',streak:n=>`${n} يوم متتالي`,startStreak:'ابدأ سلسلة',doneOf:(a,b)=>`أُنجز ${a} من ${b}`,
@@ -406,7 +414,7 @@ listsH:'القوائم',clearDone:'حذف المنجز',addItem:'أضف عنصر
 timerH:'المؤقّت',start:'ابدأ',pause:'إيقاف مؤقت',resume:'استئناف',reset:'إعادة',timerHint:'الواجبات، وقت الشاشة، وقت النوم.',running:'يعمل…',timesUp:'انتهى الوقت!',min:'د',
 reminder:'تذكير',dismiss:'إغلاق',toPhone:'أضف إلى تقويم الهاتف',phoneFail:'تعذّر حفظ ملف التقويم.',del:'حذف',
 cheers:['أحسنت','نجم','عمل رائع','ممتاز','استمر','مبدع'],allDone:n=>`${n} أنجز كل مهام اليوم!`,allSub:'كل المهام منجزة. أنت نجم!',starsN:n=>`${n} نجمة`,tapClose:'اضغط في أي مكان للإغلاق',
-lists:{Groceries:'المشتريات',Chores:'المهام المنزلية',Bills:'الفواتير'}}};
+lists:{Groceries:'المشتريات',Chores:'المهام المنزلية',Bills:'الفواتير',Reminders:'تذكيرات'}}};
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.5l1.3-6.6L2.5 9.3l6.6-.8z" fill="#ffc94d" stroke="#e8a33d" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 const LK=k=>k==='fo-lang'?k:(window.FO_PREFIX||'')+k;
 const ls={get(k){try{return localStorage.getItem(LK(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(LK(k),v)}catch(e){}}};
@@ -511,6 +519,7 @@ function render(){
    $('#rewards').innerHTML=rw.length?rw.map(r=>{const m=M(r.member),a=Math.max(0,starCount(m.id)),p=Math.min(100,Math.round(a/r.cost*100));
      return`<div class="rw" style="--c:${esc(m.color)}">${av(m.id)}<div class="rt"><b>${E(r.title)}${esc(r.title)}</b><div class="bar"><i style="width:${p}%"></i></div><span class="mute">${STAR} ${Math.min(a,r.cost)}/${esc(r.cost)}</span></div>${a>=r.cost?`<button class="pri" data-claim="${esc(r.id)}">${esc(t('claim'))}</button>`:''}<button class="x" data-drw="${esc(r.id)}" aria-label="${esc(t('del'))}">×</button></div>`}).join(''):`<p class="mute" style="margin:0">${esc(t('noRewards'))}</p>`;
    $('#voiceRow').hidden=!tts;$('#voiceT').checked=ls.get('fo-voice')==='1'}
+  if(document.body.classList.contains('helper'))hdFill();
   const me=M(view.who);$('#editMember').classList.toggle('on',!!me);
   if(me){$('#eAv').innerHTML=av(me.id,'big');if(document.activeElement!==$('#emName'))$('#emName').value=me.name;$('#emRole').value=me.role}
   /* habits */
@@ -583,11 +592,12 @@ $('#mPhoto').addEventListener('change',e=>{$('#mPhotoName').textContent=e.target
 
 /* events */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.who&&guarded()&&D.who!==ls.get('fo-me')){pinDialog('enter',()=>{view.who=D.who;render()});return}
   if(D.who){view.who=D.who;$('#addMember').classList.remove('on');render();if(D.who!=='all')$('#hWho').value=D.who;return}
   if(D.claim){const r=(S.rewards||[]).find(x=>x.id===D.claim),m=r&&M(r.member);if(!m||starCount(m.id)<r.cost)return;S.spent=S.spent||{};S.spent[m.id]=(S.spent[m.id]||0)+r.cost;r.claimed=key(new Date());save(8000);bigCheer(m,t('unlocked',m.name,r.title),t('unlockedSub'));return}
   if(D.drw){S.rewards=(S.rewards||[]).filter(x=>x.id!==D.drw);save();return}
   if(isLocked()&&(D.claim||D.dh||D.de||D.di||D.dl||D.drw||D.addon||D.hd||b.id==='emDel'||b.id==='mAdd'||b.id==='clearDone')){pinDialog('enter',()=>b.click());return}
-  if(b.id==='meBtn'){showWho();return}
+  if(b.id==='meBtn'){if(guarded())pinDialog('enter',showWho);else showWho();return}
   if(b.id==='phoneCal'){phoneCal();return}
   if('me' in D&&b.closest('.wpick')){setMe(D.me);b.closest('.wpick').remove();return}
   if(D.tv){view.tv=D.tv;ls.set('fo-tv',D.tv);render();return}
@@ -683,6 +693,73 @@ document.addEventListener('click',async e=>{if(e.target.closest('#pushBtn')){con
   finally{b.disabled=false;drawPush()}}});
 setTimeout(drawPush,800);setTimeout(drawPush,3000);
 
+/* ---- helper dashboard: a helper's device shows only her own page; a parent PIN opens the full board ---- */
+const HLANGS=[['en','English'],['fil','Filipino (Tagalog)'],['id','Bahasa Indonesia'],['hi','हिन्दी Hindi'],['ur','اردو Urdu'],['bn','বাংলা Bengali'],['ne','नेपाली Nepali'],['si','සිංහල Sinhala'],['ta','தமிழ் Tamil'],['ml','മലയാളം Malayalam'],['am','አማርኛ Amharic'],['sw','Kiswahili'],['ar','العربية Arabic']];
+const HU={hello:'Hello',myTasks:'My tasks today',myChores:'My chores',noTasks:'No tasks for today.',noChores:'No chores right now.',meals:'Today’s meals',noMeals:'No meals planned for today.',
+  cook:'What can I cook?',cookPh:'Ingredients we have, e.g. chicken, rice, tomatoes, yoghurt',cookGo:'Suggest meals',cooking:'Thinking…',missing:'Need to buy',addMissing:'Add to groceries',added:'Added ✓',recipe:'Recipe',
+  gro:'Groceries',groPh:'Add an item, e.g. Milk',add:'Add',empty:'The list is empty.',rem:'My reminders',remPh:'Reminder, e.g. Take meat out of the freezer',noRem:'No reminders.',lang:'Language',parent:'Parent',translating:'Translating…',avoid:'Not for this family',aiOff:'The AI isn’t available right now.',allDone:'All done, thank you!'};
+const isHelperDev=()=>{const m=M(ls.get('fo-me')||'');return !!m&&m.role==='Helper'};
+const guarded=()=>{if(!S.pinHash||!isLocked())return false;const m=M(ls.get('fo-me')||'');return !!m&&m.role!=='Parent'};
+const hlang=()=>ls.get('fo-hlang')||'en';
+let trC={},trBusy=false;
+function trLoad(){try{trC=JSON.parse(ls.get('fo-tr:'+hlang())||'{}')}catch(e){trC={}}}
+const tr=x=>hlang()==='en'?x:(trC[x]||x);
+const HL=k=>tr(HU[k]);
+async function trEnsure(list){const code=hlang();if(code==='en'||!smp||trBusy)return;const need=[...new Set(list.filter(x=>x&&!trC[x]))].slice(0,80);if(!need.length)return;trBusy=true;
+  try{const name=(HLANGS.find(l=>l[0]===code)||[])[1]||code;
+    const r=await smp.json(`Translate each string into ${name} for a household helper. Keep emojis, names of people and numbers unchanged; keep it short and simple. Return JSON only: {"t":["translation in the same order"]}\nStrings: ${JSON.stringify(need)}`);
+    if(r&&Array.isArray(r.t)&&code===hlang()){need.forEach((x,i)=>{if(typeof r.t[i]==='string'&&r.t[i].trim())trC[x]=r.t[i].trim().slice(0,300)});ls.set('fo-tr:'+code,JSON.stringify(trC));hdFill(true)}}
+  catch(e){}finally{trBusy=false}}
+function helperMode(){const on=isHelperDev()&&!(S.pinHash&&!isLocked());const was=document.body.classList.contains('helper');document.body.classList.toggle('helper',on);
+  const box=$('#helperDash');if(!box)return;box.hidden=!on;if(on&&(!was||!box.firstChild)){trLoad();hdBuild();hdFill()}if(!on&&was)box.innerHTML=''}
+function remList(){let L=S.lists.find(l=>/^reminders$|^تذكيرات$/i.test(l.name));if(!L){L={id:uid(),name:'Reminders',items:[]};S.lists.push(L)}return L}
+function groList(){let G=S.lists.find(l=>isGro(l));if(!G){G={id:uid(),name:'Groceries',items:[]};S.lists.push(G)}return G}
+function hdBuild(){const me=M(ls.get('fo-me'));if(!me)return;
+  $('#helperDash').innerHTML=`<div class="hd2">
+  <section class="card"><div class="hdh">${av(me.id)}<div style="flex:1"><h2><span data-hl="hello"></span>, ${esc(me.name)} 👋</h2><span class="mute" id="hdDate"></span></div>
+    <label class="mute" style="display:flex;align-items:center;gap:6px">🌐 <select id="hdLang">${HLANGS.map(([c,n])=>`<option value="${c}"${c===hlang()?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div><p class="mute" id="hdTrMsg" style="margin:6px 0 0"></p></section>
+  <section class="card"><h2>✅ <span data-hl="myTasks"></span></h2><div id="hdTasks"></div></section>
+  <section class="card"><h2>🧹 <span data-hl="myChores"></span></h2><div id="hdChores"></div></section>
+  <section class="card"><h2>🍽️ <span data-hl="meals"></span></h2><div id="hdMeals"></div>
+    <div class="hcook" style="margin-top:12px"><b>👩‍🍳 <span data-hl="cook"></span></b><textarea id="hdIng" style="margin-top:6px"></textarea><p class="mute" id="hdAvoid" style="margin:4px 0;font-size:13px"></p><button class="pri" id="hdCookGo" data-hl="cookGo"></button><div id="hdCook" aria-live="polite"></div></div></section>
+  <section class="card"><h2>🛒 <span data-hl="gro"></span></h2><div id="hdGro"></div><form class="hform" id="hdGroF"><input id="hdGroIn" maxlength="80"><button class="pri" data-hl="add"></button></form></section>
+  <section class="card"><h2>⏰ <span data-hl="rem"></span></h2><div id="hdRem"></div><form class="hform" id="hdRemF"><input id="hdRemIn" maxlength="120" style="flex:1 1 100%"><input type="datetime-local" id="hdRemAt" required><button class="pri" data-hl="add"></button></form></section></div>`;
+  const q=x=>$('#helperDash').querySelector(x);
+  q('#hdLang').addEventListener('change',e=>{ls.set('fo-hlang',e.target.value);trLoad();hdFill()});
+  q('#hdGroF').addEventListener('submit',e=>{e.preventDefault();const v=q('#hdGroIn').value.trim().slice(0,80);if(!v)return;groList().items.push({id:uid(),text:v,member:'',remind:'',done:false,by:me.id});q('#hdGroIn').value='';save()});
+  q('#hdRemF').addEventListener('submit',e=>{e.preventDefault();const v=q('#hdRemIn').value.trim().slice(0,120),at=q('#hdRemAt').value;if(!v||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at))return;remList().items.push({id:uid(),text:v,member:me.id,remind:at,done:false,by:me.id});q('#hdRemIn').value='';q('#hdRemAt').value='';save()});
+  q('#hdCookGo').addEventListener('click',hdCook);
+  $('#helperDash').addEventListener('click',e=>{const b=e.target.closest('[data-hi],[data-hdel],[data-hmiss]');if(!b)return;
+    if(b.dataset.hi){S.lists.forEach(l=>l.items.forEach(i=>{if(i.id===b.dataset.hi){i.done=!i.done;if(i.done){const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,24);happy(.6)}}}));save(3000);return}
+    if(b.dataset.hdel){const L=remList();L.items=L.items.filter(i=>!(i.id===b.dataset.hdel&&i.member===me.id));save();return}
+    if(b.dataset.hmiss){const G=groList();JSON.parse(b.dataset.hmiss).forEach(x=>{if(!G.items.some(i=>!i.done&&i.text.toLowerCase()===String(x).toLowerCase()))G.items.push({id:uid(),text:String(x).slice(0,80),member:'',remind:'',done:false,by:me.id})});b.disabled=true;b.textContent=HL('added');save()}})}
+function hdFill(fromTr){const box=$('#helperDash');if(!box||!box.firstChild)return;const me=M(ls.get('fo-me'));if(!me)return;const q=x=>box.querySelector(x),now=new Date(),tk=key(now),code=hlang();
+  box.dir=['ur','ar'].includes(code)?'rtl':'ltr';box.lang=code;
+  box.querySelectorAll('[data-hl]').forEach(e=>{e.textContent=HL(e.dataset.hl)});q('#hdGroIn').placeholder=HL('groPh');q('#hdRemIn').placeholder=HL('remPh');q('#hdIng').placeholder=HL('cookPh');
+  q('#hdDate').textContent=now.toLocaleDateString(code==='fil'?'fil-PH':code,{weekday:'long',day:'numeric',month:'long'});
+  const strs=Object.values(HU),orig=x=>code!=='en'&&tr(x)!==x?`<small>${esc(x)}</small>`:'';
+  const hs=S.habits.filter(h=>h.member===me.id&&h.days.includes(now.getDay()));hs.forEach(h=>strs.push(h.title));
+  q('#hdTasks').innerHTML=hs.length?hs.map(h=>`<div class="hrow${h.done[tk]?' done':''}"><button type="button" class="hck tick" data-h="${esc(h.id)}" aria-pressed="${!!h.done[tk]}" aria-label="${esc(h.title)}">${h.done[tk]?'✓':''}</button><span class="tx">${E(h.title)}${esc(tr(h.title))}${orig(h.title)}${h.time?` <small>⏰ ${esc(fmtT(h.time))}</small>`:''}</span></div>`).join('')+(hs.every(h=>h.done[tk])?`<p class="mute">🎉 ${esc(HL('allDone'))}</p>`:''):`<p class="mute">${esc(HL('noTasks'))}</p>`;
+  const ch=[];S.lists.forEach(l=>{if(isGro(l)||/^reminders$|^تذكيرات$/i.test(l.name))return;l.items.forEach(i=>{if(i.member===me.id||(!i.member&&/chore|مهام/i.test(l.name)))ch.push(i)})});ch.forEach(i=>strs.push(i.text));
+  q('#hdChores').innerHTML=ch.length?ch.map(i=>`<div class="hrow${i.done?' done':''}"><button type="button" class="hck" data-hi="${esc(i.id)}" aria-pressed="${!!i.done}" aria-label="${esc(i.text)}">${i.done?'✓':''}</button><span class="tx">${E(i.text)}${esc(tr(i.text))}${orig(i.text)}</span></div>`).join(''):`<p class="mute">${esc(HL('noChores'))}</p>`;
+  const ml=S.events.filter(e=>occurs(e,tk)&&(/^(dinner|lunch|breakfast|عشاء|غداء|فطور)\s*[:：]/i.test(e.title)||e.link));ml.forEach(e=>strs.push(e.title));
+  q('#hdMeals').innerHTML=ml.length?ml.sort((a,b)=>(a.time||'').localeCompare(b.time||'')).map(e=>`<div class="hrow"><span class="tx">${e.time?`<b>${esc(fmtT(e.time))}</b> `:''}${esc(tr(e.title))}${orig(e.title)}</span>${/^https?:\/\//i.test(e.link||'')?`<a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener">🔗 ${esc(HL('recipe'))}</a>`:''}</div>`).join(''):`<p class="mute">${esc(HL('noMeals'))}</p>`;
+  const av_=avoid();q('#hdAvoid').textContent=av_.length?'🚫 '+HL('avoid')+': '+av_.map(tr).join(', '):'';av_.forEach(x=>strs.push(x));
+  const G=S.lists.find(l=>isGro(l)),gi=G?G.items:[];gi.forEach(i=>strs.push(i.text));
+  q('#hdGro').innerHTML=gi.length?gi.map(i=>`<div class="hrow${i.done?' done':''}"><button type="button" class="hck" data-hi="${esc(i.id)}" aria-pressed="${!!i.done}" aria-label="${esc(i.text)}">${i.done?'✓':''}</button><span class="tx">${E(i.text)}${esc(tr(i.text))}${orig(i.text)}</span></div>`).join(''):`<p class="mute">${esc(HL('empty'))}</p>`;
+  const RL=S.lists.find(l=>/^reminders$|^تذكيرات$/i.test(l.name)),ri=RL?RL.items.filter(i=>i.member===me.id&&!i.done).sort((a,b)=>(a.remind||'').localeCompare(b.remind||'')):[];ri.forEach(i=>strs.push(i.text));
+  q('#hdRem').innerHTML=ri.length?ri.map(i=>`<div class="hrow"><span class="tx">⏰ ${esc(tr(i.text))}${orig(i.text)}<small>${esc(fmtDT(i.remind))}</small></span><button type="button" class="x" data-hdel="${esc(i.id)}" aria-label="${esc(t('del'))}">×</button></div>`).join(''):`<p class="mute">${esc(HL('noRem'))}</p>`;
+  if(!fromTr&&code!=='en'){const need=strs.filter(x=>x&&!trC[x]);q('#hdTrMsg').textContent=need.length&&smp?'🌐 '+HL('translating'):'';if(need.length)trEnsure(strs).then(()=>{const m=$('#hdTrMsg');if(m)m.textContent=''})}else q('#hdTrMsg').textContent=''}
+async function hdCook(){const box=$('#helperDash'),out=box.querySelector('#hdCook'),ing=box.querySelector('#hdIng').value.trim(),code=hlang(),name=(HLANGS.find(l=>l[0]===code)||[])[1]||'English';
+  if(!smp){out.innerHTML=`<p class="mute">${esc(HL('aiOff'))}</p>`;return}if(!ing){box.querySelector('#hdIng').focus();return}
+  out.innerHTML=`<p class="mute">${esc(HL('cooking'))}</p>`;box.querySelector('#hdCookGo').disabled=true;
+  try{const r=await smp.json(`Suggest 3 family meals a household helper can cook today, using mainly these available ingredients: ${ing}. ${avoid().length?`STRICT: never use or suggest any of these: ${avoid().join(', ')}.`:''} Family size: ${S.members.length}. For each give the dish name in English, the dish name and 2-4 short simple steps in ${name}, and any extra ingredients to buy (in English, short grocery names). Return JSON only: {"meals":[{"dish_en":"","dish":"","steps":["..."],"missing":["..."]}]}`);
+    const av_=avoid().map(a=>a.toLowerCase());
+    out.innerHTML=(r.meals||[]).filter(m=>!av_.some(a=>JSON.stringify(m).toLowerCase().includes(a))).map(m=>{const miss=(m.missing||[]).filter(Boolean).slice(0,10),en=String(m.dish_en||m.dish||'');
+      return`<div class="meal"><b style="font-size:17px">${E(en)}${esc(m.dish||en)}</b>${m.dish&&m.dish!==en?` <span class="mute">(${esc(en)})</span>`:''}<ol style="margin:6px 0;padding-inline-start:20px">${(m.steps||[]).slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+        <div class="row" style="gap:6px"><a class="btn" href="https://www.google.com/search?q=${encodeURIComponent(en+' recipe')}" target="_blank" rel="noopener">🔗 ${esc(HL('recipe'))}</a>${miss.length?`<button type="button" class="btn" data-hmiss="${esc(JSON.stringify(miss))}">🛒 ${esc(HL('addMissing'))}: ${esc(miss.join(', '))}</button>`:''}</div></div>`}).join('')||`<p class="mute">${esc(HL('aiOff'))}</p>`}
+  catch(e){out.innerHTML=`<p class="mute">${esc(HL('aiOff'))}</p>`}finally{box.querySelector('#hdCookGo').disabled=false}}
+
 /* edit sheet */
 function editSheet(ref){const [k,id]=ref.split(':');let o=S.events.find(x=>x.id===id),it,L;
   if(k==='h')o=S.habits.find(x=>x.id===id);if(k==='i')S.lists.forEach(l=>l.items.forEach(i=>{if(i.id===id){it=i;L=l}}));if(k==='i')o=it;if(!o)return;
@@ -753,7 +830,7 @@ $('#addEvent').addEventListener('submit',e=>{e.preventDefault();S.events.push({i
 $('#addItem').addEventListener('submit',e=>{e.preventDefault();const L=S.lists.find(l=>l.id===view.list);if(!L)return;L.items.push({id:uid(),text:$('#iText').value.trim(),member:$('#iWho').value,remind:$('#iRem').value,done:false});$('#iText').value='';$('#iRem').value='';save()});
 const setN=()=>{S.nudges=[$('#nudgeT').value,$('#nudgeT2').value].filter(Boolean);delete S.nudge;save()};$('#nudgeT').addEventListener('change',setN);$('#nudgeT2').addEventListener('change',setN);
 $('#meSel').addEventListener('change',e=>setMe(e.target.value));
-function setMe(id){ls.set('fo-me',id);ls.set('fo-me-set','1');try{window.FO_push&&window.FO_push.on()&&window.FO_push.sync(M(id)?id:'',lang)}catch(e){}view.who=M(id)?id:'all';fillForms();render();
+function setMe(id,ok){if(!ok&&guarded()&&id!==ls.get('fo-me')){const cur=ls.get('fo-me')||'';if($('#meSel'))$('#meSel').value=cur;pinDialog('enter',()=>setMe(id,true));return}ls.set('fo-me',id);ls.set('fo-me-set','1');try{window.FO_push&&window.FO_push.on()&&window.FO_push.sync(M(id)?id:'',lang)}catch(e){}view.who=M(id)?id:'all';fillForms();render();
   /* who uses this device decides the lock: children/helpers/main board lock, a parent unlocks with the PIN */
   if(!S.pinHash)return;const m=M(id);ls.set('fo-parentdev','');ss.set(PK(),'0');applyLock();
   if(m&&m.role==='Parent')pinDialog('enter',()=>{ls.set('fo-parentdev',m.id);applyLock()})}
@@ -924,7 +1001,7 @@ function isLocked(){if(!S.pinHash)return false;const pd=ls.get('fo-parentdev'),m
 function unlockFor(){ss.set(PK(),String(Date.now()+15*60e3))}
 function touchUnlock(){if(S.pinHash&&!isLocked())unlockFor()}
 async function hashPin(p){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode((S.pinSalt||'')+':'+p));return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,'0')).join('')}
-function applyLock(){const L=isLocked();document.body.classList.toggle('locked',L);const b=$('#lockBtn');if(b)b.textContent=!S.pinHash?'🔐 '+t('setPin'):L?'🔒 '+t('parent'):'🔓 '+t('lockNow')}
+function applyLock(){const L=isLocked();document.body.classList.toggle('locked',L);helperMode();const b=$('#lockBtn');if(b)b.textContent=!S.pinHash?'🔐 '+t('setPin'):L?'🔒 '+t('parent'):'🔓 '+t('lockNow')}
 let pinFails=0,pinBlock=0;
 function pinDialog(mode,onOk){document.querySelector('.pinbox')?.remove();const set=mode==='set';const o=document.createElement('div');o.className='cheer pinbox';o.style.cursor='default';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
   o.innerHTML=`<div style="max-width:380px;width:100%"><h3></h3><p class="mute" style="margin:0"></p><input class="pin-in" id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="${set?'new-password':'current-password'}">${set?'<input class="pin-in" id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">':''}<p id="pinErr" style="color:#c0503c;min-height:1.2em;margin:8px 0"></p><button type="button" class="pri" id="pinOk" style="width:100%;min-height:50px;font-size:17px"></button><button type="button" class="x" id="pinX" style="margin-top:6px"></button>${set?'':'<p class="mute" style="font-size:12px;margin:8px 0 0" id="pinF"></p>'}</div>`;
@@ -1050,7 +1127,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v19';
+window.FO_BUILD = 'v20';
 // Web push key (Firebase console → Project settings → Cloud Messaging → Web Push certificates). Public by design.
 window.FO_VAPID = '';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
