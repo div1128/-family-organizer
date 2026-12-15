@@ -283,7 +283,6 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
 </style>
     <section class="card">
       <h2 data-t="rewardsH">Rewards</h2>
-      <div id="starChart"></div>
       <div id="rewards" style="margin-top:8px"></div>
       <form class="row" id="addReward" style="margin-top:10px"><input id="rTitle" data-tp="rewardPh" placeholder="Reward, e.g. Trip to the park" required style="flex:2 1 160px"><select id="rWho"></select><input id="rCost" type="number" min="1" value="20" aria-label="Stars"><button class="pri" data-t="add">Add</button></form>
     </section>
@@ -511,7 +510,6 @@ function render(){
   {const rw=(S.rewards||[]).filter(r=>!r.claimed&&M(r.member)&&(view.who==='all'||r.member===view.who));
    $('#rewards').innerHTML=rw.length?rw.map(r=>{const m=M(r.member),a=Math.max(0,starCount(m.id)),p=Math.min(100,Math.round(a/r.cost*100));
      return`<div class="rw" style="--c:${esc(m.color)}">${av(m.id)}<div class="rt"><b>${E(r.title)}${esc(r.title)}</b><div class="bar"><i style="width:${p}%"></i></div><span class="mute">${STAR} ${Math.min(a,r.cost)}/${esc(r.cost)}</span></div>${a>=r.cost?`<button class="pri" data-claim="${esc(r.id)}">${esc(t('claim'))}</button>`:''}<button class="x" data-drw="${esc(r.id)}" aria-label="${esc(t('del'))}">×</button></div>`}).join(''):`<p class="mute" style="margin:0">${esc(t('noRewards'))}</p>`;
-   drawStars();
    $('#voiceRow').hidden=!tts;$('#voiceT').checked=ls.get('fo-voice')==='1'}
   const me=M(view.who);$('#editMember').classList.toggle('on',!!me);
   if(me){$('#eAv').innerHTML=av(me.id,'big');if(document.activeElement!==$('#emName'))$('#emName').value=me.name;$('#emRole').value=me.role}
@@ -1052,7 +1050,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v18';
+window.FO_BUILD = 'v19';
 // Web push key (Firebase console → Project settings → Cloud Messaging → Web Push certificates). Public by design.
 window.FO_VAPID = '';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
