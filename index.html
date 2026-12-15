@@ -96,6 +96,8 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
   </form>
   <p class="mute" id="sampleNote" style="margin:4px 0 0" data-t="sampleNote">Sample family and items to show how it works — rename, delete and add your own.</p>
 
+  <section class="dayp todayc" id="todayTop" aria-live="polite"></section>
+
   <div class="grid">
    <div class="col">
 
@@ -170,7 +172,8 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
 .md .h{font-size:10px;color:var(--mute);line-height:1}
 .ed{display:flex;gap:2px;justify-content:center;flex-wrap:wrap}.ed i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--c) 75%,var(--ink))}
 .et{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.dayp{margin-top:12px;background:var(--soft);border-radius:14px;padding:12px}.dayp h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.todayc{margin:0 0 16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.todayc h3{font-size:18px}.todayc .ev{font-size:16px;padding:10px 12px}
+.dayp.bare{background:none;padding:0}.dayp.bare .pri{margin-top:0!important}.dayp{margin-top:12px;background:var(--soft);border-radius:14px;padding:12px}.dayp h3{margin:0 0 6px;font-size:16px;font-weight:600}
 @media(max-width:760px){.md{min-height:54px}.et{display:none}}@media(max-width:420px){.md .h{display:none}}
 .dn{font-weight:600;font-size:15px}.dh{font-size:12px;color:var(--mute)}
 .ev{margin-top:6px;border-inline-start:5px solid var(--c);background:var(--card);border-radius:8px;padding:5px 8px;font-size:13px;display:flex;gap:2px;align-items:start;flex-wrap:wrap}
@@ -526,9 +529,12 @@ function render(){
     $('#month').innerHTML=[1,2,3,4,5,6,0].map(i=>`<div class="mdn">${esc(dayN(i))}</div>`).join('')+Array.from({length:42},(_,i)=>{const d=addD(start,i),k=key(d),ev=evOn(k);
       return`<button type="button" class="md${d.getMonth()!==mo?' om':''}${k===tk?' today':''}${k===view.sel?' sel':''}" data-md="${k}" ${k===tk?'aria-current="date"':''} aria-label="${esc(d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}))}${ev.length?' · '+ev.length:''}"><span class="n">${esc(d.toLocaleDateString(loc(),{day:'numeric'}))}</span><span class="h">${esc(hj(d,{day:'numeric'}))}</span>${ev.length?`<span class="ed">${ev.slice(0,4).map(e=>`<i style="--c:${esc(M(e.member)?.color||'#f4ad9c')}"></i>`).join('')}</span><span class="et">${E(ev[0].title)}${esc(ev[0].title)}</span>`:''}</button>`}).join('')}
   const sd=new Date(view.sel+'T00:00'),sev=evOn(view.sel);
-  $('#dayp').innerHTML=`<h3>${view.sel===tk?esc(t('today'))+' · ':''}${esc(sd.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}))} <span class="mute">${esc(hj(sd))}</span></h3>`+
-    (sev.length?sev.map(e=>{const m=M(e.member);return`<div class="ev" style="--c:${esc(m?m.color:'#f4ad9c')}"><span>${e.time?`<b>${esc(fmtT(e.time))}</b> `:''}${E(e.title)}${esc(e.title)}${m?` · ${esc(m.name)}`:''}${e.rem>=0?` <span class="bell">${BELL}</span>`:''}${/^https?:\/\//i.test(e.link||'')?`<a class="rlink" href="${esc(e.link)}" target="_blank" rel="noopener" title="${esc(t('openRecipe'))}" aria-label="${esc(t('openRecipe'))}">🔗</a>`:''}</span>${dl?`<button class="x" data-ph="e:${esc(e.id)}" aria-label="${esc(t('toPhone'))}">${PHONE}</button>`:''}<button class="x" data-de="${esc(e.id)}" aria-label="${esc(t('del'))}">×</button></div>`}).join(''):`<p class="mute" style="margin:0">${esc(t('noEvents'))}</p>`)+
+  const dayH=(sel,sd,sev)=>`<h3>${sel===tk?esc(t('today'))+' · ':''}${esc(sd.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}))} <span class="mute">${esc(hj(sd))}</span></h3>`+
+    (sev.length?sev.map(e=>{const m=M(e.member);return`<div class="ev" style="--c:${esc(m?m.color:'#f4ad9c')}"><span>${e.time?`<b>${esc(fmtT(e.time))}</b> `:''}${E(e.title)}${esc(e.title)}${m?` · ${esc(m.name)}`:''}${e.rem>=0?` <span class="bell">${BELL}</span>`:''}${/^https?:\/\//i.test(e.link||'')?`<a class="rlink" href="${esc(e.link)}" target="_blank" rel="noopener" title="${esc(t('openRecipe'))}" aria-label="${esc(t('openRecipe'))}">🔗</a>`:''}</span>${dl?`<button class="x" data-ph="e:${esc(e.id)}" aria-label="${esc(t('toPhone'))}">${PHONE}</button>`:''}<button class="x" data-de="${esc(e.id)}" aria-label="${esc(t('del'))}">×</button></div>`}).join(''):`<p class="mute" style="margin:0">${esc(t('noEvents'))}</p>`);
+  $('#dayp').classList.toggle('bare',view.sel===tk);
+  $('#dayp').innerHTML=(view.sel===tk?'':dayH(view.sel,sd,sev))+
     `<button type="button" class="pri" data-addon="${view.sel}" style="margin-top:10px">+ ${esc(t('addOn'))}</button>`;
+  {const tv=evOn(tk);$('#todayTop').innerHTML=dayH(tk,new Date(tk+'T00:00'),tv)}
   /* lists */
   if(!S.lists.find(l=>l.id===view.list))view.list=S.lists[0]?.id;
   $('#listTabs').innerHTML=S.lists.map(l=>`<button class="tab" role="tab" data-l="${esc(l.id)}" aria-selected="${l.id===view.list}">${E(l.name)}${esc(listName(l))} <span class="mute">${l.items.filter(i=>!i.done).length}</span></button>`).join('');
@@ -930,7 +936,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v16';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
+window.FO_BUILD = 'v17';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
 window.FO_AI_P = new Promise(r => { window.FO_AI_RES = r; setTimeout(() => r(null), 20000); });
 </script>
