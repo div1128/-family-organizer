@@ -59,7 +59,7 @@ header{background:var(--hd);padding:20px max(5vw,16px) 64px}
 <header>
   <div class="hd">
     <div><div class="row" style="gap:8px"><button class="lang" id="langBtn">العربية</button><button class="lang" id="meBtn" aria-haspopup="dialog"></button></div><div class="row" style="gap:4px;flex-wrap:nowrap"><p class="fam" id="famName">Our home</p><button type="button" class="x" id="famEdit" aria-label="Edit family name" title="Edit family name" style="font-size:20px">✏️</button></div><form class="row" id="famForm" hidden style="margin:6px 0"><input id="famIn" maxlength="40" required style="font-size:22px;font-weight:600;flex:1 1 220px"><button class="pri" data-t="save">Save</button><button type="button" class="x" id="famCancel" data-t="cancel">Cancel</button></form><div class="save" id="saveSt">Loading…</div></div>
-    <div><div class="clock" id="clock">--:--</div><div class="dates" id="dates"></div></div>
+    <div><div class="hpray" id="hpray" aria-label="Prayer times"></div><div class="clock" id="clock">--:--</div><div class="dates" id="dates"></div></div>
   </div>
 </header>
 
@@ -210,6 +210,12 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
 .qr[data-k=event] .f-it,.qr[data-k=task] .f-it,.qr[data-k=task] .qd,.qr[data-k=task] .qrem,.qr[data-k=item] .f-ev{display:none}.out ul{margin:6px 0;padding-inline-start:20px}
 </style>
 <style>
+.hpray{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.hp{background:color-mix(in srgb,var(--card) 72%,transparent);border-radius:12px;padding:5px 10px;text-align:center;min-width:66px;line-height:1.25}
+.hp span{display:block;font-size:11px;color:var(--mute)}.hp b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}.hp i{display:block;font-style:normal;font-size:11px;white-space:nowrap}
+.hp.next{background:var(--pri);color:var(--priInk)}.hp.next span{color:inherit}.hp.ic{background:none;min-width:0;padding:5px 2px;font-size:20px;display:grid;place-items:center}
+@media(max-width:640px){.hpray{justify-content:flex-start}.hp{min-width:56px;padding:4px 6px}.hp b{font-size:14px}}
+#prayCard{display:none!important}
 .prays{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
 .pr{background:var(--soft);border-radius:14px;padding:8px 2px;text-align:center}.pr span{display:block;font-size:12px;color:var(--mute)}.pr b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pr.next{background:var(--pri);color:var(--priInk)}.pr.next span{color:inherit}
@@ -823,13 +829,15 @@ const PRK=['fajr','dhuhr','asr','maghrib','isha'];
 function prayConf(){return Object.assign({on:true,remind:true,city:'dubai'},S.prayer||{})}
 function prayTimes(d){const c=prayConf();const ll=c.city==='here'&&isFinite(c.lat)?[c.lat,c.lng]:PRAY_CITIES[c.city]||PRAY_CITIES.dubai;return prayCalc(d,ll[0],ll[1],-d.getTimezoneOffset()/60)}
 const hm=d=>d.toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit'});
-function renderPray(){const c=prayConf(),card=$('#prayCard');if(!card)return;card.style.display=c.on?'':'none';if(!c.on)return;
+function renderPray(){const c=prayConf(),card=$('#prayCard'),hp=$('#hpray');if(!card||!hp)return;hp.style.display=c.on?'':'none';if(!c.on)return;
   const now=new Date(),P=prayTimes(now);if(!P){card.style.display='none';return}
   let nk=PRK.find(k=>P[k]>now),nt=nk?P[nk]:null;if(!nk){nk='fajr';nt=prayTimes(addD(now,1)).fajr}
   $('#prayCity').textContent=c.city==='here'?t('prayHere'):t('city_'+c.city);
   $('#prays').innerHTML=PRK.map(k=>`<div class="pr${k===nk&&P[k]>now?' next':''}"><span>${esc(t('pr_'+k))}</span><b>${esc(hm(P[k]))}</b></div>`).join('');
   const mins=Math.max(0,Math.round((nt-now)/60000)),txt=mins>=60?`${Math.floor(mins/60)}h ${mins%60}m`:`${mins}m`;
-  $('#prayNext').textContent=t('prayIn',t('pr_'+nk),lang==='ar'?txt.replace('h',' س').replace('m',' د'):txt)}
+  const cd=lang==='ar'?txt.replace('h',' س').replace('m',' د'):txt;$('#prayNext').textContent=t('prayIn',t('pr_'+nk),cd);
+  hp.title=t('prayH')+' · '+(c.city==='here'?t('prayHere'):t('city_'+c.city));
+  hp.innerHTML='<div class="hp ic" aria-hidden="true">🕌</div>'+PRK.map(k=>{const nx=k===nk&&P[k]>now;return`<div class="hp${nx?' next':''}"><span>${esc(t('pr_'+k))}</span><b>${esc(hm(P[k]))}</b>${nx?`<i>${esc(cd)}</i>`:''}</div>`}).join('')}
 setInterval(renderPray,30000);
 {const w=document.createElement('div');w.className='pz';w.style.marginTop='10px';
  w.innerHTML=`<label class="row mute" style="font-size:14px"><span id="prayForL"></span><select id="praySel" style="width:auto"></select></label><label class="row mute" style="font-size:14px;margin-top:6px"><input type="checkbox" id="prayRemT" style="width:22px;height:22px;min-height:0;accent-color:#9d8be0"><span id="prayRemL"></span></label><label class="row mute" style="font-size:14px;margin-top:4px"><input type="checkbox" id="prayOffT" style="width:22px;height:22px;min-height:0;accent-color:#9d8be0"><span id="prayOffL"></span></label><p class="mute" id="prayNoteL" style="font-size:12px;margin:4px 0 0"></p>`;
@@ -906,7 +914,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v13';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
+window.FO_BUILD = 'v14';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
 window.FO_AI_P = new Promise(r => { window.FO_AI_RES = r; setTimeout(() => r(null), 20000); });
 </script>
