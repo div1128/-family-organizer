@@ -210,10 +210,10 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
 .qr[data-k=event] .f-it,.qr[data-k=task] .f-it,.qr[data-k=task] .qd,.qr[data-k=task] .qrem,.qr[data-k=item] .f-ev{display:none}.out ul{margin:6px 0;padding-inline-start:20px}
 </style>
 <style>
-.hpray{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.hpray{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .hp{background:color-mix(in srgb,var(--card) 72%,transparent);border-radius:12px;padding:5px 10px;text-align:center;min-width:66px;line-height:1.25}
 .hp span{display:block;font-size:11px;color:var(--mute)}.hp b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}.hp i{display:block;font-style:normal;font-size:11px;white-space:nowrap}
-.hp.next{background:var(--pri);color:var(--priInk)}.hp.next span{color:inherit}.hp.ic{background:none;min-width:0;padding:5px 2px;font-size:20px;display:grid;place-items:center}
+.hp.next{background:var(--pri);color:var(--priInk)}.hp.next span{color:inherit}.hpray .hp.ic{background:none;min-width:0;padding:0 2px;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;align-self:center}
 @media(max-width:640px){.hpray{justify-content:flex-start}.hp{min-width:56px;padding:4px 6px}.hp b{font-size:14px}}
 #prayCard{display:none!important}
 .prays{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
@@ -914,7 +914,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v14';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
+window.FO_BUILD = 'v15';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
 window.FO_AI_P = new Promise(r => { window.FO_AI_RES = r; setTimeout(() => r(null), 20000); });
 </script>
