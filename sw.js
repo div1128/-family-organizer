@@ -1,7 +1,7 @@
 /* Family board: works offline. The page and its own files come from the network first (so updates show up),
    falling back to the saved copy; the Firebase and font libraries are kept once downloaded. Family data is
    never cached here: it goes straight to Firebase. */
-const C = 'fo-v17';
+const C = 'fo-v18';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -16,4 +16,22 @@ self.addEventListener('fetch', e => {
   if (/^https:\/\/(www\.gstatic\.com\/firebasejs\/|fonts\.googleapis\.com\/|fonts\.gstatic\.com\/)/.test(r.url)) {
     e.respondWith(caches.match(r).then(x => x || fetch(r).then(res => { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); return res; })));
   }
+});
+
+/* Phone notifications: Firebase Cloud Messaging shows reminders sent by the scheduled job,
+   even when the board is closed. Tapping one opens the board. */
+try {
+  importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+                'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+  firebase.initializeApp({ apiKey: 'AIzaSyDiHLPVXIu6k5lJ46DzmSjAabrw9FIO8WI', authDomain: 'family-board-3b600.firebaseapp.com',
+    projectId: 'family-board-3b600', storageBucket: 'family-board-3b600.firebasestorage.app', messagingSenderId: '798612268446',
+    appId: '1:798612268446:web:8745a808fac6d7e8f9628f' });
+  firebase.messaging();
+} catch (e) {}
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if (c.url.startsWith(self.registration.scope) && 'focus' in c) return c.focus();
+    return self.clients.openWindow(self.registration.scope);
+  }));
 });

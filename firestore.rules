@@ -34,5 +34,17 @@ service cloud.firestore {
         && request.resource.data.state.size() < 900000;
       allow list, delete: if false;
     }
+
+    // Phone notification sign-ups: one per device, saying whose reminders it wants.
+    // Devices with the family code can add or remove their own; nobody can read them
+    // except the scheduled reminder job (which uses a private server key).
+    match /families/{fid}/push/{tok} {
+      allow create, update: if request.auth != null && fid.size() >= 20 && tok.size() < 400
+        && exists(/databases/$(database)/documents/families/$(fid))
+        && request.resource.data.keys().hasOnly(['member', 'lang', 'tz', 'at'])
+        && request.resource.data.member is string && request.resource.data.member.size() < 40;
+      allow delete: if request.auth != null && fid.size() >= 20;
+      allow get, list: if false;
+    }
   }
 }

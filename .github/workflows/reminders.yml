@@ -1,0 +1,30 @@
+name: Phone reminders
+
+# Every 15 minutes, send due reminders to phones that turned notifications on.
+# Free for public repositories. Needs the FIREBASE_SERVICE_ACCOUNT secret
+# (Settings → Secrets and variables → Actions); without it the job does nothing.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-reminders
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund --prefix push
+      - run: node push/send.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

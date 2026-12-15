@@ -59,7 +59,7 @@ header{background:var(--hd);padding:20px max(5vw,16px) 64px}
 <header>
   <div class="hd">
     <div><div class="row" style="gap:8px"><button class="lang" id="langBtn">العربية</button><button class="lang" id="meBtn" aria-haspopup="dialog"></button></div><div class="row" style="gap:4px;flex-wrap:nowrap"><p class="fam" id="famName">Our home</p><button type="button" class="x" id="famEdit" aria-label="Edit family name" title="Edit family name" style="font-size:20px">✏️</button></div><form class="row" id="famForm" hidden style="margin:6px 0"><input id="famIn" maxlength="40" required style="font-size:22px;font-weight:600;flex:1 1 220px"><button class="pri" data-t="save">Save</button><button type="button" class="x" id="famCancel" data-t="cancel">Cancel</button></form><div class="save" id="saveSt">Loading…</div></div>
-    <div><div class="hpray" id="hpray" aria-label="Prayer times"></div><div class="clock" id="clock">--:--</div><div class="dates" id="dates"></div></div>
+    <div><div class="hpray" id="hpray" aria-label="Prayer times"></div><div class="clock" id="clock">--:--</div><div class="dates"><span id="dates"></span> <button type="button" class="wxb" id="wx" hidden></button></div></div>
   </div>
 </header>
 
@@ -137,6 +137,7 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
       <div class="row mute" style="margin-top:10px;font-size:14px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span data-t="nudgeL">Reminders for unfinished tasks and appointments at</span><input id="nudgeT" type="time" style="width:auto" aria-label="First reminder"><span data-t="andW">and</span><input id="nudgeT2" type="time" style="width:auto" aria-label="Second reminder"></div>
       <label class="row mute" style="margin-top:8px;font-size:14px"><span data-t="screenFor">This screen is for</span><select id="meSel" style="width:auto"></select></label>
       <p class="mute" style="margin:4px 0 0;font-size:13px" data-t="screenHint">On a phone, pick your name to get reminders only for your own tasks and appointments.</p>
+      <button type="button" class="pri" id="pushBtn" style="margin-top:10px" hidden></button>
       <button type="button" class="pri" id="phoneCal" style="margin-top:10px">📲 <span data-t="phoneCal">Add my reminders to my phone calendar</span></button>
       <p class="mute" style="margin:4px 0 0;font-size:13px" data-t="phoneCalHint">Your phone will then notify you even when the board is closed. Do it again after tasks change.</p>
       <label class="row mute" id="voiceRow" style="margin-top:10px;font-size:14px" hidden><input type="checkbox" id="voiceT" style="width:22px;height:22px;min-height:0;accent-color:#9d8be0"><span data-t="voiceCheers">Voice cheers and spoken reminders on this screen</span></label>
@@ -173,12 +174,19 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
 .ed{display:flex;gap:2px;justify-content:center;flex-wrap:wrap}.ed i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--c) 75%,var(--ink))}
 .et{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .todayc{margin:0 0 16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.todayc h3{font-size:18px}.todayc .ev{font-size:16px;padding:10px 12px}
-.dayp.bare{background:none;padding:0}.dayp.bare .pri{margin-top:0!important}.dayp{margin-top:12px;background:var(--soft);border-radius:14px;padding:12px}.dayp h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.dayp.bare{background:none;padding:0}.dayp.bare .pri{margin-top:0!important}.x.ed{font-size:14px;opacity:.75}body.locked .x.ed{display:none!important}
+.es{display:grid;gap:10px;text-align:start}.es label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.es .row{gap:8px}.es .dd{display:flex;flex-wrap:wrap;gap:6px}.es .dd label{display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:99px;padding:4px 10px;color:var(--ink)}
+.aisle{font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 2px}
+.wxb{background:none;border:0;padding:0 0 0 4px;font:inherit;color:inherit;cursor:pointer;min-height:0;white-space:nowrap}
+.sc{background:var(--soft);border-radius:16px;padding:10px 12px;margin-top:8px}.sc h3{margin:0 0 6px;font-size:15px}.sc .r{display:flex;align-items:center;gap:8px;padding:3px 0}.sc .r .n{flex:0 0 7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc .bar{flex:1;margin:0}.sc .r b{min-width:2.6em;text-align:end}.sc .top{background:linear-gradient(90deg,#ffe9a8,#ffd6e0);border-radius:12px;padding:6px 10px;margin-bottom:6px;font-weight:600}
+.morn .fo-card,.kidv .fo-card{max-width:720px;max-height:92vh;overflow:auto;text-align:start}.morn h2{font-size:30px;margin:0}.morn .big{font-size:20px}.morn .mp{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:18px}.morn .ev{font-size:18px;padding:10px 12px}.morn .mp .av{width:40px;height:40px;font-size:18px;animation:none;border:0;margin:0;flex:none}
+.kidv .fo-card{max-width:860px}.kidv .kh{display:flex;align-items:center;gap:16px}.kidv .kh .av{width:84px;height:84px;font-size:36px}.kidv h2{font-size:34px;margin:0}.kidv .kt{display:flex;align-items:center;gap:16px;padding:14px;margin-top:10px;border-radius:22px;background:var(--soft);font-size:24px;font-weight:600;width:100%;border:0;text-align:start;color:inherit;font-family:inherit;cursor:pointer}.kidv .kt.done{background:color-mix(in srgb,var(--c) 30%,var(--card));text-decoration:line-through;opacity:.8}.kidv .kt .bx{width:52px;height:52px;border-radius:16px;background:var(--card);display:grid;place-items:center;font-size:30px;flex:none}
+.dayp{margin-top:12px;background:var(--soft);border-radius:14px;padding:12px}.dayp h3{margin:0 0 6px;font-size:16px;font-weight:600}
 @media(max-width:760px){.md{min-height:54px}.et{display:none}}@media(max-width:420px){.md .h{display:none}}
 .dn{font-weight:600;font-size:15px}.dh{font-size:12px;color:var(--mute)}
 .ev{margin-top:6px;border-inline-start:5px solid var(--c);background:var(--card);border-radius:8px;padding:5px 8px;font-size:13px;display:flex;gap:2px;align-items:start;flex-wrap:wrap}
 .ev span{flex:1 1 60%}.ev .x{min-height:28px;padding:0 5px}
-.eform{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr)) auto;gap:8px;margin-top:14px}
+.eform{display:grid;grid-template-columns:minmax(0,2fr) repeat(5,minmax(0,1fr)) auto;gap:8px;margin-top:14px}
 @media(max-width:760px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0}.eform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.eform input:first-child{grid-column:1/-1}}
 </style>
     <section class="card">
@@ -193,6 +201,7 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
         <input id="eTime" type="time">
         <select id="eWho"></select>
         <select id="eRem"></select>
+        <select id="eRep" aria-label="Repeat"></select>
         <button class="pri" data-t="add">Add</button>
       </form>
     </section>
@@ -274,11 +283,12 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
 </style>
     <section class="card">
       <h2 data-t="rewardsH">Rewards</h2>
+      <div id="starChart"></div>
       <div id="rewards" style="margin-top:8px"></div>
       <form class="row" id="addReward" style="margin-top:10px"><input id="rTitle" data-tp="rewardPh" placeholder="Reward, e.g. Trip to the park" required style="flex:2 1 160px"><select id="rWho"></select><input id="rCost" type="number" min="1" value="20" aria-label="Stars"><button class="pri" data-t="add">Add</button></form>
     </section>
     <section class="card">
-      <div class="row" style="justify-content:space-between"><h2 data-t="listsH">Lists</h2><button class="x" id="clearDone" data-t="clearDone">Clear done</button></div>
+      <div class="row" style="justify-content:space-between"><h2 data-t="listsH">Lists</h2><span class="row" style="gap:4px"><button class="x" id="shareList">💬 <span data-t="shareWa">WhatsApp</span></button><button class="x" id="clearDone" data-t="clearDone">Clear done</button></span></div>
       <div class="tabs" role="tablist" id="listTabs"></div>
       <div id="items"></div>
       <form class="lform" id="addItem">
@@ -362,6 +372,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Math.random().toString(36).slice(2,9);
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const occurs=(e,k)=>{if(!e.date||k<e.date||(e.skip||[]).includes(k))return false;if(e.date===k)return true;if(!e.rep||(e.until&&k>e.until))return false;const a=new Date(e.date+'T00:00'),b=new Date(k+'T00:00');
+  return e.rep==='d'||(e.rep==='w'&&a.getDay()===b.getDay())||(e.rep==='m'&&a.getDate()===b.getDate())||(e.rep==='y'&&a.getDate()===b.getDate()&&a.getMonth()===b.getMonth())};
+const REPS=[['','repNone'],['d','repD'],['w','repW'],['m','repM'],['y','repY']];
 const COLS=['#f7c5c0','#bcd9f3','#d8c9f3','#c4e8d1','#fbe0a6','#f5cbe2','#c8d4fb'];
 /* emoji picked from the words; a title that already starts with an emoji keeps its own */
 const EMO=[[/dentist|طبيب الأسنان|طبيب اسنان/i,'🦷'],[/doctor|clinic|hospital|طبيب|مستشفى|عيادة/i,'🩺'],[/fajr|dhuhr|asr|maghrib|isha|pray|صلاة|الفجر|الظهر|العصر|المغرب|العشاء/i,'🕌'],[/quran|qur'an|قرآن|القرآن|سورة/i,'📖'],[/brush|teeth|tooth|أسنان|اسنان|فرشاة/i,'🪥'],[/homework|study|revision|exam|واجب|مذاكرة|دراسة|امتحان/i,'✏️'],[/\bread|book|قراءة|اقرأ|كتاب|قصة/i,'📚'],[/bedsheet|laundry|wash clothes|ironing|غسيل|ملابس|كوي|شراشف/i,'🧺'],[/make the bed|\bbed\b|سرير/i,'🛏️'],[/\btoys?\b|ألعاب|العاب/i,'🧸'],[/walk|مشي/i,'🚶'],[/gym|exercise|workout|training|sport|تدريب|رياضة|تمرين/i,'💪'],[/swim|سباحة/i,'🏊'],[/football|soccer|كرة/i,'⚽'],[/piano|music|guitar|بيانو|موسيقى/i,'🎹'],[/plant|garden|نبات|زرع|حديقة/i,'🪴'],[/laban|milk|حليب|لبن/i,'🥛'],[/\bdates?\b|تمر/i,'🌴'],[/rice|أرز|ارز|رز/i,'🍚'],[/\beggs?\b|بيض/i,'🥚'],[/bread|khubz|خبز/i,'🍞'],[/fish|سمك/i,'🐟'],[/chicken|دجاج/i,'🍗'],[/\bmeat|lamb|beef|لحم/i,'🥩'],[/fruit|apple|banana|فواكه|فاكهة|تفاح|موز/i,'🍎'],[/vegetable|tomato|onion|خضار|طماطم|بصل/i,'🥦'],[/coffee|gahwa|قهوة/i,'☕'],[/\btea\b|chai|karak|شاي|كرك/i,'🍵'],[/water bottle|\bwater\b(?! the)|ماء|مياه/i,'💧'],[/cheese|جبن/i,'🧀'],[/juice|عصير/i,'🧃'],[/dinner|lunch|breakfast|meal|عشاء|غداء|فطور|وجبة/i,'🍽️'],[/cook|طبخ/i,'🍳'],[/dishes|plates|صحون/i,'🧽'],[/trash|garbage|rubbish|قمامة|زبالة/i,'🗑️'],[/clean|majlis|tidy|vacuum|sweep|mop|تنظيف|نظف|مجلس|كنس/i,'🧹'],[/fix|repair|tap|plumb|إصلاح|اصلاح|صنبور|حنفية/i,'🔧'],[/\bcars?\b|سيارة/i,'🚗'],[/dewa|electric|فاتورة الكهرباء|كهرباء/i,'💡'],[/school|fees|مدرسة|رسوم/i,'🏫'],[/bill|rent|pay|فاتورة|فواتير|إيجار|ايجار|دفع/i,'💸'],[/grocer|shopping|مشتريات|تسوق/i,'🛒'],[/chore|مهام منزلية|المهام المنزلية/i,'🧹'],[/grandma|grandpa|granny|جدة|جدتي|جد\b|جدي/i,'👵'],[/birthday|عيد ميلاد/i,'🎂'],[/eid|عيد/i,'🌙'],[/party|guests|حفلة|ضيوف/i,'🎉'],[/flight|travel|airport|trip|سفر|مطار|رحلة/i,'✈️'],[/shower|bath|استحمام|حمام/i,'🛁'],[/sleep|bedtime|nap|نوم/i,'😴'],[/medicine|vitamin|pill|دواء|فيتامين/i,'💊'],[/haircut|barber|salon|حلاق|صالون/i,'💇'],[/\bcat\b|قطة|قط/i,'🐱'],[/\bdog\b|كلب/i,'🐶'],[/work|meeting|office|عمل|اجتماع/i,'💼'],[/gift|present|هدية/i,'🎁']];
@@ -377,7 +390,7 @@ sampleNote:'Sample family and items to show how it works — rename, delete and 
 weekH:'Calendar',weekV:'Week',monthV:'Month',addOn:'Add event on this day',noEvents:'No events this day.',today:'Today',eventPh:'Event, e.g. Dentist',anyone:'Anyone',remNone:'No reminder',remAt:'At start time',rem15:'15 min before',rem60:'1 hour before',rem1d:'1 day before',
 askH:'Ask AI',askSub:'Let AI do the planning, then add the results to the board in one tap.',quick:'Quick add',balance:'Balance chores',meals:'Meal plan',brief:"Today's brief",ask:'Ask AI',thinking:'Thinking…',added:'Added to the board ✓',
 phQuick:'Type it how you’d say it: “Omar has the dentist next Tuesday at 4, remind me an hour before. We need milk and bread.”',phBalance:'Anything to consider? e.g. “Dad travels Wed–Thu, the kids have exams.” (optional)',phMeals:'Preferences: e.g. “Emirati and Indian food, one fish night, 5 people.”',phBrief:'Anything to add? (optional)',
-applyQuick:'Add selected to the board',applyBalance:'Apply assignments',applyMeals:'Add groceries & dinners',busy:'The AI is busy, try again in a minute.',off:'Google blocked the AI request. In Firebase, check AI Logic is set up and App Check for AI Logic is “Unenforced” (or that the reCAPTCHA key is added).',wrong:'Something went wrong. Try rephrasing.',onlyApp:'The AI helpers aren’t available right now. Check the internet connection and try again.',nothingAdd:'Nothing to add.',qrHint:'Check each one: choose where it goes and who it’s for, then tap Add.',kEvent:'Calendar',kTask:'Daily task',kItem:'List item',include:'Include',eventsL:'Events',itemsL:'List items',habitsL:'Daily tasks',dinners:'Dinners',toBuy:'To buy',dinner:'Dinner',avoidH:'Don’t suggest',avoidSub:'allergies, dislikes, foods you skip',avoidPh:'e.g. peanuts, mushrooms, shrimp',avoidWarn:'⚠️ May contain something on your “don’t suggest” list — edit or untick it.',recipeL:'Recipe link',linkPh:'Paste your own recipe link (optional)',openRecipe:'Open recipe',
+applyQuick:'Add selected to the board',applyBalance:'Apply assignments',applyMeals:'Add groceries & dinners',busy:'The AI is busy, try again in a minute.',off:'Google blocked the AI request. In Firebase, check AI Logic is set up and App Check for AI Logic is “Unenforced” (or that the reCAPTCHA key is added).',wrong:'Something went wrong. Try rephrasing.',onlyApp:'The AI helpers aren’t available right now. Check the internet connection and try again.',nothingAdd:'Nothing to add.',qrHint:'Check each one: choose where it goes and who it’s for, then tap Add.',kEvent:'Calendar',kTask:'Daily task',kItem:'List item',include:'Include',eventsL:'Events',itemsL:'List items',habitsL:'Daily tasks',dinners:'Dinners',toBuy:'To buy',dinner:'Dinner',edit:'Edit',pushOn:'Turn on phone notifications',pushOff:'Turn off notifications on this device',pushOnDone:'Notifications are on for this device. You’ll get reminders even when the board is closed.',pushOffDone:'Notifications turned off for this device.',pushDenied:'Notifications are blocked. Allow them for this site in the phone’s settings, then try again.',pushIos:'On iPhone: tap Share → Add to Home Screen, open the board from the new icon, then turn notifications on there.',pushFail:'Couldn’t turn on notifications on this device. Check the internet and try again.',kidView:'Big screen',starWeek:'Stars this week',starOfWeek:n=>`Star of the week: ${n}!`,wxToday:(h,l)=>`High ${h}° · Low ${l}°`,gMorning:'Good morning',gAfternoon:'Good afternoon',gEvening:'Good evening',allDoneS:'All done!',letsGo:'Let’s go!',shareWa:'Share',ai_produce:'Fruit & veg',ai_dairy:'Dairy & eggs',ai_meat:'Meat & fish',ai_bakery:'Bakery',ai_frozen:'Frozen',ai_drinks:'Drinks',ai_pantry:'Pantry',ai_house:'Household',ai_other:'Other',repNone:'No repeat',repD:'Every day',repW:'Every week',repM:'Every month',repY:'Every year',repUntil:'Repeat until (optional)',delAll:'Delete',delAllRep:'Delete all repeats',cancel:'Cancel',editEv:'Edit event',editTask:'Edit task',editItem:'Edit item',linkL:'Link (optional)',avoidH:'Don’t suggest',avoidSub:'allergies, dislikes, foods you skip',avoidPh:'e.g. peanuts, mushrooms, shrimp',avoidWarn:'⚠️ May contain something on your “don’t suggest” list — edit or untick it.',recipeL:'Recipe link',linkPh:'Paste your own recipe link (optional)',openRecipe:'Open recipe',
 listsH:'Lists',clearDone:'Clear done',addItem:'Add item',remindAt:'Remind at',newList:'New list name',newListBtn:'New list',emptyList:'Empty list.',firstList:'Make your first list below.',deleteList:n=>`Delete “${n}” list`,
 timerH:'Timer',start:'Start',pause:'Pause',resume:'Resume',reset:'Reset',timerHint:'Homework, screen time, bedtime.',running:'Running…',timesUp:'Time’s up!',min:'min',
 reminder:'Reminder',dismiss:'Dismiss',toPhone:'Add to phone calendar',phoneFail:'Couldn’t save the calendar file.',del:'Delete',
@@ -389,7 +402,7 @@ sampleNote:'عائلة ومهام تجريبية لتوضيح الفكرة — �
 weekH:'التقويم',weekV:'أسبوع',monthV:'شهر',addOn:'أضف موعداً في هذا اليوم',noEvents:'لا مواعيد في هذا اليوم.',today:'اليوم',eventPh:'موعد، مثل: طبيب الأسنان',anyone:'أي أحد',remNone:'بدون تذكير',remAt:'عند الموعد',rem15:'قبل ١٥ دقيقة',rem60:'قبل ساعة',rem1d:'قبل يوم',
 askH:'اسأل الذكاء الاصطناعي',askSub:'دع الذكاء الاصطناعي يخطط، ثم أضف النتائج للوحة بلمسة واحدة.',quick:'إضافة سريعة',balance:'توزيع المهام',meals:'خطة الوجبات',brief:'ملخص اليوم',ask:'اسأل الذكاء الاصطناعي',thinking:'يفكّر…',added:'تمت الإضافة إلى اللوحة ✓',
 phQuick:'اكتبها كما تقولها: «عند عمر موعد أسنان الثلاثاء الساعة ٤، ذكّرني قبلها بساعة. نحتاج حليب وخبز.»',phBalance:'أي شيء نأخذه بالاعتبار؟ مثل: «الأب مسافر الأربعاء والخميس، والأطفال عندهم امتحانات.» (اختياري)',phMeals:'التفضيلات: مثل «أكل إماراتي وهندي، ليلة سمك، ٥ أشخاص.»',phBrief:'أي إضافة؟ (اختياري)',
-applyQuick:'أضف المحدد إلى اللوحة',applyBalance:'طبّق التوزيع',applyMeals:'أضف المشتريات والعشاء',busy:'الذكاء الاصطناعي مشغول، حاول بعد دقيقة.',off:'رفضت Google طلب الذكاء الاصطناعي. في Firebase تأكّد من إعداد AI Logic وأن App Check لـ AI Logic «Unenforced» (أو أن مفتاح reCAPTCHA مضاف).',wrong:'حدث خطأ. حاول بصياغة أخرى.',onlyApp:'مساعدات الذكاء الاصطناعي غير متاحة الآن. تحقّق من الاتصال وحاول مرة أخرى.',nothingAdd:'لا شيء لإضافته.',qrHint:'راجع كل عنصر: اختر مكانه ولمن هو، ثم اضغط إضافة.',kEvent:'التقويم',kTask:'مهمة يومية',kItem:'عنصر قائمة',include:'تضمين',eventsL:'المواعيد',itemsL:'عناصر القوائم',habitsL:'المهام اليومية',dinners:'وجبات العشاء',toBuy:'للشراء',dinner:'عشاء',avoidH:'لا تقترح',avoidSub:'الحساسية، ما لا تحبونه، أطعمة تتجنبونها',avoidPh:'مثل: فول سوداني، فطر، روبيان',avoidWarn:'⚠️ قد يحتوي على شيء من قائمة «لا تقترح» — عدّله أو ألغِ تحديده.',recipeL:'رابط الوصفة',linkPh:'الصق رابط وصفتك (اختياري)',openRecipe:'افتح الوصفة',
+applyQuick:'أضف المحدد إلى اللوحة',applyBalance:'طبّق التوزيع',applyMeals:'أضف المشتريات والعشاء',busy:'الذكاء الاصطناعي مشغول، حاول بعد دقيقة.',off:'رفضت Google طلب الذكاء الاصطناعي. في Firebase تأكّد من إعداد AI Logic وأن App Check لـ AI Logic «Unenforced» (أو أن مفتاح reCAPTCHA مضاف).',wrong:'حدث خطأ. حاول بصياغة أخرى.',onlyApp:'مساعدات الذكاء الاصطناعي غير متاحة الآن. تحقّق من الاتصال وحاول مرة أخرى.',nothingAdd:'لا شيء لإضافته.',qrHint:'راجع كل عنصر: اختر مكانه ولمن هو، ثم اضغط إضافة.',kEvent:'التقويم',kTask:'مهمة يومية',kItem:'عنصر قائمة',include:'تضمين',eventsL:'المواعيد',itemsL:'عناصر القوائم',habitsL:'المهام اليومية',dinners:'وجبات العشاء',toBuy:'للشراء',dinner:'عشاء',edit:'تعديل',pushOn:'فعّل إشعارات الهاتف',pushOff:'أوقف الإشعارات على هذا الجهاز',pushOnDone:'الإشعارات مفعّلة على هذا الجهاز. ستصلك التذكيرات حتى واللوحة مغلقة.',pushOffDone:'تم إيقاف الإشعارات على هذا الجهاز.',pushDenied:'الإشعارات محظورة. اسمح بها لهذا الموقع من إعدادات الهاتف ثم حاول مرة أخرى.',pushIos:'على الآيفون: اضغط مشاركة ← إضافة إلى الشاشة الرئيسية، افتح اللوحة من الأيقونة الجديدة، ثم فعّل الإشعارات من هناك.',pushFail:'تعذّر تفعيل الإشعارات على هذا الجهاز. تحقّق من الإنترنت وحاول مرة أخرى.',kidView:'شاشة كبيرة',starWeek:'نجوم هذا الأسبوع',starOfWeek:n=>`نجم الأسبوع: ${n}!`,wxToday:(h,l)=>`العظمى ${h}° · الصغرى ${l}°`,gMorning:'صباح الخير',gAfternoon:'مساء الخير',gEvening:'مساء الخير',allDoneS:'أنجز كل شيء!',letsGo:'هيا نبدأ!',shareWa:'مشاركة',ai_produce:'خضار وفواكه',ai_dairy:'ألبان وبيض',ai_meat:'لحوم وأسماك',ai_bakery:'مخبوزات',ai_frozen:'مجمدات',ai_drinks:'مشروبات',ai_pantry:'مواد غذائية',ai_house:'منزلية',ai_other:'أخرى',repNone:'بدون تكرار',repD:'كل يوم',repW:'كل أسبوع',repM:'كل شهر',repY:'كل سنة',repUntil:'التكرار حتى (اختياري)',delAll:'حذف',delAllRep:'حذف كل التكرارات',cancel:'إلغاء',editEv:'تعديل الموعد',editTask:'تعديل المهمة',editItem:'تعديل العنصر',linkL:'رابط (اختياري)',avoidH:'لا تقترح',avoidSub:'الحساسية، ما لا تحبونه، أطعمة تتجنبونها',avoidPh:'مثل: فول سوداني، فطر، روبيان',avoidWarn:'⚠️ قد يحتوي على شيء من قائمة «لا تقترح» — عدّله أو ألغِ تحديده.',recipeL:'رابط الوصفة',linkPh:'الصق رابط وصفتك (اختياري)',openRecipe:'افتح الوصفة',
 listsH:'القوائم',clearDone:'حذف المنجز',addItem:'أضف عنصراً',remindAt:'التذكير في',newList:'اسم القائمة الجديدة',newListBtn:'قائمة جديدة',emptyList:'القائمة فارغة.',firstList:'أنشئ أول قائمة بالأسفل.',deleteList:n=>`حذف قائمة «${n}»`,
 timerH:'المؤقّت',start:'ابدأ',pause:'إيقاف مؤقت',resume:'استئناف',reset:'إعادة',timerHint:'الواجبات، وقت الشاشة، وقت النوم.',running:'يعمل…',timesUp:'انتهى الوقت!',min:'د',
 reminder:'تذكير',dismiss:'إغلاق',toPhone:'أضف إلى تقويم الهاتف',phoneFail:'تعذّر حفظ ملف التقويم.',del:'حذف',
@@ -438,6 +451,17 @@ const M=id=>S.members.find(m=>m.id===id);
 const okUrl=u=>typeof u==='string'&&(u.startsWith('/_blob/')||u.startsWith('https://')||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u));
 const av=(id,cls='')=>{const m=M(id);if(!m)return'';return`<span class="av ${cls}" style="background-color:${esc(m.color)}${okUrl(m.photo)?`;background-image:url('${esc(m.photo)}')`:''}" title="${esc(m.name)}">${okUrl(m.photo)?'':esc(m.name[0])}</span>`};
 const listName=l=>(T[lang].lists||{})[l.name]||l.name;
+const isGro=l=>!!l&&/grocer|shopping|مشتريات|تسوق|بقالة/i.test(l.name);
+const AISLES=[['produce','🥦',/vegetab|eggplant|aubergine|fruit|apple|banana|orange|lemon|lime|tomato|onion|garlic|potato|carrot|cucumber|lettuce|salad|spinach|pepper|chilli|herb|mint|parsley|coriander|avocado|grape|mango|berr|melon|خضار|فواكه|فاكهة|تفاح|موز|برتقال|ليمون|طماطم|بصل|ثوم|بطاطس|جزر|خيار|خس|سلطة|سبانخ|فلفل|نعناع|بقدونس|كزبرة|عنب|مانجو|بطيخ/i],
+ ['dairy','🥛',/milk|laban|yogh?urt|cheese|butter|cream|egg|labneh|حليب|لبن|زبادي|روب|جبن|زبدة|قشطة|كريمة|بيض|لبنة/i],
+ ['meat','🍗',/chicken|meat|steak|lamb|beef|mutton|mince|fish|shrimp|prawn|salmon|tuna|sausage|دجاج|لحم|غنم|بقر|مفروم|سمك|روبيان|جمبري|سلمون|تونة|نقانق/i],
+ ['bakery','🍞',/bread|khubz|\bbuns?\b|\brolls?\b|croissant|cake|pita|tortilla|خبز|صمون|كرواسون|كيك|رقاق/i],
+ ['frozen','🧊',/frozen|ice cream|\bice\b|مجمد|مثلج|آيس|ايس/i],
+ ['drinks','🧃',/juice|\bwater\b|soda|cola|coffee|\btea\b|karak|عصير|ماء|مياه|مشروب|قهوة|شاي|كرك/i],
+ ['pantry','🍚',/rice|pasta|spaghetti|noodle|flour|sugar|salt|\boil\b|spice|lentil|bean|chickpea|cereal|oats|honey|jam|dates|sauce|ketchup|\btins?\b|\bcans?\b|tinned|canned|biscuit|chips|snack|nuts|أرز|ارز|رز|معكرونة|شعيرية|طحين|سكر|ملح|زيت|بهار|عدس|فول|حمص|شوفان|عسل|مربى|تمر|صلصة|كاتشب|معلبات|بسكويت|شيبس|مكسرات/i],
+ ['house','🧽',/soap|detergent|tissue|toilet|paper|batter|foil|bin bag|trash bag|sponge|shampoo|toothpaste|diaper|nappy|cleaner|bleach|foil|صابون|منظف|مناديل|محارم|أكياس|اكياس|اسفنج|شامبو|معجون|حفاض|كلور|ألمنيوم/i]];
+const aisle=txt=>{const o=['house','frozen','drinks','meat','produce','dairy','bakery','pantry'];for(const k of o){const a=AISLES.find(x=>x[0]===k);if(a[2].test(txt))return k}return 'other'};
+const AICON=Object.fromEntries(AISLES.map(([k,i])=>[k,i]).concat([['other','🛒']]));
 
 /* saving */
 let dict=null,tts=null,smpImg=false,dictOn=false,art=null,assets=null,dl=null,smp=undefined,timer=null,dirty=false,readOnly=false;
@@ -482,11 +506,12 @@ function render(){
   $('#famName').textContent=S.family==='Our home'&&lang==='ar'?'بيتنا':S.family;$('#sampleNote').style.display=S.sample?'':'none';
   $('#people').innerHTML=`<button class="chip" data-who="all" aria-pressed="${view.who==='all'}"><span class="av" style="background:var(--pri)">✦</span>${esc(t('everyone'))}</button>`+
     S.members.map(m=>`<button class="chip" data-who="${esc(m.id)}" aria-pressed="${view.who===m.id}">${av(m.id)}${esc(m.name)}${m.role==='Child'?`<span class="stars" title="${esc(t('starsN',starCount(m.id)))}">${STAR}${starCount(m.id)}</span>`:`<span class="mute">${esc(t(m.role))}</span>`}</button>`).join('')+
-    `<button class="chip" id="mAdd"><span class="av" style="background:var(--acc)">+</span>${esc(t('person'))}</button>`;
+    `<button class="chip" id="mAdd"><span class="av" style="background:var(--acc)">+</span>${esc(t('person'))}</button>`+(M(view.who)&&M(view.who).role==='Child'?`<button class="chip pri" id="kidGo">🧒 ${esc(t('kidView'))}</button>`:'');
   {const mi=M(ls.get('fo-me')||'');$('#meBtn').innerHTML=mi?av(mi.id,'sav')+esc(mi.name):'👥 '+esc(t('asMain'));$('#phoneCal').style.display=dl?'':'none'}
   {const rw=(S.rewards||[]).filter(r=>!r.claimed&&M(r.member)&&(view.who==='all'||r.member===view.who));
    $('#rewards').innerHTML=rw.length?rw.map(r=>{const m=M(r.member),a=Math.max(0,starCount(m.id)),p=Math.min(100,Math.round(a/r.cost*100));
      return`<div class="rw" style="--c:${esc(m.color)}">${av(m.id)}<div class="rt"><b>${E(r.title)}${esc(r.title)}</b><div class="bar"><i style="width:${p}%"></i></div><span class="mute">${STAR} ${Math.min(a,r.cost)}/${esc(r.cost)}</span></div>${a>=r.cost?`<button class="pri" data-claim="${esc(r.id)}">${esc(t('claim'))}</button>`:''}<button class="x" data-drw="${esc(r.id)}" aria-label="${esc(t('del'))}">×</button></div>`}).join(''):`<p class="mute" style="margin:0">${esc(t('noRewards'))}</p>`;
+   drawStars();
    $('#voiceRow').hidden=!tts;$('#voiceT').checked=ls.get('fo-voice')==='1'}
   const me=M(view.who);$('#editMember').classList.toggle('on',!!me);
   if(me){$('#eAv').innerHTML=av(me.id,'big');if(document.activeElement!==$('#emName'))$('#emName').value=me.name;$('#emRole').value=me.role}
@@ -497,7 +522,7 @@ function render(){
     return`<div class="who" style="--c:${esc(m.color)}"><h3>${av(m.id)}${esc(m.name)}<span class="prog">${d}/${hs.length}</span></h3>`+
     (hs.length?hs.map(h=>{let s=0;for(let i=h.done[tk]?0:1;i<400;i++){const dd=addD(today,-i);if(!h.days.includes(dd.getDay()))continue;if(h.done[key(dd)])s++;else break}
       const dots=[6,5,4,3,2,1,0].map(i=>`<i class="${h.done[key(addD(today,-i))]?'on':''}"></i>`).join('');
-      return`<div class="hab"><button class="tick" data-h="${esc(h.id)}" aria-pressed="${!!h.done[tk]}" aria-label="${esc(h.title)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button><div class="ht"><b>${E(h.title)}${esc(h.title)}</b><div class="dots">${dots}</div><span class="mute">${esc(s?t('streak',s):t('startStreak'))}</span>${h.time?` <span class="bell">${BELL}${esc(fmtT(h.time))}</span>`:''}</div>${h.time&&dl?`<button class="x" data-ph="h:${esc(h.id)}" title="${esc(t('toPhone'))}" aria-label="${esc(t('toPhone'))}">${PHONE}</button>`:''}<button class="x" data-dh="${esc(h.id)}" aria-label="${esc(t('del'))}">×</button></div>`}).join(''):`<p class="mute">${esc(t('nothingToday'))}</p>`)+'</div>'}).join('')||`<p class="mute">${esc(t('noHabits'))}</p>`;
+      return`<div class="hab"><button class="tick" data-h="${esc(h.id)}" aria-pressed="${!!h.done[tk]}" aria-label="${esc(h.title)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button><div class="ht"><b>${E(h.title)}${esc(h.title)}</b><div class="dots">${dots}</div><span class="mute">${esc(s?t('streak',s):t('startStreak'))}</span>${h.time?` <span class="bell">${BELL}${esc(fmtT(h.time))}</span>`:''}</div>${h.time&&dl?`<button class="x" data-ph="h:${esc(h.id)}" title="${esc(t('toPhone'))}" aria-label="${esc(t('toPhone'))}">${PHONE}</button>`:''}<button class="x ed" data-ed="h:${esc(h.id)}" aria-label="${esc(t('edit'))}">✏️</button><button class="x" data-dh="${esc(h.id)}" aria-label="${esc(t('del'))}">×</button></div>`}).join(''):`<p class="mute">${esc(t('nothingToday'))}</p>`)+'</div>'}).join('')||`<p class="mute">${esc(t('noHabits'))}</p>`;
   $('#habSum').textContent=tot?t('doneOf',dn,tot):'';
   /* tasks: week view */
   const isTW=view.tv==='week';$('#habits').style.display=isTW?'none':'';$('#tweek').style.display=$('#wkhead').style.display=isTW?'':'none';
@@ -516,21 +541,21 @@ function render(){
       `<div class="row mute" style="margin-top:12px;gap:14px"><span class="lg"><i class="wc done" style="--c:#c4e8d1">✓</i>${esc(t('lgDone'))}</span><span class="lg"><i class="wc miss"></i>${esc(t('lgMiss'))}</span><span class="lg"><i class="wc up"></i>${esc(t('lgUp'))}</span></div>`;
     $('#habSum').textContent=WT?t('doneOf',WD,WT):''}
   /* week */
-  $('#week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(today,i),k=key(d);const ev=S.events.filter(e=>e.date===k&&(view.who==='all'||!e.member||e.member===view.who)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  $('#week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(today,i),k=key(d);const ev=S.events.filter(e=>occurs(e,k)&&(view.who==='all'||!e.member||e.member===view.who)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
     return`<div class="day ${i?'':'today'}"><div class="dn">${esc(i?dayN(d.getDay()):t('today'))} ${esc(d.toLocaleDateString(loc(),{day:'numeric'}))}</div><div class="dh">${esc(hj(d,{day:'numeric',month:'short'}))}</div>`+
-    ev.map(e=>{const m=M(e.member);return`<div class="ev" style="--c:${esc(m?m.color:'var(--acc)')}"><span>${e.time?`<b>${esc(fmtT(e.time))}</b> `:''}${E(e.title)}${esc(e.title)}${m?` · ${esc(m.name)}`:''}${e.rem>=0?` <span class="bell">${BELL}</span>`:''}${/^https?:\/\//i.test(e.link||'')?`<a class="rlink" href="${esc(e.link)}" target="_blank" rel="noopener" title="${esc(t('openRecipe'))}" aria-label="${esc(t('openRecipe'))}">🔗</a>`:''}</span>${dl?`<button class="x" data-ph="e:${esc(e.id)}" title="${esc(t('toPhone'))}" aria-label="${esc(t('toPhone'))}">${PHONE}</button>`:''}<button class="x" data-de="${esc(e.id)}" aria-label="${esc(t('del'))}">×</button></div>`}).join('')+'</div>'}).join('');
+    ev.map(e=>{const m=M(e.member);return`<div class="ev" style="--c:${esc(m?m.color:'var(--acc)')}"><span>${e.time?`<b>${esc(fmtT(e.time))}</b> `:''}${E(e.title)}${esc(e.title)}${m?` · ${esc(m.name)}`:''}${e.rem>=0?` <span class="bell">${BELL}</span>`:''}${/^https?:\/\//i.test(e.link||'')?`<a class="rlink" href="${esc(e.link)}" target="_blank" rel="noopener" title="${esc(t('openRecipe'))}" aria-label="${esc(t('openRecipe'))}">🔗</a>`:''}</span>${dl?`<button class="x" data-ph="e:${esc(e.id)}" title="${esc(t('toPhone'))}" aria-label="${esc(t('toPhone'))}">${PHONE}</button>`:''}${e.rep?'<span class="mute" title="🔁">🔁</span>':''}<button class="x ed" data-ed="e:${esc(e.id)}" aria-label="${esc(t('edit'))}">✏️</button><button class="x" data-de="${esc(e.id)}|${k}" aria-label="${esc(t('del'))}">×</button></div>`}).join('')+'</div>'}).join('');
   /* calendar */
   const isM=view.cal==='month';
   $('#week').style.display=isM?'none':'';$('#month').style.display=$('#mhead').style.display=isM?'':'none';
   $('#vWeek').setAttribute('aria-selected',!isM);$('#vMonth').setAttribute('aria-selected',isM);
-  const evOn=k=>S.events.filter(e=>e.date===k&&(view.who==='all'||!e.member||e.member===view.who)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const evOn=k=>S.events.filter(e=>occurs(e,k)&&(view.who==='all'||!e.member||e.member===view.who)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   if(isM){const mo=view.mon.getMonth(),first=new Date(view.mon.getFullYear(),mo,1),start=addD(first,-((first.getDay()+6)%7));
     $('#mTitle').textContent=first.toLocaleDateString(loc(),{month:'long',year:'numeric'})+' · '+hj(addD(first,14),{month:'long',year:'numeric'});
     $('#month').innerHTML=[1,2,3,4,5,6,0].map(i=>`<div class="mdn">${esc(dayN(i))}</div>`).join('')+Array.from({length:42},(_,i)=>{const d=addD(start,i),k=key(d),ev=evOn(k);
       return`<button type="button" class="md${d.getMonth()!==mo?' om':''}${k===tk?' today':''}${k===view.sel?' sel':''}" data-md="${k}" ${k===tk?'aria-current="date"':''} aria-label="${esc(d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}))}${ev.length?' · '+ev.length:''}"><span class="n">${esc(d.toLocaleDateString(loc(),{day:'numeric'}))}</span><span class="h">${esc(hj(d,{day:'numeric'}))}</span>${ev.length?`<span class="ed">${ev.slice(0,4).map(e=>`<i style="--c:${esc(M(e.member)?.color||'#f4ad9c')}"></i>`).join('')}</span><span class="et">${E(ev[0].title)}${esc(ev[0].title)}</span>`:''}</button>`}).join('')}
   const sd=new Date(view.sel+'T00:00'),sev=evOn(view.sel);
   const dayH=(sel,sd,sev)=>`<h3>${sel===tk?esc(t('today'))+' · ':''}${esc(sd.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}))} <span class="mute">${esc(hj(sd))}</span></h3>`+
-    (sev.length?sev.map(e=>{const m=M(e.member);return`<div class="ev" style="--c:${esc(m?m.color:'#f4ad9c')}"><span>${e.time?`<b>${esc(fmtT(e.time))}</b> `:''}${E(e.title)}${esc(e.title)}${m?` · ${esc(m.name)}`:''}${e.rem>=0?` <span class="bell">${BELL}</span>`:''}${/^https?:\/\//i.test(e.link||'')?`<a class="rlink" href="${esc(e.link)}" target="_blank" rel="noopener" title="${esc(t('openRecipe'))}" aria-label="${esc(t('openRecipe'))}">🔗</a>`:''}</span>${dl?`<button class="x" data-ph="e:${esc(e.id)}" aria-label="${esc(t('toPhone'))}">${PHONE}</button>`:''}<button class="x" data-de="${esc(e.id)}" aria-label="${esc(t('del'))}">×</button></div>`}).join(''):`<p class="mute" style="margin:0">${esc(t('noEvents'))}</p>`);
+    (sev.length?sev.map(e=>{const m=M(e.member);return`<div class="ev" style="--c:${esc(m?m.color:'#f4ad9c')}"><span>${e.time?`<b>${esc(fmtT(e.time))}</b> `:''}${E(e.title)}${esc(e.title)}${m?` · ${esc(m.name)}`:''}${e.rem>=0?` <span class="bell">${BELL}</span>`:''}${/^https?:\/\//i.test(e.link||'')?`<a class="rlink" href="${esc(e.link)}" target="_blank" rel="noopener" title="${esc(t('openRecipe'))}" aria-label="${esc(t('openRecipe'))}">🔗</a>`:''}</span>${dl?`<button class="x" data-ph="e:${esc(e.id)}" aria-label="${esc(t('toPhone'))}">${PHONE}</button>`:''}${e.rep?'<span class="mute" title="🔁">🔁</span>':''}<button class="x ed" data-ed="e:${esc(e.id)}" aria-label="${esc(t('edit'))}">✏️</button><button class="x" data-de="${esc(e.id)}|${sel}" aria-label="${esc(t('del'))}">×</button></div>`}).join(''):`<p class="mute" style="margin:0">${esc(t('noEvents'))}</p>`);
   $('#dayp').classList.toggle('bare',view.sel===tk);
   $('#dayp').innerHTML=(view.sel===tk?'':dayH(view.sel,sd,sev))+
     `<button type="button" class="pri" data-addon="${view.sel}" style="margin-top:10px">+ ${esc(t('addOn'))}</button>`;
@@ -539,10 +564,14 @@ function render(){
   if(!S.lists.find(l=>l.id===view.list))view.list=S.lists[0]?.id;
   $('#listTabs').innerHTML=S.lists.map(l=>`<button class="tab" role="tab" data-l="${esc(l.id)}" aria-selected="${l.id===view.list}">${E(l.name)}${esc(listName(l))} <span class="mute">${l.items.filter(i=>!i.done).length}</span></button>`).join('');
   const L=S.lists.find(l=>l.id===view.list);
-  $('#items').innerHTML=L?(L.items.filter(i=>view.who==='all'||!i.member||i.member===view.who).map(i=>`<div class="item ${i.done?'done':''}"><input type="checkbox" data-i="${esc(i.id)}" ${i.done?'checked':''} aria-label="${esc(i.text)}"><span class="it">${E(i.text)}${esc(i.text)}${i.remind?` <span class="bell">${BELL}${esc(fmtDT(i.remind))}</span>`:''}</span>${av(i.member,'sav')}${i.remind&&dl?`<button class="x" data-ph="i:${esc(i.id)}" title="${esc(t('toPhone'))}" aria-label="${esc(t('toPhone'))}">${PHONE}</button>`:''}<button class="x" data-di="${esc(i.id)}" aria-label="${esc(t('del'))}">×</button></div>`).join('')||`<p class="mute">${esc(t('emptyList'))}</p>`)+`<button class="x" data-dl="${esc(L.id)}">${esc(t('deleteList',listName(L)))}</button>`:`<p class="mute">${esc(t('firstList'))}</p>`;
+  const itemRow=i=>`<div class="item ${i.done?'done':''}"><input type="checkbox" data-i="${esc(i.id)}" ${i.done?'checked':''} aria-label="${esc(i.text)}"><span class="it">${E(i.text)}${esc(i.text)}${i.remind?` <span class="bell">${BELL}${esc(fmtDT(i.remind))}</span>`:''}</span>${av(i.member,'sav')}${i.remind&&dl?`<button class="x" data-ph="i:${esc(i.id)}" title="${esc(t('toPhone'))}" aria-label="${esc(t('toPhone'))}">${PHONE}</button>`:''}<button class="x ed" data-ed="i:${esc(i.id)}" aria-label="${esc(t('edit'))}">✏️</button><button class="x" data-di="${esc(i.id)}" aria-label="${esc(t('del'))}">×</button></div>`;
+  const shown=L?L.items.filter(i=>view.who==='all'||!i.member||i.member===view.who):[];
+  const grouped=()=>{const g={};shown.forEach(i=>{const a=i.done?'zdone':aisle(i.text);(g[a]=g[a]||[]).push(i)});return [...AISLES.map(x=>x[0]),'other','zdone'].filter(a=>g[a]).map(a=>`<div class="aisle">${a==='zdone'?'✓ '+esc(t('lgDone')):AICON[a]+' '+esc(t('ai_'+a))}</div>`+g[a].map(itemRow).join('')).join('')};
+  $('#items').innerHTML=L?((isGro(L)?grouped():shown.map(itemRow).join(''))||`<p class="mute">${esc(t('emptyList'))}</p>`)+`<button class="x" data-dl="${esc(L.id)}">${esc(t('deleteList',listName(L)))}</button>`:`<p class="mute">${esc(t('firstList'))}</p>`;
 }
 function fillForms(){{const kids=S.members.filter(m=>m.role==='Child'),cur=$('#rWho').value;$('#rWho').innerHTML=(kids.length?kids:S.members).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');if(M(cur))$('#rWho').value=cur}$('#meSel').innerHTML=`<option value="">${esc(t('mainBoard'))}</option>`+S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');$('#meSel').value=M(ls.get('fo-me')||'')?ls.get('fo-me'):'';opts('#hWho');opts('#eWho',t('everyone'));opts('#iWho',t('anyone'));
   const ro=['Parent','Child','Helper'].map(r=>`<option value="${r}">${esc(t(r))}</option>`).join('');$('#mRole').innerHTML=ro;$('#emRole').innerHTML=ro;
+  $('#eRep').innerHTML=REPS.map(([v,k])=>`<option value="${v}">🔁 ${esc(t(k))}</option>`).join('');
   $('#eRem').innerHTML=[[-1,'remNone'],[0,'remAt'],[15,'rem15'],[60,'rem60'],[1440,'rem1d']].map(([v,k])=>`<option value="${v}">${esc(t(k))}</option>`).join('');
   const chk=[...document.querySelectorAll('#hDays input')].map(i=>i.checked);
   $('#hDays').innerHTML=[0,1,2,3,4,5,6].map(i=>`<label><input type="checkbox" value="${i}" ${chk.length&&!chk[i]?'':'checked'}><span>${esc(dayN(i))}</span></label>`).join('');
@@ -586,16 +615,102 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     if(all&&mine.length)setTimeout(()=>bigCheer(m),650);
     return}
   if(D.dh){S.habits=S.habits.filter(x=>x.id!==D.dh);save();return}
-  if(D.de){S.events=S.events.filter(x=>x.id!==D.de);save();return}
+  if(D.de){const [id,k]=D.de.split('|'),ev=S.events.find(x=>x.id===id);if(ev&&ev.rep&&k){ev.skip=[...(ev.skip||[]),k]}else S.events=S.events.filter(x=>x.id!==id);save();return}
+  if(D.ed){editSheet(D.ed);return}
+  if(b.id==='kidGo'){kidView(view.who);return}
+  if(b.id==='wx'){morning();return}
   if(D.l){view.list=D.l;render();return}
   if(D.di){const L=S.lists.find(l=>l.id===view.list);L.items=L.items.filter(i=>i.id!==D.di);save();return}
   if(D.dl){S.lists=S.lists.filter(l=>l.id!==D.dl);save();return}
   if(D.ph){toPhone(D.ph);return}
   if(D.dismiss){b.closest('.toast').remove();return}
+  if(b.id==='shareList'){const L=S.lists.find(l=>l.id===view.list);if(!L)return;const open=L.items.filter(i=>!i.done);if(!open.length){toast(listName(L),t('emptyList'));return}
+    let body;if(isGro(L)){const g={};open.forEach(i=>{const a=aisle(i.text);(g[a]=g[a]||[]).push(i)});body=[...AISLES.map(x=>x[0]),'other'].filter(a=>g[a]).map(a=>AICON[a]+' *'+t('ai_'+a)+'*\n'+g[a].map(i=>'▫️ '+i.text+(M(i.member)?' ('+M(i.member).name+')':'')).join('\n')).join('\n\n')}
+    else body=open.map(i=>'▫️ '+i.text+(M(i.member)?' ('+M(i.member).name+')':'')).join('\n');
+    const txt='📝 *'+listName(L)+'* — '+S.family+'\n\n'+body;
+    if(navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent))navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');return}
   if(b.id==='clearDone'){const L=S.lists.find(l=>l.id===view.list);if(L){L.items=L.items.filter(i=>!i.done);save()}return}
 });
 document.addEventListener('change',e=>{const c=e.target;if(c.dataset.i){const L=S.lists.find(l=>l.id===view.list);const it=L.items.find(i=>i.id===c.dataset.i);it.done=c.checked;
   if(c.checked){const r=c.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,24);happy(.6);save(3500)}else save()}});
+
+/* weekly star chart */
+function weekStars(id,ws){let n=0;S.habits.filter(h=>h.member===id).forEach(h=>{for(let i=0;i<7;i++)if(h.done[key(addD(ws,i))])n++});return n}
+function drawStars(){const now=new Date(),ws=addD(now,-((now.getDay()+6)%7));ws.setHours(0,0,0,0);const kids=S.members.filter(m=>m.role==='Child'),P=(kids.length?kids:S.members).filter(m=>S.habits.some(h=>h.member===m.id));
+  if(!P.length){$('#starChart').innerHTML='';return}const rows=P.map(m=>({m,n:weekStars(m.id,ws)})).sort((a,b)=>b.n-a.n),mx=Math.max(1,...rows.map(r=>r.n));
+  const fri=now.getDay()===5||now.getDay()===6,top=rows[0].n>0&&(rows.length<2||rows[0].n>rows[1].n)?rows[0]:null;
+  $('#starChart').innerHTML=`<div class="sc"><h3>⭐ ${esc(t('starWeek'))}</h3>${fri&&top?`<div class="top">🏆 ${esc(t('starOfWeek',top.m.name))}</div>`:''}`+
+    rows.map((r,i)=>`<div class="r" style="--c:${esc(r.m.color)}"><span>${r.n?['🥇','🥈','🥉'][i]||'⭐':'·'}</span>${av(r.m.id,'sav')}<span class="n">${esc(r.m.name)}</span><div class="bar"><i style="width:${Math.round(r.n/mx*100)}%"></i></div><b>${r.n}</b></div>`).join('')+'</div>'}
+
+/* weather */
+const WXI=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=67||(c>=80&&c<=82)?'🌧️':c<=77?'🌨️':c>=95?'⛈️':'🌦️';
+let wxD=null;
+async function loadWx(){try{const c=prayConf(),ll=c.city==='here'&&isFinite(c.lat)?[c.lat,c.lng]:PRAY_CITIES[c.city]||PRAY_CITIES.dubai,k='fo-wx:'+ll.join(',')+':'+new Date().toISOString().slice(0,13);
+  let d=null;try{d=JSON.parse(sessionStorage.getItem(k)||'null')}catch(e){}
+  if(!d){const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ll[0]}&longitude=${ll[1]}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);if(!r.ok)return;const j=await r.json();
+    d={t:Math.round(j.current.temperature_2m),c:j.current.weather_code,hi:Math.round(j.daily.temperature_2m_max[0]),lo:Math.round(j.daily.temperature_2m_min[0])};try{sessionStorage.setItem(k,JSON.stringify(d))}catch(e){}}
+  wxD=d;const b=$('#wx');b.hidden=false;b.textContent='· '+WXI(d.c)+' '+d.t+'°';b.title=t('wxToday',d.hi,d.lo)}catch(e){}}
+setTimeout(loadWx,1200);setInterval(loadWx,30*60e3);
+
+/* morning screen */
+function morning(){document.querySelector('.morn')?.remove();const now=new Date(),tk=key(now),dow=now.getDay(),me=M(ls.get('fo-me')||'');
+  const ev=S.events.filter(e=>occurs(e,tk)&&(!me||!e.member||e.member===me.id)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const ppl=(me?[me]:S.members).map(m=>({m,hs:S.habits.filter(h=>h.member===m.id&&h.days.includes(dow))})).filter(x=>x.hs.length);
+  const hr=now.getHours(),gr=t(hr<12?'gMorning':hr<17?'gAfternoon':'gEvening');
+  const o=document.createElement('div');o.className='cheer fo-ov morn';o.style.cursor='default';o.setAttribute('role','dialog');
+  o.innerHTML=`<div class="fo-card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>${hr<12?'☀️':'👋'} ${esc(gr)}${me?', '+esc(me.name):''}</h2><p class="mute big" style="margin:4px 0 0">${esc(now.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}))}${wxD?` · ${WXI(wxD.c)} ${wxD.t}° <span style="font-size:15px">(${esc(t('wxToday',wxD.hi,wxD.lo))})</span>`:''}</p></div><button type="button" class="x" id="mornX" aria-label="${esc(t('cancel'))}" style="font-size:22px">×</button></div>
+   <h3 style="margin:18px 0 6px">📅 ${esc(t('apptT'))}</h3>${ev.length?ev.map(e=>{const m=M(e.member);return`<div class="ev" style="--c:${esc(m?m.color:'#f4ad9c')}"><span>${e.time?`<b>${esc(fmtT(e.time))}</b> `:''}${E(e.title)}${esc(e.title)}${m?' · '+esc(m.name):''}</span></div>`}).join(''):`<p class="mute big">${esc(t('noEvents'))}</p>`}
+   ${ppl.length?`<h3 style="margin:18px 0 6px">✅ ${esc(t('habitsH'))}</h3>`+ppl.map(({m,hs})=>{const left=hs.filter(h=>!h.done[tk]);return`<div class="mp">${av(m.id)}<b style="min-width:5em">${esc(m.name)}</b><span class="mute" style="flex:1">${left.length?left.map(h=>E(h.title)+esc(h.title)).join(' · '):'🎉 '+esc(t('allDoneS'))}</span></div>`}).join(''):''}
+   <button type="button" class="pri big" id="mornGo" style="width:100%;margin-top:18px">${esc(t('letsGo'))}</button></div>`;
+  document.body.appendChild(o);const c=()=>o.remove();o.querySelector('#mornX').onclick=c;o.querySelector('#mornGo').onclick=c;o.addEventListener('click',e=>{if(e.target===o)c()})}
+function maybeMorning(){const n=new Date(),k=key(n);if(n.getHours()<5||n.getHours()>=11||ls.get('fo-morning')===k||S.fresh||S.sample||!S.members.length)return;if(document.querySelector('.cheer,.pinbox,.wiz,.fo-ov,.wpick'))return;ls.set('fo-morning',k);morning()}
+setTimeout(maybeMorning,4000);setInterval(maybeMorning,60e3);
+
+/* kid view */
+let kidId=null;
+function kidView(id){kidId=id;const m=M(id);if(!m)return;let o=document.querySelector('.kidv');if(!o){o=document.createElement('div');o.className='cheer kidv';o.style.cursor='default';o.setAttribute('role','dialog');document.body.appendChild(o);
+    o.addEventListener('click',e=>{if(e.target===o||e.target.closest('#kidX')){o.remove();kidId=null;return}if(e.target.closest('[data-h]'))setTimeout(()=>kidId&&kidView(kidId),60)})}
+  const tk=key(new Date()),hs=S.habits.filter(h=>h.member===id&&h.days.includes(new Date().getDay())),dn=hs.filter(h=>h.done[tk]).length,st=starCount(id);
+  const rw=(S.rewards||[]).filter(r=>!r.claimed&&r.member===id).sort((a,b)=>a.cost-b.cost)[0];
+  o.innerHTML=`<div class="fo-card" style="--c:${esc(m.color)}"><div class="row" style="justify-content:space-between"><div class="kh">${av(id)}<div><h2>${esc(m.name)}</h2><span class="big" style="font-size:22px">⭐ ${st} · ${dn}/${hs.length}</span></div></div><button type="button" class="x" id="kidX" aria-label="${esc(t('cancel'))}" style="font-size:26px">×</button></div>
+   ${hs.length?hs.map(h=>`<button type="button" class="kt${h.done[tk]?' done':''}" data-h="${esc(h.id)}" aria-pressed="${!!h.done[tk]}"><span class="bx">${h.done[tk]?'✅':E(h.title)||'⬜'}</span>${esc(h.title)}${h.time?` <span class="mute" style="font-size:16px;font-weight:400">${esc(fmtT(h.time))}</span>`:''}</button>`).join(''):`<p class="mute big">${esc(t('noHabits'))}</p>`}
+   ${rw?`<div class="rw" style="margin-top:14px;border:0"><div class="rt"><b style="font-size:20px">🎁 ${esc(rw.title)}</b><div class="bar" style="height:16px"><i style="width:${Math.min(100,Math.round(Math.max(0,st)/rw.cost*100))}%"></i></div><span class="mute">⭐ ${Math.min(Math.max(0,st),rw.cost)}/${esc(rw.cost)}</span></div></div>`:''}</div>`}
+const _kidAfterSave=()=>{if(kidId&&document.querySelector('.kidv'))kidView(kidId)};
+
+/* phone notifications (web push) */
+function drawPush(){const b=$('#pushBtn'),P=window.FO_push;if(!b)return;if(!P||!P.can()){b.hidden=true;return}b.hidden=false;const on=P.on();b.className=on?'btn':'pri';b.textContent=on?'🔕 '+t('pushOff'):'🔔 '+t('pushOn')}
+document.addEventListener('click',async e=>{if(e.target.closest('#pushBtn')){const P=window.FO_push,b=$('#pushBtn');b.disabled=true;
+  try{if(P.on()){await P.disable();toast('🔕',t('pushOffDone'))}else{await P.enable(M(ls.get('fo-me')||'')?ls.get('fo-me'):'',lang);toast('🔔',t('pushOnDone'))}}
+  catch(err){toast('🔔',/denied/.test(err&&err.message)?t('pushDenied'):/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone?t('pushIos'):t('pushFail'))}
+  finally{b.disabled=false;drawPush()}}});
+setTimeout(drawPush,800);setTimeout(drawPush,3000);
+
+/* edit sheet */
+function editSheet(ref){const [k,id]=ref.split(':');let o=S.events.find(x=>x.id===id),it,L;
+  if(k==='h')o=S.habits.find(x=>x.id===id);if(k==='i')S.lists.forEach(l=>l.items.forEach(i=>{if(i.id===id){it=i;L=l}}));if(k==='i')o=it;if(!o)return;
+  document.querySelector('.esh')?.remove();const w=document.createElement('div');w.className='cheer fo-ov esh';w.style.cursor='default';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  const who=(v,blank)=>(blank?`<option value="">${esc(blank)}</option>`:'')+S.members.map(m=>`<option value="${esc(m.id)}"${m.id===v?' selected':''}>${esc(m.name)}</option>`).join('');
+  const rem=v=>[[-1,'remNone'],[0,'remAt'],[15,'rem15'],[60,'rem60'],[1440,'rem1d']].map(([x,kk])=>`<option value="${x}"${+v===x?' selected':''}>${esc(t(kk))}</option>`).join('');
+  let h='';
+  if(k==='e')h=`<h3>${esc(t('editEv'))}</h3><input id="xT" value="${esc(o.title)}" maxlength="120"><div class="row"><input type="date" id="xD" value="${esc(o.date)}" style="flex:1"><input type="time" id="xTm" value="${esc(o.time||'')}" style="flex:1"></div>
+    <div class="row"><select id="xW" style="flex:1">${who(o.member,t('everyone'))}</select><select id="xR" style="flex:1">${rem(o.rem)}</select></div>
+    <div class="row"><select id="xRep" style="flex:1">${REPS.map(([v,kk])=>`<option value="${v}"${(o.rep||'')===v?' selected':''}>🔁 ${esc(t(kk))}</option>`).join('')}</select></div>
+    <label id="xUL"${o.rep?'':' hidden'}>${esc(t('repUntil'))}<input type="date" id="xU" value="${esc(o.until||'')}"></label>
+    <label>${esc(t('linkL'))}<input type="url" id="xL" value="${esc(o.link||'')}" placeholder="https://"></label>`;
+  if(k==='h')h=`<h3>${esc(t('editTask'))}</h3><input id="xT" value="${esc(o.title)}" maxlength="120"><div class="row"><select id="xW" style="flex:1">${who(o.member)}</select><input type="time" id="xTm" value="${esc(o.time||'')}" style="flex:1"></div>
+    <div class="dd">${[0,1,2,3,4,5,6].map(i=>`<label><input type="checkbox" value="${i}"${o.days.includes(i)?' checked':''}>${esc(dayN(i))}</label>`).join('')}</div>`;
+  if(k==='i')h=`<h3>${esc(t('editItem'))}</h3><input id="xT" value="${esc(o.text)}" maxlength="120"><div class="row"><select id="xW" style="flex:1">${who(o.member,t('anyone'))}</select></div>
+    <label>${esc(t('remindAt'))}<input type="datetime-local" id="xRa" value="${esc(o.remind||'')}"></label>`;
+  w.innerHTML=`<div class="fo-card es">${h}<div class="row" style="justify-content:space-between;margin-top:4px"><button type="button" class="x" id="xDel">🗑 ${esc(t(k==='e'&&o.rep?'delAllRep':'delAll'))}</button><span class="row"><button type="button" class="btn" id="xNo">${esc(t('cancel'))}</button><button type="button" class="pri" id="xOk">${esc(t('save'))}</button></span></div></div>`;
+  document.body.appendChild(w);const q=s=>w.querySelector(s);q('#xT').focus();
+  q('#xRep')?.addEventListener('change',()=>{q('#xUL').hidden=!q('#xRep').value});
+  const close=()=>w.remove();q('#xNo').onclick=close;w.addEventListener('click',e=>{if(e.target===w)close()});
+  q('#xDel').onclick=()=>{if(k==='e')S.events=S.events.filter(x=>x.id!==id);if(k==='h')S.habits=S.habits.filter(x=>x.id!==id);if(k==='i')L.items=L.items.filter(x=>x.id!==id);close();save()};
+  q('#xOk').onclick=()=>{const T=q('#xT').value.trim().slice(0,120);if(!T){q('#xT').focus();return}const W=q('#xW').value,okW=M(W)?W:'';
+    if(k==='e'){o.title=T;if(/^\d{4}-\d\d-\d\d$/.test(q('#xD').value))o.date=q('#xD').value;o.time=q('#xTm').value;o.member=okW;o.rem=+q('#xR').value;o.rep=q('#xRep').value;o.until=o.rep?q('#xU').value:'';if(!o.rep)delete o.skip;const lk=q('#xL').value.trim();o.link=/^https?:\/\/\S+$/i.test(lk)?lk:''}
+    if(k==='h'){const days=[...w.querySelectorAll('.dd input:checked')].map(x=>+x.value);if(!days.length)return;o.title=T;if(okW)o.member=okW;o.time=q('#xTm').value;o.days=days}
+    if(k==='i'){o.text=T;o.member=okW;o.remind=q('#xRa').value}
+    close();save()}}
 
 /* celebrations */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -636,11 +751,11 @@ $('#editMember').addEventListener('submit',e=>{e.preventDefault();saveMember();$
 $('#emName').addEventListener('change',saveMember);$('#emRole').addEventListener('change',saveMember);
 $('#emPhoto').addEventListener('change',async e=>{const m=M(view.who);if(!m)return;const u=await upload(e.target.files[0]);e.target.value='';if(u){m.photo=u;save()}});
 $('#addHabit').addEventListener('submit',e=>{e.preventDefault();const days=[...document.querySelectorAll('#hDays input:checked')].map(i=>+i.value);if(!days.length)return;S.habits.push({id:uid(),member:$('#hWho').value,title:$('#hTitle').value.trim(),days,time:$('#hTime').value,done:{}});$('#hTitle').value='';$('#hTime').value='';save()});
-$('#addEvent').addEventListener('submit',e=>{e.preventDefault();S.events.push({id:uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,time:$('#eTime').value,member:$('#eWho').value,rem:+$('#eRem').value});view.sel=$('#eDate').value;const nd=new Date(view.sel+'T00:00');view.mon=new Date(nd.getFullYear(),nd.getMonth(),1);$('#eTitle').value='';$('#eRem').value='-1';save()});
+$('#addEvent').addEventListener('submit',e=>{e.preventDefault();S.events.push({id:uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,time:$('#eTime').value,member:$('#eWho').value,rem:+$('#eRem').value,rep:$('#eRep').value});$('#eRep').value='';view.sel=$('#eDate').value;const nd=new Date(view.sel+'T00:00');view.mon=new Date(nd.getFullYear(),nd.getMonth(),1);$('#eTitle').value='';$('#eRem').value='-1';save()});
 $('#addItem').addEventListener('submit',e=>{e.preventDefault();const L=S.lists.find(l=>l.id===view.list);if(!L)return;L.items.push({id:uid(),text:$('#iText').value.trim(),member:$('#iWho').value,remind:$('#iRem').value,done:false});$('#iText').value='';$('#iRem').value='';save()});
 const setN=()=>{S.nudges=[$('#nudgeT').value,$('#nudgeT2').value].filter(Boolean);delete S.nudge;save()};$('#nudgeT').addEventListener('change',setN);$('#nudgeT2').addEventListener('change',setN);
 $('#meSel').addEventListener('change',e=>setMe(e.target.value));
-function setMe(id){ls.set('fo-me',id);ls.set('fo-me-set','1');view.who=M(id)?id:'all';fillForms();render();
+function setMe(id){ls.set('fo-me',id);ls.set('fo-me-set','1');try{window.FO_push&&window.FO_push.on()&&window.FO_push.sync(M(id)?id:'',lang)}catch(e){}view.who=M(id)?id:'all';fillForms();render();
   /* who uses this device decides the lock: children/helpers/main board lock, a parent unlocks with the PIN */
   if(!S.pinHash)return;const m=M(id);ls.set('fo-parentdev','');ss.set(PK(),'0');applyLock();
   if(m&&m.role==='Parent')pinDialog('enter',()=>{ls.set('fo-parentdev',m.id);applyLock()})}
@@ -677,13 +792,13 @@ function flash(x){const d=document.createElement('div');d.className='toast';d.st
 const at=(date,time)=>{const [y,m,d]=date.split('-').map(Number);const [h,mi]=(time||'09:00').split(':').map(Number);return new Date(y,m-1,d,h,mi)};
 let fired={};try{fired=JSON.parse(ls.get('fo-fired')||'{}')}catch(e){}
 function due(){const now=new Date(),out=[],me=ls.get('fo-me')||'',mine=id=>!me||!id||id===me||!M(me);
-  S.events.forEach(e=>{if(e.rem>=0&&e.date&&mine(e.member))out.push([e.id+e.date+e.rem,new Date(at(e.date,e.time)-e.rem*60000),e.title,e.time?fmtT(e.time):'']) });
+  S.events.forEach(e=>{if(e.rem>=0&&e.date&&mine(e.member))[0,1,2].forEach(i=>{const k=key(addD(now,i));if(occurs(e,k))out.push([e.id+k+e.rem,new Date(at(k,e.time)-e.rem*60000),e.title,e.time?fmtT(e.time):''])})});
   S.lists.forEach(l=>l.items.forEach(i=>{if(i.remind&&!i.done&&mine(i.member))out.push([i.id+i.remind,new Date(i.remind),i.text,listName(l)])}));
   S.habits.forEach(h=>{if(h.time&&h.days.includes(now.getDay())&&!h.done[key(now)]&&mine(h.member))out.push([h.id+key(now),at(key(now),h.time),h.title,M(h.member)?.name||''])});
   (S.nudges||(S.nudge?[S.nudge]:[])).forEach(nt=>{const lines=[],td=key(now),tm=key(addD(now,1));let tot=0;
     S.members.filter(m=>!M(me)||m.id===me).forEach(m=>{const left=S.habits.filter(h=>h.member===m.id&&h.days.includes(now.getDay())&&!h.done[td]);
       if(left.length){tot+=left.length;lines.push((M(me)?'':m.name+': ')+left.map(h=>E(h.title)+h.title).join(', '))}});
-    const ap=S.events.filter(e=>mine(e.member)&&((e.date===td&&(!e.time||e.time>=nt))||e.date===tm)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+    const ap=S.events.filter(e=>mine(e.member)).flatMap(e=>[occurs(e,td)&&(!e.time||e.time>=nt)?{...e,date:td}:null,occurs(e,tm)?{...e,date:tm}:null]).filter(Boolean).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
     if(ap.length)lines.push('📅 '+ap.map(e=>(e.date===tm?t('tomorrowL')+' ':'')+(e.time?fmtT(e.time)+' ':'')+E(e.title)+e.title+(!M(me)&&M(e.member)?' ('+M(e.member).name+')':'')).join(' · '));
     if(lines.length)out.push(['nudge'+td+nt+me,at(td,nt),tot?t('pendingT')+' · '+t('leftN',tot):t('apptT'),lines.join('\n')])});
   {const c=prayConf();if(c.on&&c.remind){const P=prayTimes(now);if(P)PRK.forEach(k=>out.push(['pray'+k+key(now),P[k],'🕌 '+t('prayNow',t('pr_'+k)),'']))}}
@@ -699,13 +814,13 @@ async function phoneCal(){if(!dl)return;const me=ls.get('fo-me')||'',P=M(me),now
   const hs=S.habits.filter(h=>!P||h.member===me),who=id=>M(id)?.name||'';
   hs.filter(h=>h.time).forEach(h=>evs.push({uid:h.id,start:at(td,h.time),title:E(h.title)+h.title+(P?'':' · '+who(h.member)),rr:'FREQ=WEEKLY;BYDAY='+h.days.map(BY).join(','),al:0}));
   (S.nudges||(S.nudge?[S.nudge]:[])).forEach((nt,i)=>{if(hs.length)evs.push({uid:'check'+i+'-'+(me||'all'),start:at(td,nt),title:'✅ '+t('checkT',P?P.name:t('asMain')),desc:hs.map(h=>(P?'':who(h.member)+': ')+h.title+' ('+h.days.map(d=>dayN(d)).join(' ')+')').join(' · '),rr:'FREQ=DAILY',al:0})});
-  S.events.filter(e=>e.date>=td&&(!P||!e.member||e.member===me)).forEach(e=>evs.push({uid:e.id,start:at(e.date,e.time),title:E(e.title)+e.title+(!P&&M(e.member)?' · '+who(e.member):''),al:e.rem>=0?e.rem:(e.time?60:0)}));
+  S.events.filter(e=>(e.date>=td||(e.rep&&(!e.until||e.until>=td)))&&(!P||!e.member||e.member===me)).forEach(e=>evs.push({uid:e.id,rr:e.rep?'FREQ='+{d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[e.rep]+(e.until?';UNTIL='+e.until.replace(/-/g,'')+'T235959':''):'',start:at(e.date,e.time),title:E(e.title)+e.title+(!P&&M(e.member)?' · '+who(e.member):''),al:e.rem>=0?e.rem:(e.time?60:0)}));
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Family organizer//EN'];
   evs.forEach(v=>L.push('BEGIN:VEVENT',`UID:${v.uid}@family-organizer`,`DTSTAMP:${icsDT(now)}`,`DTSTART:${icsDT(v.start)}`,'DURATION:PT15M',`SUMMARY:${icsEsc(v.title)}`,...(v.desc?[`DESCRIPTION:${icsEsc(v.desc)}`]:[]),...(v.rr?['RRULE:'+v.rr]:[]),'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(v.title)}`,`TRIGGER:-PT${v.al}M`,'END:VALARM','END:VEVENT'));
   L.push('END:VCALENDAR');const ics=L.join('\r\n')+'\r\n',fn=((P?P.name:'family').replace(/[^\p{L}\p{N} _-]/gu,'')||'family')+' reminders.ics';
   try{await dl.save({filename:fn,data:new Blob([ics],{type:'text/calendar'})})}catch(e){try{await dl.save({filename:fn,data:ics})}catch(e2){}}}
 async function toPhone(ref){const [k,id]=ref.split(':');let start,title,trig='PT0M',rr='';
-  if(k==='e'){const e=S.events.find(x=>x.id===id);if(!e)return;start=at(e.date,e.time);title=e.title;trig=`-PT${Math.max(0,e.rem)}M`}
+  if(k==='e'){const e=S.events.find(x=>x.id===id);if(!e)return;start=at(e.date,e.time);title=e.title;trig=`-PT${Math.max(0,e.rem)}M`;if(e.rep)rr=`RRULE:FREQ=${{d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[e.rep]}\r\n`}
   if(k==='i'){let it;S.lists.forEach(l=>l.items.forEach(i=>{if(i.id===id)it=i}));if(!it)return;start=new Date(it.remind);title=it.text}
   if(k==='h'){const h=S.habits.find(x=>x.id===id);if(!h)return;start=at(key(new Date()),h.time);title=h.title+(M(h.member)?' · '+M(h.member).name:'');rr=`RRULE:FREQ=WEEKLY;BYDAY=${h.days.map(d=>['SU','MO','TU','WE','TH','FR','SA'][d]).join(',')}\r\n`}
   const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Family organizer//EN\r\nBEGIN:VEVENT\r\nUID:${id}@family-organizer\r\nDTSTAMP:${icsDT(new Date())}\r\nDTSTART:${icsDT(start)}\r\nDURATION:PT30M\r\nSUMMARY:${icsEsc(title)}\r\n${rr}BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${icsEsc(title)}\r\nTRIGGER:${trig}\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
@@ -731,7 +846,7 @@ $('#mxList').addEventListener('click',e=>{const b=e.target.closest('[data-mx]');
 const recipeUrl=d=>'https://www.google.com/search?q='+encodeURIComponent(d+(lang==='ar'?' طريقة عمل':' recipe'));
 const safeLink=u=>/^https?:\/\/[^\s"<>]+$/i.test(String(u||'').trim())?String(u).trim():'';
 $('#aiTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setAi(b.dataset.m)});
-const ctx=()=>{const d=new Date();return`Today is ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]} ${key(d)}, time ${d.toTimeString().slice(0,5)}. Family members (id: name, role): ${S.members.map(m=>`${m.id}: ${m.name}, ${m.role}`).join('; ')}. Lists: ${S.lists.map(l=>`${l.id}: ${l.name} [${l.items.filter(i=>!i.done).map(i=>i.text+(i.member?' ('+(M(i.member)?.name||'')+')':'')).join(', ')}]`).join('; ')}. Habits: ${S.habits.map(h=>`${M(h.member)?.name}: ${h.title}`).join('; ')}. Upcoming events: ${S.events.filter(e=>e.date>=key(d)).map(e=>`${e.date} ${e.time} ${e.title} ${M(e.member)?.name||''}`).join('; ')}. Write any human-readable text in ${lang==='ar'?'Arabic':'English'}.`};
+const ctx=()=>{const d=new Date();return`Today is ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]} ${key(d)}, time ${d.toTimeString().slice(0,5)}. Family members (id: name, role): ${S.members.map(m=>`${m.id}: ${m.name}, ${m.role}`).join('; ')}. Lists: ${S.lists.map(l=>`${l.id}: ${l.name} [${l.items.filter(i=>!i.done).map(i=>i.text+(i.member?' ('+(M(i.member)?.name||'')+')':'')).join(', ')}]`).join('; ')}. Habits: ${S.habits.map(h=>`${M(h.member)?.name}: ${h.title}`).join('; ')}. Upcoming events: ${S.events.filter(e=>e.date>=key(d)||e.rep).map(e=>`${e.date} ${e.time} ${e.title} ${M(e.member)?.name||''}${e.rep?' (repeats '+{d:'daily',w:'weekly',m:'monthly',y:'yearly'}[e.rep]+')':''}`).join('; ')}. Write any human-readable text in ${lang==='ar'?'Arabic':'English'}.`};
 let pending=null;
 async function ask(){const out=$('#aiOut');if(!smp){out.className='out on';out.textContent=t('onlyApp');return}
   const m=view.ai,u=$('#aiIn').value.trim();if(m==='quick'&&!u){$('#aiIn').focus();return}
@@ -932,11 +1047,14 @@ window.FO_CONFIG = {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js" defer></script>
 <!-- ===== AI helpers: Gemini through Firebase AI Logic (free Spark tier) ===== -->
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v17';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
+window.FO_BUILD = 'v18';
+// Web push key (Firebase console → Project settings → Cloud Messaging → Web Push certificates). Public by design.
+window.FO_VAPID = '';                 // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
 window.FO_AI_P = new Promise(r => { window.FO_AI_RES = r; setTimeout(() => r(null), 20000); });
 </script>
@@ -992,8 +1110,8 @@ if (!window.FO_CONFIG || !window.FO_AI_ON) { window.FO_AI_RES(null); } else {
 {
 const L={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const lang=()=>L.get('fo-lang')==='ar'?'ar':'en';
-const W={en:{title:'Family organizer',welcome:'Welcome! Set up your family board',sub:'Each family gets its own private board. Only devices with your family code can see it.',invPh:'Invite code (from whoever gave you this app)',badInvite:'That invite code is not valid. Check it with whoever gave you the app.',usedInvite:'That invite code has already been used. Ask for a new one.',needInvite:'Enter your invite code to create a board.',denied:'The database refused the request. Check that the Firestore rules were published (Rules tab → Publish).',create:'Create our family board',fromBackup:'Start from a backup file (optional)',or:'or join your family',codePh:'Family code, e.g. ab12c-…',join:'Join',notFound:'No family board found with that code. Check it and try again.',offline:'Could not connect. Check the internet and try again.',authOff:'Sign-in is not enabled in Firebase yet (Authentication → Anonymous).',famH:'Your family code',famSub:'Share this link or code with your family. Anyone who has it can open and edit this board, so only share it with family.',copy:'Copy link',copied:'Copied ✓',wa:'Send on WhatsApp',backup:'Download backup',restore:'Restore from backup',switchF:'Use a different family on this device',close:'Close',localH:'Saved on this device only',localSub:'Firebase is not set up, so this board is kept in this browser only and does not sync. You can still download and restore backups.',restored:'Backup restored ✓',badFile:'That file is not a family board backup.',btn:'👪 Family'},
-ar:{title:'منظّم العائلة',welcome:'أهلاً! جهّز لوحة عائلتك',sub:'لكل عائلة لوحتها الخاصة. فقط الأجهزة التي لديها رمز عائلتك يمكنها رؤيتها.',invPh:'رمز الدعوة (من الشخص الذي أعطاك التطبيق)',badInvite:'رمز الدعوة غير صحيح. تحقّق منه مع من أعطاك التطبيق.',usedInvite:'تم استخدام رمز الدعوة من قبل. اطلب رمزاً جديداً.',needInvite:'أدخل رمز الدعوة لإنشاء لوحة.',denied:'رفضت قاعدة البيانات الطلب. تأكّد من نشر قواعد Firestore (تبويب Rules ← Publish).',create:'أنشئ لوحة عائلتنا',fromBackup:'ابدأ من ملف نسخة احتياطية (اختياري)',or:'أو انضم إلى عائلتك',codePh:'رمز العائلة، مثل ab12c-…',join:'انضمام',notFound:'لا توجد لوحة بهذا الرمز. تحقّق منه وحاول مرة أخرى.',offline:'تعذّر الاتصال. تحقّق من الإنترنت وحاول مرة أخرى.',authOff:'تسجيل الدخول غير مفعّل في Firebase بعد (Authentication ← Anonymous).',famH:'رمز عائلتك',famSub:'شارك هذا الرابط أو الرمز مع عائلتك. أي شخص لديه الرمز يمكنه فتح اللوحة وتعديلها، فشاركه مع العائلة فقط.',copy:'نسخ الرابط',copied:'تم النسخ ✓',wa:'إرسال عبر واتساب',backup:'تنزيل نسخة احتياطية',restore:'استعادة من نسخة احتياطية',switchF:'استخدام عائلة أخرى على هذا الجهاز',close:'إغلاق',localH:'محفوظة على هذا الجهاز فقط',localSub:'لم يتم إعداد Firebase، لذا تُحفظ اللوحة في هذا المتصفح فقط ولا تتزامن. يمكنك تنزيل النسخ الاحتياطية واستعادتها.',restored:'تمت الاستعادة ✓',badFile:'هذا الملف ليس نسخة احتياطية للوحة العائلة.',btn:'👪 العائلة'}};
+const W={en:{title:'Family organizer',welcome:'Welcome! Set up your family board',sub:'Each family gets its own private board. Only devices with your family code can see it.',invPh:'Invite code (from whoever gave you this app)',badInvite:'That invite code is not valid. Check it with whoever gave you the app.',usedInvite:'That invite code has already been used. Ask for a new one.',needInvite:'Enter your invite code to create a board.',denied:'The database refused the request. Check that the Firestore rules were published (Rules tab → Publish).',create:'Create our family board',fromBackup:'Start from a backup file (optional)',or:'or join your family',codePh:'Family code, e.g. ab12c-…',join:'Join',notFound:'No family board found with that code. Check it and try again.',offline:'Could not connect. Check the internet and try again.',authOff:'Sign-in is not enabled in Firebase yet (Authentication → Anonymous).',famH:'Your family code',famSub:'Share this link or code with your family. Anyone who has it can open and edit this board, so only share it with family.',copy:'Copy link',copied:'Copied ✓',wa:'Send on WhatsApp',backup:'Download backup',autoBk:'Automatic weekly copies on this device:',useBk:'Restore',sureBk:'Tap again to replace the board',restore:'Restore from backup',switchF:'Use a different family on this device',close:'Close',localH:'Saved on this device only',localSub:'Firebase is not set up, so this board is kept in this browser only and does not sync. You can still download and restore backups.',restored:'Backup restored ✓',badFile:'That file is not a family board backup.',btn:'👪 Family'},
+ar:{title:'منظّم العائلة',welcome:'أهلاً! جهّز لوحة عائلتك',sub:'لكل عائلة لوحتها الخاصة. فقط الأجهزة التي لديها رمز عائلتك يمكنها رؤيتها.',invPh:'رمز الدعوة (من الشخص الذي أعطاك التطبيق)',badInvite:'رمز الدعوة غير صحيح. تحقّق منه مع من أعطاك التطبيق.',usedInvite:'تم استخدام رمز الدعوة من قبل. اطلب رمزاً جديداً.',needInvite:'أدخل رمز الدعوة لإنشاء لوحة.',denied:'رفضت قاعدة البيانات الطلب. تأكّد من نشر قواعد Firestore (تبويب Rules ← Publish).',create:'أنشئ لوحة عائلتنا',fromBackup:'ابدأ من ملف نسخة احتياطية (اختياري)',or:'أو انضم إلى عائلتك',codePh:'رمز العائلة، مثل ab12c-…',join:'انضمام',notFound:'لا توجد لوحة بهذا الرمز. تحقّق منه وحاول مرة أخرى.',offline:'تعذّر الاتصال. تحقّق من الإنترنت وحاول مرة أخرى.',authOff:'تسجيل الدخول غير مفعّل في Firebase بعد (Authentication ← Anonymous).',famH:'رمز عائلتك',famSub:'شارك هذا الرابط أو الرمز مع عائلتك. أي شخص لديه الرمز يمكنه فتح اللوحة وتعديلها، فشاركه مع العائلة فقط.',copy:'نسخ الرابط',copied:'تم النسخ ✓',wa:'إرسال عبر واتساب',backup:'تنزيل نسخة احتياطية',autoBk:'نسخ أسبوعية تلقائية على هذا الجهاز:',useBk:'استعادة',sureBk:'اضغط مرة أخرى لاستبدال اللوحة',restore:'استعادة من نسخة احتياطية',switchF:'استخدام عائلة أخرى على هذا الجهاز',close:'إغلاق',localH:'محفوظة على هذا الجهاز فقط',localSub:'لم يتم إعداد Firebase، لذا تُحفظ اللوحة في هذا المتصفح فقط ولا تتزامن. يمكنك تنزيل النسخ الاحتياطية واستعادتها.',restored:'تمت الاستعادة ✓',badFile:'هذا الملف ليس نسخة احتياطية للوحة العائلة.',btn:'👪 العائلة'}};
 const w=k=>W[lang()][k];
 const cfg=window.FO_CONFIG,$$=s=>document.querySelector(s);
 const clean=c=>String(c||'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -1027,7 +1145,25 @@ function installShim(){
   const map={artifact:art,assets,downloads,tts};
   window.claude={use:n=>n==='sample'?aiP():n==='dictation'?aiP().then(s=>s?dict:null):Promise.resolve(map[n]||null)};
 }
-function startMain(state){window.FO_last=state;window.FO_PREFIX=fam+':';
+const BK={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('fo-backups',1);r.onupgradeneeded=()=>r.result.createObjectStore('b',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async all(){const d=await this.open();return new Promise(res=>{const q=d.transaction('b').objectStore('b').getAll();q.onsuccess=()=>res((q.result||[]).filter(x=>x.fam===fam).sort((a,b)=>b.at-a.at));q.onerror=()=>res([])})},
+  async put(x){const d=await this.open();return new Promise(res=>{const tx=d.transaction('b','readwrite');tx.objectStore('b').put(x);tx.oncomplete=res;tx.onerror=res})},
+  async del(id){const d=await this.open();return new Promise(res=>{const tx=d.transaction('b','readwrite');tx.objectStore('b').delete(id);tx.oncomplete=res;tx.onerror=res})}};
+async function autoBackup(){try{const st=window.FO_last;if(!st||st.sample||!fam||!(st.members||[]).length)return;const list=await BK.all();
+  if(list[0]&&Date.now()-list[0].at<7*864e5)return;await BK.put({id:fam+':'+Date.now(),fam,at:Date.now(),state:JSON.parse(JSON.stringify(st))});
+  for(const x of list.slice(5))await BK.del(x.id)}catch(e){}}
+window.FO_push={
+  can(){return !!(window.FO_VAPID&&cfg&&db&&'Notification' in window&&'serviceWorker' in navigator&&window.firebase&&firebase.messaging)},
+  on(){return !!L.get('fo-push-token')&&window.Notification&&Notification.permission==='granted'},
+  async enable(member,lang){if(!this.can())throw new Error('unsupported');const p=await Notification.requestPermission();if(p!=='granted')throw new Error('denied');
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const tok=await firebase.messaging().getToken({vapidKey:window.FO_VAPID,serviceWorkerRegistration:reg});if(!tok)throw new Error('no token');
+    const old=L.get('fo-push-token');if(old&&old!==tok){try{await db.collection('families').doc(fam).collection('push').doc(old).delete()}catch(e){}}
+    L.set('fo-push-token',tok);await this.sync(member,lang);return tok},
+  async sync(member,lang){const tok=L.get('fo-push-token');if(!tok||!db)return;
+    await db.collection('families').doc(fam).collection('push').doc(tok).set({member:member||'',lang:lang||'en',tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Dubai',at:firebase.firestore.FieldValue.serverTimestamp()})},
+  async disable(){const tok=L.get('fo-push-token');L.del('fo-push-token');if(tok&&db){try{await db.collection('families').doc(fam).collection('push').doc(tok).delete()}catch(e){}}try{await firebase.messaging().deleteToken()}catch(e){}}};
+function startMain(state){window.FO_last=state;window.FO_PREFIX=fam+':';setTimeout(autoBackup,15000);setInterval(autoBackup,6*3600e3);
   $$('#state').textContent=state?JSON.stringify(state).replace(/</g,'\\u003c'):'null';
   installShim();const s=document.createElement('script');s.textContent=$$('#mainjs').textContent;document.body.appendChild(s);
   const b=document.createElement('button');b.id='fob';b.type='button';b.textContent=w('btn');b.addEventListener('click',famDialog);document.body.appendChild(b)}
@@ -1036,11 +1172,16 @@ function famDialog(){
   const local=!cfg,link=location.origin+location.pathname+'?family='+fam;
   const o=overlay(local?`<h3>${w('localH')}</h3><p class="mute">${w('localSub')}</p>`:
     `<h3>${w('famH')}</h3><p class="mute" style="margin:0">${w('famSub')}</p><div class="fo-code">${pretty(fam)}</div><button class="pri big" id="foCopy">${w('copy')}</button><a class="btn big" id="foWa" style="justify-content:center;text-decoration:none;color:inherit;margin-top:10px" target="_blank" rel="noopener">${w('wa')}</a>`)
-  ;o.querySelector('.fo-card').insertAdjacentHTML('beforeend',`<div class="fo-sep"></div><button class="big" id="foBak">${w('backup')}</button><label class="btn big" style="justify-content:center;margin-top:10px">${w('restore')}<input type="file" accept="application/json,.json" id="foRes"></label><div class="fo-err" id="foErr"></div>${local?'':`<button class="x big" id="foSw">${w('switchF')}</button>`}<button class="x big" id="foX">${w('close')}</button>`);
+  ;o.querySelector('.fo-card').insertAdjacentHTML('beforeend',`<div class="fo-sep"></div><button class="big" id="foBak">${w('backup')}</button><label class="btn big" style="justify-content:center;margin-top:10px">${w('restore')}<input type="file" accept="application/json,.json" id="foRes"></label><div id="foBks"></div><div class="fo-err" id="foErr"></div>${local?'':`<button class="x big" id="foSw">${w('switchF')}</button>`}<button class="x big" id="foX">${w('close')}</button>`);
   const wa=o.querySelector('#foWa');if(wa)wa.href='https://wa.me/?text='+encodeURIComponent(w('title')+': '+link);
   o.querySelector('#foCopy')?.addEventListener('click',async e=>{try{await navigator.clipboard.writeText(link);e.target.textContent=w('copied')}catch(err){e.target.textContent=link}});
   o.querySelector('#foBak').addEventListener('click',()=>dl('Family board backup '+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(window.FO_last||null,null,1)));
   o.querySelector('#foRes').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const st=await readFile(f);st.sample=false;await forceWrite(st);o.querySelector('#foErr').textContent=w('restored');setTimeout(()=>location.reload(),600)}catch(err){o.querySelector('#foErr').textContent=w('badFile')}});
+  BK.all().then(list=>{const b=o.querySelector('#foBks');if(!b||!list.length)return;const loc=(L.get('fo-lang')||'en')==='ar'?'ar-AE':'en-GB';
+    b.innerHTML=`<p class="mute" style="margin:12px 0 4px;font-size:14px">${w('autoBk')}</p>`+list.map(x=>`<div style="display:flex;align-items:center;gap:8px;padding:4px 0"><span style="flex:1">🗂 ${new Date(x.at).toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'short'})}</span><button class="x" data-bk="${x.id}">${w('useBk')}</button></div>`).join('');
+    b.addEventListener('click',async e=>{const k=e.target.closest('[data-bk]');if(!k)return;const x=list.find(y=>y.id===k.dataset.bk);if(!x)return;
+      if(k.dataset.sure!=='1'){k.dataset.sure='1';k.textContent=w('sureBk');return}
+      try{const st=x.state;st.sample=false;await forceWrite(st);o.querySelector('#foErr').textContent=w('restored');setTimeout(()=>location.reload(),600)}catch(err){o.querySelector('#foErr').textContent=w('badFile')}})});
   o.querySelector('#foSw')?.addEventListener('click',()=>{L.del('fo-family');location.reload()});
   o.querySelector('#foX').addEventListener('click',()=>o.remove());
 }
