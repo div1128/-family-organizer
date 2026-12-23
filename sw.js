@@ -1,7 +1,7 @@
 /* Family board: works offline. The page and its own files come from the network first (so updates show up),
    falling back to the saved copy; the Firebase and font libraries are kept once downloaded. Family data is
    never cached here: it goes straight to Firebase. */
-const C = 'fo-v27';
+const C = 'fo-v28';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
