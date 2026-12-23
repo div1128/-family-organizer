@@ -52,8 +52,10 @@ header{background:var(--hd);padding:20px max(5vw,16px) 64px}
 .save{font-size:13px;color:var(--mute);margin-top:6px}
 .lang{background:var(--card);min-height:38px;border-radius:999px;font-size:15px;margin-bottom:10px;display:inline-flex;align-items:center;gap:6px}
 .arrgo{width:100%;min-height:48px;margin-top:10px}
-.arrhint{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 0}.arrhint span{flex:1 1 180px}.arrhint button{min-height:44px;padding-inline:22px}
-.people.arrm{flex-wrap:wrap;overflow:visible}.arrm .chip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:2px dashed var(--acc);outline-offset:1px;min-height:48px}.arrm .chip.drag{cursor:grabbing;position:relative;z-index:5;outline-style:solid;box-shadow:0 14px 28px -10px rgba(60,40,90,.6)}
+.wpick.arrbox .opts{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+.arrbox .opts button{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:2px dashed var(--acc);overflow-wrap:anywhere}.arrbox .opts button.drag{cursor:grabbing;position:relative;z-index:5;outline-style:solid;box-shadow:0 14px 28px -10px rgba(60,40,90,.6)}.arrbox .opts button *{pointer-events:none}
+.wpick>div{max-height:calc(100dvh - 40px);overflow:hidden auto}.cheer.arrbox>div{padding:24px 20px;animation:none}
+.arrbox .pri{width:100%;min-height:48px;margin-top:10px}
 .wpick .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:14px 0 4px}
 .wpick .opts button{display:grid;justify-items:center;gap:6px;padding:12px 8px;min-height:0;border-radius:18px;background:var(--soft);font-weight:500}
 .wpick .opts button[aria-pressed=true]{outline:3px solid var(--acc)}
@@ -474,7 +476,6 @@ function mergeState(b,m,t){const o={...t};for(const c of ['members','habits','li
 const BASE=JSON.parse(JSON.stringify(S));let restored=false;
 try{const p=JSON.parse(ls.get('fo-pending')||'null');ls.set('fo-pending','');
   if(p&&p.mine&&p.base&&Date.now()-p.at<864e5&&!(p.base.sample&&S.sample)){const mg=mergeState(p.base,p.mine,S);if(JSON.stringify(mg)!==JSON.stringify(S)){S=mg;restored=true}}}catch(e){}
-let arrOn=false,arrDrag=null; /* rearranging the profiles */
 let view={tv:ls.get('fo-tv')||'day',wk:0,who:'all',list:S.lists[0]?.id,ai:'quick',cal:'month',mon:new Date(new Date().getFullYear(),new Date().getMonth(),1),sel:key(new Date())};
 const M=id=>S.members.find(m=>m.id===id);
 const av=(id,cls='')=>{const m=M(id);if(!m)return'';return`<span class="av ${cls}" style="background-color:${esc(m.color)}" title="${esc(m.name)}">${esc(m.name[0])}</span>`};
@@ -548,7 +549,7 @@ function render(){
   if(typeof applyLock==='function'&&$('#lockBtn'))applyLock();if(typeof applyPalette==='function'&&$('#pals'))applyPalette();{const lb=document.querySelector('.lockbar');if(lb)lb.textContent='🔒 '+t('locked')}
   const today=new Date(),tk=key(today),dow=today.getDay();if(GRP[view.who]&&!hasGroups())view.who='all';
   $('#famName').textContent=S.family==='Our home'&&lang==='ar'?'بيتنا':S.family;$('#sampleNote').style.display=S.sample?'':'none';
-  if(arrOn)drawArrange();else $('#people').innerHTML=`<button class="chip" data-who="all" aria-pressed="${view.who==='all'}"><span class="av" style="background:var(--pri)">✦</span>${esc(t('everyone'))}</button>`+
+  $('#people').innerHTML=`<button class="chip" data-who="all" aria-pressed="${view.who==='all'}"><span class="av" style="background:var(--pri)">✦</span>${esc(t('everyone'))}</button>`+
     (hasGroups()?[['g:fam','🏠','grpFam'],['g:help','🧹','grpHelp']].map(([g,i,k])=>`<button class="chip" data-who="${g}" aria-pressed="${view.who===g}"><span class="av" style="background:var(--pri)">${i}</span>${esc(t(k))}</button>`).join(''):'')+
     S.members.map(m=>`<button class="chip" data-who="${esc(m.id)}" aria-pressed="${view.who===m.id}">${av(m.id)}${esc(m.name)}${m.role==='Child'?`<span class="stars" title="${esc(t('starsN',starCount(m.id)))}">${STAR}${starCount(m.id)}</span>`:`<span class="mute">${esc(t(m.role))}</span>`}</button>`).join('')+
     `<button class="chip" id="mAdd"><span class="av" style="background:var(--acc)">+</span>${esc(t('person'))}</button>`+(M(view.who)&&M(view.who).role==='Child'?`<button class="chip pri" id="kidGo">🧒 ${esc(t('kidView'))}</button>`:'')+(M(view.who)&&M(view.who).role==='Helper'?`<button class="chip pri" id="helperGo">🌐 ${esc(t('helperPage'))}</button>`:'');
@@ -957,33 +958,26 @@ function setMe(id,ok){if(!ok&&guarded()&&id!==ls.get('fo-me')){const cur=ls.get(
   /* who uses this device decides the lock: children/helpers/main board lock, a parent unlocks with the PIN */
   if(!S.pinHash)return;const m=M(id);ls.set('fo-parentdev','');ss.set(PK(),'0');applyLock();
   if(m&&m.role==='Parent')pinDialog('enter',()=>{ls.set('fo-parentdev',m.id);applyLock()})}
-/* Rearrange the profiles: a parent turns it on from the main board menu, then drags them into order. */
+/* Rearrange the profiles: a parent turns it on in the main board menu, then drags them into order there. */
 function arrange(){if(!S.pinHash||isLocked()){pinDialog(S.pinHash?'enter':'set',arrange);return}
-  arrOn=true;render();$('#arrHint').scrollIntoView({block:'nearest'})}
-function arrangeEnd(){arrOn=false;arrDrag=null;$('#arrHint')?.remove();$('#people').classList.remove('arrm');render()}
-function drawArrange(){if(arrDrag)return;const box=$('#people');box.classList.add('arrm');
-  let h=$('#arrHint');if(!h){h=document.createElement('div');h.id='arrHint';h.className='arrhint';box.before(h);h.addEventListener('click',e=>{if(e.target.closest('button'))arrangeEnd()})}
-  h.innerHTML=`<span><b>↕ ${esc(t('arrangeT'))}</b><br><span class="mute">${esc(t('arrangeSub'))}</span></span><button type="button" class="pri">${esc(t('arrangeOk'))}</button>`;
-  box.innerHTML=S.members.map(m=>`<button type="button" class="chip" data-mid="${esc(m.id)}" aria-label="${esc(t('arrangeKey',m.name))}">${av(m.id)}${esc(m.name)}</button>`).join('')}
-function arrangeSave(ids){if(ids.join()===S.members.map(m=>m.id).join()){render();return}
-  S.members=ids.map(M).filter(Boolean);fillForms();save()}
-{const box=$('#people'),chips=()=>[...box.querySelectorAll('[data-mid]')],ids=()=>chips().map(c=>c.dataset.mid);
-  /* keep the held profile under the finger, wherever its slot in the row is now */
-  const follow=()=>{const d=arrDrag;d.el.style.transform='';const q=d.el.getBoundingClientRect();d.el.style.transform=`translate(${d.x-d.dx-q.left}px,${d.y-d.dy-q.top}px)`};
-  box.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-mid]');if(!arrOn||arrDrag||!el||e.button)return;
-    const q=el.getBoundingClientRect();arrDrag={el,id:e.pointerId,dx:e.clientX-q.left,dy:e.clientY-q.top,x:e.clientX,y:e.clientY};el.classList.add('drag')});
-  document.addEventListener('pointermove',e=>{const d=arrDrag;if(!d||e.pointerId!==d.id)return;d.x=e.clientX;d.y=e.clientY;
-    const cs=chips(),i=cs.indexOf(d.el),j=cs.findIndex(c=>{if(c===d.el)return false;const q=c.getBoundingClientRect();return d.x>=q.left&&d.x<=q.right&&d.y>=q.top&&d.y<=q.bottom});
-    if(j>=0){const q=cs[j].getBoundingClientRect(),past=(d.x>q.left+q.width/2)!==(document.documentElement.dir==='rtl');
-      /* move the others around the held one: taking it out of the page would end the touch */
-      if(j>i&&past)cs.slice(i+1,j+1).forEach(c=>box.insertBefore(c,d.el));
-      else if(j<i&&!past)cs.slice(j,i).reverse().forEach(c=>d.el.after(c))}
-    follow()});
-  const end=e=>{const d=arrDrag;if(!d||e.pointerId!==d.id)return;arrDrag=null;const o=ids();if(e.type==='pointerup'&&arrOn)arrangeSave(o);else render()};
-  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
-  box.addEventListener('keydown',e=>{const el=e.target.closest('[data-mid]');if(!arrOn||arrDrag||!el)return;const rtl=document.documentElement.dir==='rtl';
-    const st={ArrowUp:-1,ArrowDown:1,ArrowLeft:rtl?1:-1,ArrowRight:rtl?-1:1}[e.key];if(!st)return;e.preventDefault();
-    const o=ids(),i=o.indexOf(el.dataset.mid),j=i+st;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];arrangeSave(o);chips()[j]?.focus()})}
+  document.querySelector('.wpick')?.remove();const o=document.createElement('div');o.className='cheer wpick arrbox';o.style.cursor='default';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',t('arrangeT'));
+  o.innerHTML=`<div style="max-width:560px;width:100%"><h3>↕ ${esc(t('arrangeT'))}</h3><p class="mute" style="margin:0">${esc(t('arrangeSub'))}</p><div class="opts">${S.members.map(m=>`<button type="button" data-mid="${esc(m.id)}" aria-label="${esc(t('arrangeKey',m.name))}">${av(m.id)}<span>${esc(m.name)}</span></button>`).join('')}</div><button type="button" class="pri" data-ok="1">${esc(t('arrangeOk'))}</button></div>`;
+  const box=o.querySelector('.opts'),tiles=()=>[...box.children];let d=null;
+  const keep=()=>{const ids=tiles().map(c=>c.dataset.mid);if(ids.join()===S.members.map(m=>m.id).join())return;S.members=ids.map(M).filter(Boolean);fillForms();save()};
+  /* move the others around the held one: taking it out of the page would end the touch */
+  const place=(el,j)=>{const cs=tiles(),i=cs.indexOf(el);if(j>i)cs.slice(i+1,j+1).forEach(c=>box.insertBefore(c,el));else cs.slice(j,i).reverse().forEach(c=>el.after(c))};
+  /* keep the held profile under the finger, wherever its slot is now */
+  const follow=()=>{d.el.style.transform='';const q=d.el.getBoundingClientRect();d.el.style.transform=`translate(${d.x-d.dx-q.left}px,${d.y-d.dy-q.top}px)`};
+  const drop=()=>{if(!d)return;d.el.classList.remove('drag');d.el.style.transform='';d=null;keep()};
+  box.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-mid]');if(d||!el||e.button)return;const q=el.getBoundingClientRect();
+    d={el,id:e.pointerId,dx:e.clientX-q.left,dy:e.clientY-q.top};el.classList.add('drag');try{el.setPointerCapture(e.pointerId)}catch(x){}});
+  box.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;d.x=e.clientX;d.y=e.clientY;
+    const j=tiles().findIndex(c=>{if(c===d.el)return false;const q=c.getBoundingClientRect();return d.x>=q.left&&d.x<=q.right&&d.y>=q.top&&d.y<=q.bottom});if(j>=0)place(d.el,j);follow()});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>box.addEventListener(n,e=>{if(d&&e.pointerId===d.id)drop()}));
+  o.addEventListener('keydown',e=>{if(e.key==='Escape'){o.remove();return}const el=e.target.closest('[data-mid]');if(d||!el)return;const rtl=document.documentElement.dir==='rtl';
+    const st={ArrowUp:-1,ArrowDown:1,ArrowLeft:rtl?1:-1,ArrowRight:rtl?-1:1}[e.key];if(!st)return;e.preventDefault();const j=tiles().indexOf(el)+st;if(j<0||j>=tiles().length)return;place(el,j);keep()});
+  o.querySelector('[data-ok]').addEventListener('click',()=>o.remove());
+  document.body.appendChild(o);box.firstElementChild.focus()}
 function showWho(){document.querySelector('.wpick')?.remove();const me=ls.get('fo-me')||'';const o=document.createElement('div');o.className='cheer wpick';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
   o.innerHTML=`<div style="max-width:560px;width:100%"><h3></h3><p class="mute" style="margin:0"></p><div class="opts"><button type="button" data-me="" aria-pressed="${!M(me)}"><span class="av" style="background:var(--pri)">✦</span><span></span></button>${S.members.map(m=>`<button type="button" data-me="${esc(m.id)}" aria-pressed="${m.id===me}">${av(m.id)}<span>${esc(m.name)}</span></button>`).join('')}</div></div>`;
   o.querySelector('h3').textContent=t('whoT');o.querySelector('.mute').textContent=t('whoSub');o.querySelector('.opts button span:last-child').textContent=t('mainBoard');
@@ -1152,7 +1146,7 @@ function isLocked(){if(!S.pinHash)return false;const pd=ls.get('fo-parentdev'),m
 function unlockFor(){ss.set(PK(),String(Date.now()+15*60e3))}
 function touchUnlock(){if(S.pinHash&&!isLocked())unlockFor()}
 async function hashPin(p){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode((S.pinSalt||'')+':'+p));return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,'0')).join('')}
-function applyLock(){const L=isLocked();if(L&&arrOn&&!arrDrag)arrangeEnd();document.body.classList.toggle('locked',L);helperMode();const b=$('#lockBtn');if(b)b.textContent=!S.pinHash?'🔐 '+t('setPin'):L?'🔒 '+t('parent'):'🔓 '+t('lockNow')}
+function applyLock(){const L=isLocked();if(L)document.querySelector('.arrbox')?.remove();document.body.classList.toggle('locked',L);helperMode();const b=$('#lockBtn');if(b)b.textContent=!S.pinHash?'🔐 '+t('setPin'):L?'🔒 '+t('parent'):'🔓 '+t('lockNow')}
 let pinFails=0,pinBlock=0;
 function pinDialog(mode,onOk){document.querySelector('.pinbox')?.remove();const set=mode==='set';const o=document.createElement('div');o.className='cheer pinbox';o.style.cursor='default';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
   o.innerHTML=`<div style="max-width:380px;width:100%"><h3></h3><p class="mute" style="margin:0"></p><input class="pin-in" id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="${set?'new-password':'current-password'}">${set?'<input class="pin-in" id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">':''}<p id="pinErr" style="color:#c0503c;min-height:1.2em;margin:8px 0"></p><button type="button" class="pri" id="pinOk" style="width:100%;min-height:50px;font-size:17px"></button><button type="button" class="x" id="pinX" style="margin-top:6px"></button>${set?'':'<p class="mute" style="font-size:12px;margin:8px 0 0" id="pinF"></p>'}</div>`;
