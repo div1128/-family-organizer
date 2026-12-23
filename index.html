@@ -186,7 +186,7 @@ main{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px) 96px}
 .sc{background:var(--soft);border-radius:16px;padding:10px 12px;margin-top:8px}.sc h3{margin:0 0 6px;font-size:15px}.sc .r{display:flex;align-items:center;gap:8px;padding:3px 0}.sc .r .n{flex:0 0 7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc .bar{flex:1;margin:0}.sc .r b{min-width:2.6em;text-align:end}.sc .top{background:linear-gradient(90deg,#ffe9a8,#ffd6e0);border-radius:12px;padding:6px 10px;margin-bottom:6px;font-weight:600}
 .morn .fo-card,.kidv .fo-card{max-width:720px;max-height:92vh;overflow:auto;text-align:start}.morn h2{font-size:30px;margin:0}.morn .big{font-size:20px}.morn .mp{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:18px}.morn .ev{font-size:18px;padding:10px 12px}.morn .mp .av{width:40px;height:40px;font-size:18px;animation:none;border:0;margin:0;flex:none}
 .kidv .fo-card{max-width:860px}.kidv .kh{display:flex;align-items:center;gap:16px}.kidv .kh .av{width:84px;height:84px;font-size:36px}.kidv h2{font-size:34px;margin:0}.kidv .kt{display:flex;align-items:center;gap:16px;padding:14px;margin-top:10px;border-radius:22px;background:var(--soft);font-size:24px;font-weight:600;width:100%;border:0;text-align:start;color:inherit;font-family:inherit;cursor:pointer}.kidv .kt.done{background:color-mix(in srgb,var(--c) 30%,var(--card));text-decoration:line-through;opacity:.8}.kidv .kt .bx{width:52px;height:52px;border-radius:16px;background:var(--card);display:grid;place-items:center;font-size:30px;flex:none}
-body.helper main,body.helper #meBtn,body.helper .lockbar,body.locked #fob,body.helper #fob{display:none!important}
+body.nopin #lockBtn,body.nopin #chgPin,body.helper main,body.helper:not(.nopin) #meBtn,body.helper .lockbar,body.locked #fob,body.helper #fob{display:none!important}
 #helperDash{max-width:900px;margin:-44px auto 0;padding:0 max(4vw,14px) 96px;position:relative}
 #helperDash.preview{position:fixed;inset:0;z-index:24;max-width:none;margin:0;overflow:auto;background:var(--bg);padding:16px max(4vw,14px) 96px}#helperDash.preview>.hd2{max-width:900px;margin:0 auto}
 .hd2{display:grid;gap:16px}.hd2 .card h2{font-size:20px;margin:0 0 8px}.hdh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hdh .av{width:64px;height:64px;font-size:26px}.hdh h2{margin:0;font-size:26px}
@@ -441,6 +441,11 @@ const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.
 const LK=k=>k==='fo-lang'?k:(window.FO_PREFIX||'')+k;
 const ls={get(k){try{return localStorage.getItem(LK(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(LK(k),v)}catch(e){}}};
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+/* The parent PIN is switched off for now, for every family: nothing asks for it and nothing is locked. Set PIN_ON to
+   true to bring it back. The PINs families saved (S.pinHash, S.pinSalt) are left alone, so they work again then. */
+const PIN_ON=false;
+const hasPin=()=>PIN_ON&&!!S.pinHash,needPin=()=>PIN_ON&&(!S.pinHash||isLocked());
+document.body.classList.toggle('nopin',!PIN_ON);
 const PK=()=>'fo-unlock:'+(window.FO_PREFIX||'');
 let lang=ls.get('fo-lang')||'en';
 const t=(k,...a)=>{const v=T[lang][k]??T.en[k];return typeof v==='function'?v(...a):v};
@@ -763,7 +768,7 @@ const HU={hello:'Hello',myTasks:'My tasks today',myChores:'My chores',noTasks:'N
   cook:'What can I cook?',cookPh:'Ingredients we have, e.g. chicken, rice, tomatoes, yoghurt',cookGo:'Suggest meals',cooking:'Thinking…',missing:'Need to buy',addMissing:'Add to groceries',added:'Added ✓',recipe:'Recipe',
   gro:'Groceries',shop:'Shopping mode',groPh:'Add an item, e.g. Milk',add:'Add',pick:'Saved items',empty:'The list is empty.',rem:'My reminders',remPh:'Reminder, e.g. Take meat out of the freezer',noRem:'No reminders.',lang:'Language',parent:'Parent',translating:'Translating…',avoid:'Not for this family',aiOff:'The AI isn’t available right now.',allDone:'All done, thank you!',custom:"Customise my page",colours:"Colours",layout:"Layout",lCards:"Cards",lCompact:"Compact",lLarge:"Large text",lTwo:"Two columns",sections:"Show on my page",done:"Done",clean:'Today’s cleaning',noClean:'No cleaning set for today.'};
 const isHelperDev=()=>{const m=M(ls.get('fo-me')||'');return !!m&&m.role==='Helper'};
-const guarded=()=>{if(!S.pinHash||!isLocked())return false;const m=M(ls.get('fo-me')||'');return !!m&&m.role!=='Parent'};
+const guarded=()=>{if(!hasPin()||!isLocked())return false;const m=M(ls.get('fo-me')||'');return !!m&&m.role!=='Parent'};
 let hdId='',hdPrev=false;
 const hlang=()=>{const m=M(hdId);return (m&&m.lang)||ls.get('fo-hlang')||'en'};
 let trC={},trBusy=false;
@@ -776,7 +781,7 @@ async function trEnsure(list){const code=hlang();if(code==='en'||!smp||trBusy)re
     const r=await smp.json(`Translate each string into ${name} for a household helper. Keep emojis, names of people and numbers unchanged; keep it short and simple. Return JSON only: {"t":["translation in the same order"]}\nStrings: ${JSON.stringify(need)}`);
     if(r&&Array.isArray(r.t)&&code===hlang()){need.forEach((x,i)=>{if(typeof r.t[i]==='string'&&r.t[i].trim())trC[x]=r.t[i].trim().slice(0,300)});ls.set('fo-tr:'+code,JSON.stringify(trC));hdFill(true)}}
   catch(e){const m=$('#hdTrMsg');if(m)m.textContent='⚠️ '+HL('aiOff')}finally{trBusy=false;if(code!==hlang())hdFill()}}
-function helperMode(){const on=isHelperDev()&&!(S.pinHash&&!isLocked());const was=document.body.classList.contains('helper');document.body.classList.toggle('helper',on);
+function helperMode(){const on=isHelperDev()&&!(hasPin()&&!isLocked());const was=document.body.classList.contains('helper');document.body.classList.toggle('helper',on);
   const box=$('#helperDash');if(!box)return;if(on){if(hdPrev)hdClose();hdId=ls.get('fo-me');box.hidden=false;if(!was||!box.firstChild){trLoad();hdBuild();hdFill()}}else if(was&&!hdPrev){box.hidden=true;box.innerHTML='';hdId=''}if(on!==was)_hmBtn()}
 function _hmBtn(){try{drawLangBtn()}catch(e){}}
 function hdOpen(id){if(!M(id))return;hdPrev=true;hdId=id;const box=$('#helperDash');box.classList.add('preview');box.hidden=false;trLoad();hdBuild();hdFill();box.scrollTop=0}
@@ -902,7 +907,7 @@ function picKey(x){const a=String(x||'').normalize('NFKC').toLowerCase().replace
 function picBare(a){if(/(?:^|\s)(?:no\.?|رقم|#) ?[\d٠-٩]+$/i.test(a))return a;return a.replace(new RegExp(`^${PIC_N} ?(?:${PIC_U}|${PIC_U.replace(/ة/g,'ه')})? `,'i'),'').replace(new RegExp(` \\(?(?:[x×] ?)?${PIC_N} ?(?:${PIC_U}|${PIC_U.replace(/ة/g,'ه')})?\\)?$`,'i'),'').trim()}
 function picOf(x){const p=(S.pics||{})[picKey(x)];return typeof p==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p)?p:''}
 /* only a parent may add, change or remove pictures; everyone can look at them */
-function picMay(){if(shopHelper||isLocked())return false;const m=M(ls.get('fo-me')||'');return !!S.pinHash||!m||m.role==='Parent'}
+function picMay(){if(shopHelper||isLocked())return false;const m=M(ls.get('fo-me')||'');return hasPin()||!m||m.role==='Parent'}
 function picBtn(x){const p=picOf(x);if(p)return`<button type="button" class="pic" data-pic="${esc(x)}" aria-label="${esc(t('picView',x))}"><img src="${p}" alt=""></button>`;
   return picMay()?`<button type="button" class="pic none" data-pic="${esc(x)}" aria-label="${esc(t('picFor',x))}" title="${esc(t('picAdd'))}">📷</button>`:''}
 async function picShrink(file){const bmp=await createImageBitmap(file);let u='';
@@ -910,12 +915,12 @@ async function picShrink(file){const bmp=await createImageBitmap(file);let u='';
     const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);if(u.length<=PIC_MAX)break}
   return u}
 function picSheet(x){const p=picOf(x),may=picMay();if(!p&&!may)return;
-  if(!p&&!S.pinHash){pinDialog('set',()=>picSheet(x));return}
+  if(!p&&PIN_ON&&!S.pinHash){pinDialog('set',()=>picSheet(x));return}
   document.querySelector('.picv')?.remove();const o=document.createElement('div');o.className='cheer fo-ov picv';o.style.cursor='default';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',x);
   o.innerHTML=`<div>${may?'':`<h3>${esc(shopHelper?tr(x):x)}</h3>`}${p?`<img src="${p}" alt="${esc(t('picView',x))}">`:`<div class="pnone">📷</div>`}${may?`<label class="btn pri"><span>📷 ${esc(t(p?'picChange':'picAdd'))}</span><input type="file" accept="image/*"></label><form class="itf"><label>${esc(t('itName'))}<input id="piN" required maxlength="80" value="${esc(catName(x))}" autocomplete="off"></label><label>${esc(t('itSec'))}<select id="piS">${aisleOrder().map(a=>`<option value="${a}"${a===aisle(x)?' selected':''}>${AICON[a]} ${esc(t('ai_'+a))}</option>`).join('')}</select></label><button class="pri">${esc(t('itSave'))}</button></form>${p?`<button type="button" class="x" data-prm="1">🗑 ${esc(t('picDel'))}</button>`:''}${(S.cat||{})[picKey(x)]?`<button type="button" class="x" data-pcd="1">🧺 ${esc(t('pickDel'))}</button>`:''}`:''}<p class="perr" role="alert"></p><button type="button" class="btn" data-pcl="1">${esc(shopHelper?HL('done'):t('picClose'))}</button></div>`;
   const err=k=>{o.querySelector('.perr').textContent=t(k)},close=()=>o.remove();
   /* the parent lock may have come back on while this was open */
-  const parent=fn=>{if(!S.pinHash||isLocked())pinDialog(S.pinHash?'enter':'set',fn);else fn()};
+  const parent=fn=>{if(needPin())pinDialog(S.pinHash?'enter':'set',fn);else fn()};
   /* until a category is chosen by hand, it follows the name */
   const N=o.querySelector('#piN'),C=o.querySelector('#piS');let own=!!(S.sec||{})[picKey(x)];
   const edit=()=>{const to=itemEdit(x,N.value,C.value);if(!to){err(N.value.trim()?'itDup':'itName');N.focus();return false}x=to;return true};
@@ -955,7 +960,7 @@ function bulkRead(txt){const nm=x=>String(x).toLowerCase().replace(/[^\p{L}\p{N}
     if(H[nm(l)]){sec=H[nm(l)];return}const m=l.match(/^([^:：]+)[:：](.*)$/);if(m&&H[nm(m[1])]){sec=H[nm(m[1])];l=m[2]}
     l.split(/[;؛،]|,(?!\d)/).forEach(put)});
   return [...out].map(([k,v])=>({k,...v}))}
-function bulkSheet(){if(!S.pinHash||isLocked()){pinDialog(S.pinHash?'enter':'set',bulkSheet);return}
+function bulkSheet(){if(needPin()){pinDialog(S.pinHash?'enter':'set',bulkSheet);return}
   const o=document.createElement('div');o.className='cheer fo-ov picv bulkv';o.style.cursor='default';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',t('bulk'));
   o.innerHTML=`<div><h3>📋 ${esc(t('bulk'))}</h3><p class="mute">${esc(t('bulkSub'))}</p><textarea id="bkIn" rows="7" placeholder="${esc(t('bulkPh'))}" aria-label="${esc(t('bulk'))}"></textarea><div class="bkp" aria-live="polite"></div><p class="perr" role="alert"></p><button type="button" class="pri" data-bkgo="1" disabled>${esc(t('bulkGo',0))}</button><button type="button" class="btn" data-pcl="1">${esc(t('cancel'))}</button></div>`;
   const q=y=>o.querySelector(y),close=()=>o.remove();let L=[],fresh=[];
@@ -1098,10 +1103,10 @@ $('#meSel').addEventListener('change',e=>setMe(e.target.value));
 function applyMyLang(){const m=M(ls.get('fo-me')||'');if(m&&m.role!=='Helper'&&['en','ar'].includes(m.lang)&&m.lang!==lang)setAppLang(m.lang)}
 function setMe(id,ok){if(!ok&&guarded()&&id!==ls.get('fo-me')){const cur=ls.get('fo-me')||'';if($('#meSel'))$('#meSel').value=cur;pinDialog('enter',()=>setMe(id,true));return}ls.set('fo-me',id);ls.set('fo-me-set','1');try{window.FO_push&&window.FO_push.on()&&window.FO_push.sync(M(id)?id:'',lang)}catch(e){}view.who=M(id)?id:'all';fillForms();render();applyMyLang();
   /* who uses this device decides the lock: children/helpers/main board lock, a parent unlocks with the PIN */
-  if(!S.pinHash)return;const m=M(id);ls.set('fo-parentdev','');ss.set(PK(),'0');applyLock();
+  ls.set('fo-parentdev','');if(!hasPin())return;const m=M(id);ss.set(PK(),'0');applyLock();
   if(m&&m.role==='Parent')pinDialog('enter',()=>{ls.set('fo-parentdev',m.id);applyLock()})}
 /* Rearrange the profiles: a parent turns it on in the main board menu, then drags them into order there. */
-function arrange(){if(!S.pinHash||isLocked()){pinDialog(S.pinHash?'enter':'set',arrange);return}
+function arrange(){if(needPin()){pinDialog(S.pinHash?'enter':'set',arrange);return}
   dragSheet({title:t('arrangeT'),sub:t('arrangeSub'),tiles:S.members.map(m=>({id:m.id,name:m.name,html:av(m.id)})),ids:()=>S.members.map(m=>m.id),keep:ids=>{S.members=ids.map(M).filter(Boolean);fillForms();save()}})}
 /* The order of the store's sections, used by the grocery list, shopping mode and the WhatsApp message */
 function storeOrder(){if(isLocked()){pinDialog('enter',storeOrder);return}
@@ -1128,7 +1133,7 @@ function dragSheet(c){document.querySelector('.wpick')?.remove();const o=documen
 function showWho(){document.querySelector('.wpick')?.remove();const me=ls.get('fo-me')||'';const o=document.createElement('div');o.className='cheer wpick';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
   o.innerHTML=`<div style="max-width:560px;width:100%"><h3></h3><p class="mute" style="margin:0"></p><div class="opts"><button type="button" data-me="" aria-pressed="${!M(me)}"><span class="av" style="background:var(--pri)">✦</span><span></span></button>${S.members.map(m=>`<button type="button" data-me="${esc(m.id)}" aria-pressed="${m.id===me}">${av(m.id)}<span>${esc(m.name)}</span></button>`).join('')}</div></div>`;
   o.querySelector('h3').textContent=t('whoT');o.querySelector('.mute').textContent=t('whoSub');o.querySelector('.opts button span:last-child').textContent=t('mainBoard');
-  if(S.members.length>1){const a=document.createElement('button');a.type='button';a.className='btn arrgo';a.style.justifyContent='center';a.textContent=(S.pinHash&&!isLocked()?'↕ ':'🔒 ')+t('arrangeT');a.addEventListener('click',()=>{o.remove();arrange()});o.querySelector('.opts').after(a)}
+  if(S.members.length>1){const a=document.createElement('button');a.type='button';a.className='btn arrgo';a.style.justifyContent='center';a.textContent=(needPin()?'🔒 ':'↕ ')+t('arrangeT');a.addEventListener('click',()=>{o.remove();arrange()});o.querySelector('.opts').after(a)}
   o.addEventListener('click',e=>{if(e.target===o)o.remove()});document.body.appendChild(o);o.querySelector('[aria-pressed=true]')?.focus()}
 $('#addReward').addEventListener('submit',e=>{e.preventDefault();if(!M($('#rWho').value))return;S.rewards=S.rewards||[];S.rewards.push({id:uid(),member:$('#rWho').value,title:$('#rTitle').value.trim(),cost:Math.max(1,+$('#rCost').value||20),claimed:''});$('#rTitle').value='';save()});
 $('#voiceT').addEventListener('change',e=>{ls.set('fo-voice',e.target.checked?'1':'');if(e.target.checked)say(t('voiceCheers'))});
@@ -1275,21 +1280,22 @@ function wizard(){document.querySelector('.wiz')?.remove();const o=document.crea
     <button type="button" class="pri" id="wzDone" style="width:100%;min-height:52px;font-size:17px"></button></div>`;
   const q=x=>o.querySelector(x);q('h3').textContent=t('wzT');q('#wzLang').textContent=lang==='ar'?'English':'العربية';q('#wzFamL').textContent=t('wzFam');q('#wzFam').placeholder=t('wzFamPh');
   q('#wzFam').value=S.family==='Our home'?'':S.family;q('#wzPeopleL').textContent=t('wzPeople');q('#wzName').placeholder=t('wzNamePh');q('#wzAdd').textContent=t('add');q('#wzHint').textContent=t('wzHint');q('#wzPinL').textContent=t('wzPin');q('#wzDone').textContent=t('wzDone');
+  if(!PIN_ON)q('#wzPin').closest('label').hidden=true;
   q('#wzRole').innerHTML=['Parent','Child','Helper'].map(r=>`<option value="${r}">${esc(t(r))}</option>`).join('');
   const list=()=>{q('#wzList').innerHTML=S.members.map(m=>`<span class="chip" style="padding-inline-end:4px">${av(m.id)}${esc(m.name)}<span class="mute">${esc(t(m.role))}</span><button type="button" class="x" data-wzdel="${esc(m.id)}" aria-label="${esc(t('del'))}">×</button></span>`).join('')};list();
   q('#wzList').addEventListener('click',e=>{const b=e.target.closest('[data-wzdel]');if(b){S.members=S.members.filter(m=>m.id!==b.dataset.wzdel);list()}});
   q('#wzForm').addEventListener('submit',e=>{e.preventDefault();const n=q('#wzName').value.trim().slice(0,30);if(!n)return;S.members.push({id:uid(),name:n,role:q('#wzRole').value,color:COLS[S.members.length%COLS.length]});q('#wzName').value='';q('#wzErr').textContent='';list();q('#wzName').focus()});
   q('#wzLang').addEventListener('click',()=>{S.family=q('#wzFam').value.trim()||S.family;setAppLang(lang==='ar'?'en':'ar');wizard()});
   q('#wzDone').addEventListener('click',async()=>{const n=q('#wzName').value.trim();if(n)q('#wzForm').requestSubmit();if(!S.members.length){q('#wzErr').textContent=t('wzNeed');return}
-    const pin=q('#wzPin').value.trim();if(!/^\d{4,6}$/.test(pin)){q('#wzErr').textContent=t('pinRule');q('#wzPin').focus();return}
-    S.pinSalt=uid()+uid();S.pinHash=await hashPin(pin);unlockFor();
+    if(PIN_ON){const pin=q('#wzPin').value.trim();if(!/^\d{4,6}$/.test(pin)){q('#wzErr').textContent=t('pinRule');q('#wzPin').focus();return}
+    S.pinSalt=uid()+uid();S.pinHash=await hashPin(pin);unlockFor()}
     const fam=q('#wzFam').value.trim().slice(0,40);if(fam)S.family=fam;S.fresh=false;o.remove();view.who='all';fillForms();save();applyLock();setTimeout(showWho,500)});
   document.body.appendChild(o);setTimeout(()=>q('#wzFam').focus(),50)}
 if(S.fresh)setTimeout(wizard,300);
 /* ---- parent PIN: lock mode unless a parent unlocks ---- */
-function isLocked(){if(!S.pinHash)return false;const pd=ls.get('fo-parentdev'),me=ls.get('fo-me');if(pd&&pd===me&&M(pd)&&M(pd).role==='Parent')return false;return Date.now()>(+ss.get(PK())||0)}
+function isLocked(){if(!hasPin())return false;const pd=ls.get('fo-parentdev'),me=ls.get('fo-me');if(pd&&pd===me&&M(pd)&&M(pd).role==='Parent')return false;return Date.now()>(+ss.get(PK())||0)}
 function unlockFor(){ss.set(PK(),String(Date.now()+15*60e3))}
-function touchUnlock(){if(S.pinHash&&!isLocked())unlockFor()}
+function touchUnlock(){if(hasPin()&&!isLocked())unlockFor()}
 async function hashPin(p){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode((S.pinSalt||'')+':'+p));return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,'0')).join('')}
 function applyLock(){const L=isLocked();if(L)document.querySelector('.arrbox')?.remove();document.body.classList.toggle('locked',L);helperMode();const b=$('#lockBtn');if(b)b.textContent=!S.pinHash?'🔐 '+t('setPin'):L?'🔒 '+t('parent'):'🔓 '+t('lockNow')}
 let pinFails=0,pinBlock=0;
@@ -1420,7 +1426,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check. App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v32';
+window.FO_BUILD = 'v33';
 // Web push key (Firebase console → Project settings → Cloud Messaging → Web Push certificates). Public by design.
 window.FO_VAPID = '';
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
