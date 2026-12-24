@@ -1,6 +1,8 @@
 name: Phone reminders
 
-# Every 15 minutes, send due reminders to phones that turned notifications on.
+# Send due reminders to phones that turned notifications on.
+# GitHub often starts scheduled runs hours late, so a free timer (cron-job.org) also starts
+# this job every 5 minutes; see "Phone notifications" in README.md. The schedule is a backup.
 # Free for public repositories. Needs the FIREBASE_SERVICE_ACCOUNT secret
 # (Settings → Secrets and variables → Actions); without it the job does nothing.
 on:

@@ -1,9 +1,15 @@
 // Works out which phone notifications are due for one family board.
-// Pure function: no network. Used by send.mjs (and the tests).
+// Pure function: no network. Used by send.mjs and test.mjs.
+
+import { prayers } from './pray.mjs';
 
 const TX = {
-  en: { rem: 'Reminder', tasks: 'Unfinished tasks', left: n => n === 1 ? '1 task left' : `${n} tasks left`, appts: 'Appointments', tomorrow: 'Tomorrow', task: 'Task' },
-  ar: { rem: 'تذكير', tasks: 'مهام غير منجزة', left: n => n === 1 ? 'مهمة واحدة متبقية' : `${n} مهام متبقية`, appts: 'المواعيد', tomorrow: 'غداً', task: 'مهمة' },
+  en: { rem: 'Reminder', tasks: 'Unfinished tasks', left: n => n === 1 ? '1 task left' : `${n} tasks left`, appts: 'Appointments', tomorrow: 'Tomorrow', task: 'Task',
+    gro: n => n === 1 ? '1 grocery item needs approval' : `${n} grocery items need approval`, rew: n => `${n} claimed a reward`,
+    pray: n => `Time for ${n} prayer`, fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
+  ar: { rem: 'تذكير', tasks: 'مهام غير منجزة', left: n => n === 1 ? 'مهمة واحدة متبقية' : `${n} مهام متبقية`, appts: 'المواعيد', tomorrow: 'غداً', task: 'مهمة',
+    gro: n => n === 1 ? 'صنف واحد بانتظار الموافقة' : `أصناف بانتظار الموافقة: ${n}`, rew: n => `مكافأة جديدة: ${n}`,
+    pray: n => `حان وقت صلاة ${n}`, fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' },
 };
 
 function parts(ms, tz) {
@@ -31,7 +37,7 @@ export function occurs(e, k) {
 }
 
 // state: the family board; tokens: [{id, member, lang}]; window (from, now] in ms.
-// Returns [{token, id, title, body}].
+// Returns [{token, id, title, body, lang}].
 export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
   const out = [], M = id => (S.members || []).find(m => m.id === id);
   const today = dkey(now, tz), days = [addDays(today, -1), today];
@@ -42,7 +48,7 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
     return new Date(Date.UTC(2000, 0, 1, h, m)).toLocaleTimeString(lang === 'ar' ? 'ar-AE' : 'en-GB', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
   };
   const forTok = (tok, member) => !tok.member || !member || tok.member === member || !M(tok.member);
-  const send = (id, member, mk) => tokens.forEach(tok => { if (forTok(tok, member)) { const L = TX[tok.lang] ? tok.lang : 'en'; const { title, body } = mk(L); out.push({ token: tok.id, id, title, body }); } });
+  const send = (id, member, mk) => tokens.forEach(tok => { if (forTok(tok, member)) { const L = TX[tok.lang] ? tok.lang : 'en'; const { title, body } = mk(L); out.push({ token: tok.id, id, title, body, lang: L }); } });
 
   // Appointment reminders
   (S.events || []).forEach(e => {
@@ -84,8 +90,38 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
         .flatMap(e => [occurs(e, k) && (!e.time || e.time >= nt) ? { e, d: k } : null, occurs(e, tm) ? { e, d: tm } : null]).filter(Boolean)
         .sort((a, b) => (a.d + (a.e.time || '')).localeCompare(b.d + (b.e.time || '')));
       if (ap.length) lines.push('📅 ' + ap.map(({ e, d }) => (d === tm ? TX[L].tomorrow + ' ' : '') + (e.time ? fmt(e.time, L) + ' ' : '') + e.title + (!me && M(e.member) ? ' (' + M(e.member).name + ')' : '')).join(' · '));
-      if (lines.length) out.push({ token: tok.id, id: `n:${k}:${nt}`, title: tot ? TX[L].tasks + ' · ' + TX[L].left(tot) : TX[L].appts, body: lines.join('\n') });
+      if (lines.length) out.push({ token: tok.id, id: `n:${k}:${nt}`, title: tot ? TX[L].tasks + ' · ' + TX[L].left(tot) : TX[L].appts, body: lines.join('\n'), lang: L });
     });
   }));
+  // Prayer times, when the board's prayer reminders are on. A late one is of no use, so it is dropped after 20 minutes.
+  const pr = Object.assign({ on: true, remind: true, city: 'dubai' }, S.prayer || {});
+  if (pr.on && pr.remind) days.forEach(k => Object.entries(prayers(k, pr, offset(zoned(k, '12:00', tz), tz) / 3600e3) || {}).forEach(([name, [h, m]]) => {
+    const at = zoned(k, `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, tz);
+    if (inWin(at) && now - at < 20 * 60e3) send(`p:${name}:${k}`, '', L => ({ title: '🕌 ' + TX[L].pray(TX[L][name]), body: '' }));
+  }));
   return out;
+}
+
+const isGro = l => /grocer|shopping|مشتريات|تسوق|بقالة/i.test(l.name || '');
+// Same rule as isOk in index.html: approval holds for the name and amount that were approved.
+const approved = i => !!i.ok && (!('qty' in i) || i.ok === JSON.stringify([String(i.text).trim().toLowerCase(), +i.qty || 0, (+i.qty && i.unit) || '']));
+
+// Things that wait for a parent: groceries to approve and rewards the children claimed. They have no set time, so
+// `seen` ({gro: [item ids], rew: [reward ids]}, or null the first time) holds what parents were already told about.
+// Goes to parents' devices and to devices that aren't set to one person. Quiet from 22:00 to 07:00; it is sent after.
+// Returns {out, seen}; seen is null when there is nothing to store.
+export function attention(S, tokens, seen, now, tz = 'Asia/Dubai') {
+  const M = id => (S.members || []).find(m => m.id === id), hour = +parts(now, tz).hour;
+  const to = tokens.filter(tok => !M(tok.member) || M(tok.member).role === 'Parent');
+  if (!to.length || hour < 7 || hour >= 22) return { out: [], seen: null };
+  const old = seen || {}, out = [], today = dkey(now, tz), yesterday = addDays(today, -1);
+  const add = (id, mk) => to.forEach(tok => { const L = TX[tok.lang] ? tok.lang : 'en'; out.push({ token: tok.id, id, lang: L, ...mk(TX[L]) }); });
+  // Items a parent added themselves need no alert
+  const wait = (S.lists || []).filter(isGro).flatMap(l => l.items || []).filter(i => !i.done && !approved(i) && M(i.by)?.role !== 'Parent');
+  if (wait.some(i => !(old.gro || []).includes(i.id)))
+    add('g', T => ({ title: '🛒 ' + T.gro(wait.length), body: wait.slice(0, 12).map(i => i.text).join(', ') + (wait.length > 12 ? '…' : '') }));
+  const rew = (S.rewards || []).filter(r => r.claimed && r.claimed >= yesterday);
+  if (seen) rew.filter(r => !(old.rew || []).includes(r.id)).forEach(r => add('r:' + r.id, T => ({ title: '⭐ ' + T.rew(M(r.member)?.name || ''), body: r.title })));
+  const next = { gro: wait.map(i => i.id), rew: rew.map(r => r.id) };
+  return { out, seen: seen && JSON.stringify([old.gro, old.rew]) === JSON.stringify([next.gro, next.rew]) ? null : next };
 }

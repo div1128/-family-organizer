@@ -1,0 +1,94 @@
+// Run with: node --test push/test.mjs   (no packages or network needed)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { plan, attention, zoned } from './plan.mjs';
+import { prayers } from './pray.mjs';
+
+const TZ = 'Asia/Dubai', at = (d, t) => zoned(d, t, TZ);
+const D = '2026-12-24'; // a Thursday
+const board = x => ({ members: [{ id: 'p', name: 'Mum', role: 'Parent' }, { id: 'c', name: 'Omar', role: 'Child' }], prayer: { on: false }, ...x });
+const toks = [{ id: 'T-mum', member: 'p', lang: 'en' }, { id: 'T-omar', member: 'c', lang: 'ar' }, { id: 'T-any', member: '', lang: 'en' }];
+const run = (S, t, mins = 5) => plan(S, toks, at(D, t) - mins * 60e3, at(D, t), TZ);
+const who = l => l.map(n => n.token).sort();
+
+test('a timed task reaches its person and shared devices, once', () => {
+  const S = board({ habits: [{ id: 'h', title: 'Read', member: 'c', days: [4], time: '17:00', done: {} }] });
+  assert.deepEqual(who(run(S, '17:00')), ['T-any', 'T-omar']);
+  assert.equal(run(S, '17:05').length, 0);
+  assert.equal(run(S, '16:55').length, 0);
+  S.habits[0].done[D] = true;
+  assert.equal(run(S, '17:00').length, 0);
+});
+
+test('events are announced ahead of time, repeats included', () => {
+  const S = board({ events: [{ id: 'e', title: 'Dentist', date: '2026-12-17', time: '16:00', member: 'c', rem: 60, rep: 'w' }] });
+  const l = run(S, '15:02');
+  assert.deepEqual(who(l), ['T-any', 'T-omar']);
+  assert.match(l[0].title, /Dentist/);
+  S.events[0].rem = -1;
+  assert.equal(run(S, '15:02').length, 0);
+});
+
+test('list reminders and check-ins', () => {
+  assert.equal(run(board({ lists: [{ name: 'Reminders', items: [{ id: 'i', text: 'Call', member: '', remind: D + 'T10:00' }] }] }), '10:03').length, 3);
+  const S = board({ nudges: ['18:00'], habits: [{ id: 'h', title: 'Read', member: 'c', days: [4], time: '', done: {} }] });
+  assert.deepEqual(who(run(S, '18:01')), ['T-any', 'T-omar']);
+});
+
+test('prayer reminders follow the setting and are dropped when late', () => {
+  const [h, m] = prayers(D, { city: 'dubai' }, 4).maghrib, t = `${h}:${String(m).padStart(2, '0')}`;
+  const S = board({ prayer: { on: true, remind: true, city: 'dubai' } });
+  assert.equal(run(S, t).length, 3);
+  assert.equal(plan(S, toks, at(D, t) - 1, at(D, t) + 30 * 60e3, TZ).length, 0);
+  assert.equal(run(board({ prayer: { on: true, remind: false } }), t).length, 0);
+});
+
+test('prayer times agree with the ones in the app', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const cities = html.match(/const PRAY_CITIES=\{.*?\};/s)[0], calc = html.match(/function prayCalc[\s\S]*?return out\}/)[0];
+  const [app, C] = new Function(cities + calc + 'return [prayCalc, PRAY_CITIES]')();
+  for (const city in C) for (let i = 0; i < 366; i += 5) {
+    const d = new Date(2026, 0, 1 + i), k = `2026-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (d.getFullYear() !== 2026) break;
+    const a = app(d, ...C[city], 4), b = prayers(k, { city }, 4);
+    for (const p in b) assert.deepEqual(b[p], [a[p].getHours(), a[p].getMinutes()], `${city} ${k} ${p}`);
+  }
+});
+
+const gro = (...items) => board({ lists: [{ name: 'Groceries', items }] });
+const item = (id, x) => ({ id, text: 'Milk', qty: 0, unit: '', done: false, by: 'c', ...x });
+
+test('new groceries alert parents once', () => {
+  const S = gro(item('1')), a = attention(S, toks, null, at(D, '15:00'), TZ);
+  assert.deepEqual(who(a.out), ['T-any', 'T-mum']);
+  assert.equal(attention(S, toks, a.seen, at(D, '15:05'), TZ).out.length, 0);
+  S.lists[0].items.push(item('2', { text: 'Bread' }));
+  const b = attention(S, toks, a.seen, at(D, '15:10'), TZ);
+  assert.match(b.out[0].title, /^🛒 2 /);
+  assert.equal(b.out[0].body, 'Milk, Bread');
+});
+
+test('approved, ticked and parent-added groceries stay quiet; a changed one alerts again', () => {
+  const ok = JSON.stringify(['milk', 2, 'l']);
+  const S = gro(item('1', { qty: 2, unit: 'l', ok }), item('2', { done: true }), item('3', { by: 'p' }));
+  const a = attention(S, toks, null, at(D, '15:00'), TZ);
+  assert.equal(a.out.length, 0);
+  S.lists[0].items[0].qty = 3;
+  assert.equal(attention(S, toks, a.seen, at(D, '15:05'), TZ).out.length, 2);
+});
+
+test('groceries wait overnight and are sent in the morning', () => {
+  const S = gro(item('1')), n = attention(S, toks, null, at(D, '23:00'), TZ);
+  assert.deepEqual(n, { out: [], seen: null });
+  assert.equal(attention(S, toks, null, at('2026-12-25', '07:00'), TZ).out.length, 2);
+});
+
+test('a claimed reward alerts parents, but old claims do not', () => {
+  const S = board({ rewards: [{ id: 'r', member: 'c', title: 'Park', claimed: D }] });
+  const a = attention(S, toks, null, at(D, '15:00'), TZ);
+  assert.equal(a.out.length, 0);
+  S.rewards.push({ id: 's', member: 'c', title: 'Cinema', claimed: D });
+  const b = attention(S, toks, a.seen, at(D, '15:05'), TZ);
+  assert.deepEqual(b.out.map(n => n.body), ['Cinema', 'Cinema']);
+});

@@ -2,13 +2,14 @@
 // that has devices signed up. Needs the FIREBASE_SERVICE_ACCOUNT repository secret.
 // Prints only counts, because this repository's job logs are public.
 import admin from 'firebase-admin';
-import { plan } from './plan.mjs';
+import { plan, attention } from './plan.mjs';
 
-const SITE = process.env.SITE_URL || 'https://div1128.github.io/-family-organizer/';
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
 if (!raw) { console.log('No FIREBASE_SERVICE_ACCOUNT secret yet: nothing to send.'); process.exit(0); }
 
-admin.initializeApp({ credential: admin.credential.cert(JSON.parse(raw)) });
+// The error itself could quote part of the key, so it is never printed.
+let cred; try { cred = admin.credential.cert(JSON.parse(raw)); } catch { console.log('FIREBASE_SERVICE_ACCOUNT is not a complete service account key file. Paste the whole file again.'); process.exit(1); }
+admin.initializeApp({ credential: cred });
 const db = admin.firestore(), fcm = admin.messaging();
 const now = Date.now(), metaRef = db.collection('meta').doc('push');
 const meta = (await metaRef.get()).data() || {};
@@ -27,23 +28,27 @@ for (const { ref, toks } of byFam.values()) {
   const snap = await ref.get(); if (!snap.exists) continue;
   let S; try { S = JSON.parse(snap.data().state); } catch { continue; }
   if (!S || S.sample) continue;
-  const list = plan(S, toks, from, now, toks[0].tz);
+  const seenRef = db.collection('meta').doc('seen-' + ref.id), seen = (await seenRef.get()).data() || null;
+  const todo = attention(S, toks, seen, now, toks[0].tz);
+  const list = [...plan(S, toks, from, now, toks[0].tz), ...todo.out];
   for (let i = 0; i < list.length; i += 400) {
     const chunk = list.slice(i, i + 400);
     const res = await fcm.sendEach(chunk.map(n => ({
       token: n.token,
-      notification: { title: n.title.slice(0, 120), body: n.body.slice(0, 600) },
-      webpush: { notification: { icon: SITE + 'icon-192.png', badge: SITE + 'icon-192.png', tag: n.id, renotify: true }, fcmOptions: { link: SITE } },
+      // Data only: sw.js shows it, also while the board is open
+      data: { title: n.title.slice(0, 120), body: n.body.slice(0, 600), tag: n.id, lang: n.lang },
+      webpush: { headers: { Urgency: 'high', TTL: '14400' } },
     })));
     for (let j = 0; j < res.responses.length; j++) {
       const r = res.responses[j]; if (r.success) { sent++; continue; }
       failed++;
       const code = r.error && r.error.code;
-      if (code === 'messaging/registration-token-not-registered' || code === 'messaging/invalid-registration-token' || code === 'messaging/invalid-argument') {
+      if (code === 'messaging/registration-token-not-registered' || code === 'messaging/invalid-registration-token') {
         const t = toks.find(x => x.id === chunk[j].token); if (t) { await t.ref.delete().catch(() => {}); removed++; }
       }
     }
   }
+  if (todo.seen) await seenRef.set(todo.seen);
 }
 await metaRef.set({ last: now }, { merge: true });
 console.log(`Families with phones: ${byFam.size}. Sent: ${sent}. Failed: ${failed}. Old devices removed: ${removed}.`);
