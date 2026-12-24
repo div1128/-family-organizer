@@ -18,6 +18,11 @@ Until step 2 is done, the app runs in "this device only" mode (saved in the brow
 
 Never commit family backups or other family data to this repository – it is public.
 
+## Changing the family code
+If someone outside the family has the code, a parent can replace it: **👪 Family → Change the family code**, then the
+parent PIN. The board moves to the new code with everything on it, and the old code stops opening it. Every other device
+asks for the new link once and then keeps its own settings. This needs the current `firestore.rules` to be published.
+
 ## Also included
 - **Prayer times** for UAE cities (or the device's location), calculated on the device, with optional reminders.
 - **Photo slideshow** on the wall screen after a set idle time. Photos stay on that device only.
