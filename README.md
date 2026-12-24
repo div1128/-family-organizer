@@ -19,7 +19,7 @@ What is sent: timed tasks, event reminders, list reminders, the unfinished-tasks
 and, to parents, groceries waiting for approval and rewards the children claimed. Those two wait until 07:00 if they happen after 22:00.
 Each phone gets its own person's reminders, plus those for everyone. An event can be for several people, and each of them is reminded.
 
-1. **Web push key**: Firebase → Project settings → Cloud Messaging → Web Push certificates → Generate key pair. Put the public key in `window.FO_VAPID` in `index.html`.
+1. **Web push key** (optional): Firebase's built-in key is used while `window.FO_VAPID` in `index.html` is empty. To use your own: Firebase → Project settings → Cloud Messaging → Web Push certificates → Generate key pair, and put the public key there.
 2. **Server key**: Firebase → Project settings → Service accounts → Generate new private key. Paste the whole file into a GitHub repository
    secret named `FIREBASE_SERVICE_ACCOUNT` (Settings → Secrets and variables → Actions). Never put it anywhere else.
 3. **Timer**: GitHub's own schedule can be hours late, so a free cron-job.org job starts the "Phone reminders" workflow every 5 minutes:

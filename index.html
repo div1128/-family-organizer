@@ -1582,8 +1582,10 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check. App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v40';
-// Web push key (Firebase console → Project settings → Cloud Messaging → Web Push certificates). Public by design.
+window.FO_BUILD = 'v41';
+window.FO_PUSH_ON = true;        // set to false to hide the phone notifications button
+// Optional web push key of your own (Firebase console → Project settings → Cloud Messaging → Web Push certificates). Public by design.
+// While it is empty, Firebase uses its built-in one.
 window.FO_VAPID = '';
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
 window.FO_AI_P = new Promise(r => { window.FO_AI_RES = r; setTimeout(() => r(null), 20000); });
@@ -1682,14 +1684,14 @@ async function autoBackup(){try{const st=window.FO_last;if(!st||st.sample||!fam|
   if(list[0]&&Date.now()-list[0].at<7*864e5)return;await BK.put({id:fam+':'+Date.now(),fam,at:Date.now(),state:JSON.parse(JSON.stringify(st))});
   for(const x of list.slice(5))await BK.del(x.id)}catch(e){}}
 window.FO_push={
-  can(){return !!(window.FO_VAPID&&cfg&&db&&'Notification' in window&&'serviceWorker' in navigator&&window.firebase&&firebase.messaging)},
-  needsInstall(){return !!(window.FO_VAPID&&cfg&&db)&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!navigator.standalone},
+  can(){return !!(window.FO_PUSH_ON&&cfg&&db&&'Notification' in window&&'serviceWorker' in navigator&&window.firebase&&firebase.messaging)},
+  needsInstall(){return !!(window.FO_PUSH_ON&&cfg&&db)&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!navigator.standalone},
   on(){return !!L.get('fo-push-token')&&window.Notification&&Notification.permission==='granted'},
   async enable(member,lang,hello){if(!this.can())throw new Error('unsupported');const p=await Notification.requestPermission();if(p!=='granted')throw new Error('denied');
     await this.token(member,lang);if(hello)try{await(await navigator.serviceWorker.ready).showNotification(hello.title,{body:hello.body,icon:'icon-192.png',tag:'hello'})}catch(e){}},
   /* the phone's address for notifications can change, so it is checked again whenever the board opens */
   async token(member,lang){await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready;
-    const tok=await firebase.messaging().getToken({vapidKey:window.FO_VAPID,serviceWorkerRegistration:reg});if(!tok)throw new Error('no token');
+    const tok=await firebase.messaging().getToken({...(window.FO_VAPID?{vapidKey:window.FO_VAPID}:{}),serviceWorkerRegistration:reg});if(!tok)throw new Error('no token');
     const old=L.get('fo-push-token');L.set('fo-push-token',tok);
     try{await this.sync(member,lang)}catch(e){if(!old)L.del('fo-push-token');else L.set('fo-push-token',old);throw e}
     if(old&&old!==tok){try{await db.collection('families').doc(fam).collection('push').doc(old).delete()}catch(e){}}},
