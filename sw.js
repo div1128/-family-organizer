@@ -18,16 +18,15 @@ self.addEventListener('fetch', e => {
   }
 });
 
-/* Phone notifications: Firebase Cloud Messaging shows reminders sent by the scheduled job,
-   even when the board is closed. Tapping one opens the board. */
-try {
-  importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
-                'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
-  firebase.initializeApp({ apiKey: 'AIzaSyDiHLPVXIu6k5lJ46DzmSjAabrw9FIO8WI', authDomain: 'family-board-3b600.firebaseapp.com',
-    projectId: 'family-board-3b600', storageBucket: 'family-board-3b600.firebasestorage.app', messagingSenderId: '798612268446',
-    appId: '1:798612268446:web:8745a808fac6d7e8f9628f' });
-  firebase.messaging();
-} catch (e) {}
+/* Phone notifications, sent by the scheduled job (push/send.mjs) even when the board is closed. Every message shows a
+   notification, also while the board is open: an iPhone cancels the sign-up after a few messages that show nothing.
+   That is why the Firebase messaging library isn't used here, because it stays silent while the board is open. */
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data.json(); } catch (x) {}
+  const d = Object.assign({}, m.notification, m.data);
+  e.waitUntil(self.registration.showNotification(d.title || 'Family board', {
+    body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'board', renotify: true, lang: d.lang || 'en', dir: d.lang === 'ar' ? 'rtl' : 'auto' }));
+});
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {

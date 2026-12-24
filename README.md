@@ -14,7 +14,22 @@ their devices join with the board's **family code**. Data is stored in Google Fi
 4. **Invites**: Firestore → collection `Invites` → one document per family, ID = the invite code
    (lowercase letters and numbers), with a `note` field. Each invite works once.
 
-Until step 2 is done, the app runs in "this device only" mode (saved in the browser, no sync).
+## Phone notifications
+What is sent: timed tasks, event reminders, list reminders, the unfinished-tasks check-ins, prayer times (when "Prayer reminders" is on),
+and, to parents, groceries waiting for approval and rewards the children claimed. Those two wait until 07:00 if they happen after 22:00.
+Each phone gets its own person's reminders, plus those for everyone. An event can be for several people, and each of them is reminded.
+
+1. **Web push key**: Firebase → Project settings → Cloud Messaging → Web Push certificates → Generate key pair. Put the public key in `window.FO_VAPID` in `index.html`.
+2. **Server key**: Firebase → Project settings → Service accounts → Generate new private key. Paste the whole file into a GitHub repository
+   secret named `FIREBASE_SERVICE_ACCOUNT` (Settings → Secrets and variables → Actions). Never put it anywhere else.
+3. **Timer**: GitHub's own schedule can be hours late, so a free cron-job.org job starts the "Phone reminders" workflow every 5 minutes:
+   `POST https://api.github.com/repos/div1128/-family-organizer/actions/workflows/reminders.yml/dispatches` with the body `{"ref":"main"}` and the headers
+   `Authorization: Bearer <token>` and `Accept: application/vnd.github+json`. The token is a fine-grained GitHub token for this repository only, with only Actions: Read and write.
+4. **Each phone**: open the board, choose who the screen is for, tap "Turn on phone notifications". On an iPhone, add the board to the Home Screen first and open it from there.
+
+Tests: `node --test push/test.mjs`
+
+Until step 2 of the setup is done, the app runs in "this device only" mode (saved in the browser, no sync).
 
 Never commit family backups or other family data to this repository – it is public.
 
