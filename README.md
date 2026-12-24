@@ -22,4 +22,5 @@ Never commit family backups or other family data to this repository – it is pu
 - **Prayer times** for UAE cities (or the device's location), calculated on the device, with optional reminders.
 - **Photo slideshow** on the wall screen after a set idle time. Photos stay on that device only.
 - **Install as an app**: `manifest.webmanifest`, icons and `sw.js` let browsers add it to the home screen, full screen, and keep working offline.
-- **Parent PIN** (lock mode) and **colour themes**.
+- **Colour themes**.
+- **Parent PIN** (lock mode): switched off for now. Set `PIN_ON` to `true` in `index.html` to bring it back; PINs already saved still work.
