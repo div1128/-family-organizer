@@ -30,6 +30,19 @@ test('events are announced ahead of time, repeats included', () => {
   assert.equal(run(S, '15:02').length, 0);
 });
 
+test('an event for several people reaches each of them and nobody else', () => {
+  const S = board({ nudges: ['12:00'], events: [{ id: 'e', title: 'Swimming', date: D, time: '16:00', member: 'c', members: ['c', 'd'], rem: 0 }] });
+  S.members.push({ id: 'd', name: 'Sara', role: 'Child' });
+  const all = [...toks, { id: 'T-sara', member: 'd', lang: 'en' }], go = t => plan(S, all, at(D, t) - 3e5, at(D, t), TZ);
+  assert.deepEqual(who(go('16:00')), ['T-any', 'T-omar', 'T-sara']);
+  assert.match(go('16:00').find(n => n.token === 'T-sara').body, /Omar, Sara/);
+  assert.deepEqual(who(go('12:00')), ['T-any', 'T-omar', 'T-sara']);
+  S.events[0].member = 'p'; // changed by a device with an older copy of the app
+  assert.deepEqual(who(go('16:00')), ['T-any', 'T-mum']);
+  Object.assign(S.events[0], { member: '', members: [] });
+  assert.equal(go('16:00').length, 4);
+});
+
 test('list reminders and check-ins', () => {
   assert.equal(run(board({ lists: [{ name: 'Reminders', items: [{ id: 'i', text: 'Call', member: '', remind: D + 'T10:00' }] }] }), '10:03').length, 3);
   const S = board({ nudges: ['18:00'], habits: [{ id: 'h', title: 'Read', member: 'c', days: [4], time: '', done: {} }] });

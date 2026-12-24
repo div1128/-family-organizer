@@ -36,6 +36,9 @@ export function occurs(e, k) {
     || (e.rep === 'y' && a.getUTCDate() === b.getUTCDate() && a.getUTCMonth() === b.getUTCMonth());
 }
 
+// Who an event is for (same rule as evW in index.html). An empty list means everyone.
+const evWho = (S, e) => (Array.isArray(e.members) && e.members.includes(e.member) ? e.members : [e.member]).filter(id => (S.members || []).some(m => m.id === id));
+
 // state: the family board; tokens: [{id, member, lang}]; window (from, now] in ms.
 // Returns [{token, id, title, body, lang}].
 export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
@@ -47,7 +50,9 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
     const [h, m] = time.split(':').map(Number);
     return new Date(Date.UTC(2000, 0, 1, h, m)).toLocaleTimeString(lang === 'ar' ? 'ar-AE' : 'en-GB', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
   };
-  const forTok = (tok, member) => !tok.member || !member || tok.member === member || !M(tok.member);
+  const names = e => evWho(S, e).map(id => M(id).name);
+  // member: one id, or a list of ids; none means everyone
+  const forTok = (tok, member) => { const w = [].concat(member || []); return !M(tok.member) || !w.length || w.includes(tok.member); };
   const send = (id, member, mk) => tokens.forEach(tok => { if (forTok(tok, member)) { const L = TX[tok.lang] ? tok.lang : 'en'; const { title, body } = mk(L); out.push({ token: tok.id, id, title, body, lang: L }); } });
 
   // Appointment reminders
@@ -57,7 +62,7 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
       const k = addDays(today, i);
       if (!occurs(e, k)) continue;
       const at = zoned(k, e.time, tz) - e.rem * 60000;
-      if (inWin(at)) send(`e:${e.id}:${k}`, e.member, L => ({ title: '📅 ' + e.title, body: [fmt(e.time, L), M(e.member)?.name].filter(Boolean).join(' · ') || TX[L].rem }));
+      if (inWin(at)) send(`e:${e.id}:${k}`, evWho(S, e), L => ({ title: '📅 ' + e.title, body: [fmt(e.time, L), names(e).join(L === 'ar' ? '، ' : ', ')].filter(Boolean).join(' · ') || TX[L].rem }));
     }
   });
   // Daily task reminders
@@ -86,10 +91,10 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
         const left = (S.habits || []).filter(h => h.member === m.id && (h.days || []).includes(dow(k)) && !(h.done || {})[k]);
         if (left.length) { tot += left.length; lines.push((me ? '' : m.name + ': ') + left.map(h => h.title).join(', ')); }
       });
-      const ap = (S.events || []).filter(e => !me || !e.member || e.member === me.id)
+      const ap = (S.events || []).filter(e => !me || !evWho(S, e).length || evWho(S, e).includes(me.id))
         .flatMap(e => [occurs(e, k) && (!e.time || e.time >= nt) ? { e, d: k } : null, occurs(e, tm) ? { e, d: tm } : null]).filter(Boolean)
         .sort((a, b) => (a.d + (a.e.time || '')).localeCompare(b.d + (b.e.time || '')));
-      if (ap.length) lines.push('📅 ' + ap.map(({ e, d }) => (d === tm ? TX[L].tomorrow + ' ' : '') + (e.time ? fmt(e.time, L) + ' ' : '') + e.title + (!me && M(e.member) ? ' (' + M(e.member).name + ')' : '')).join(' · '));
+      if (ap.length) lines.push('📅 ' + ap.map(({ e, d }) => (d === tm ? TX[L].tomorrow + ' ' : '') + (e.time ? fmt(e.time, L) + ' ' : '') + e.title + (!me && names(e).length ? ' (' + names(e).join(', ') + ')' : '')).join(' · '));
       if (lines.length) out.push({ token: tok.id, id: `n:${k}:${nt}`, title: tot ? TX[L].tasks + ' · ' + TX[L].left(tot) : TX[L].appts, body: lines.join('\n'), lang: L });
     });
   }));
