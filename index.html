@@ -1468,6 +1468,9 @@ function pinDialog(mode,onOk,say_={}){document.querySelector('.pinbox')?.remove(
     else{pinFails++;q('#pin1').value='';if(pinFails>=5){pinBlock=Date.now()+30e3;pinFails=0;err('pinWait')}else err('wrongPin')}};
   q('#pinOk').addEventListener('click',ok);o.addEventListener('keydown',e=>{if(e.key==='Enter')ok();if(e.key==='Escape')o.remove()});q('#pinX').addEventListener('click',()=>o.remove());
   document.body.appendChild(o);setTimeout(()=>q('#pin1').focus(),50)}
+/* for the family code dialog, which lives outside the board: ask for the parent PIN (or create one), and save what is not saved yet */
+window.FO_board={askParent(fn,sub){const set=!S.pinHash;pinDialog(set?'set':'enter',fn,set?{}:{only:true,sub})},
+  async flush(){if(!dirty)return true;clearTimeout(timer);await pub();return !dirty}};
 function initLock(){if(!$('#lockBtn')){const b=document.createElement('button');b.type='button';b.className='lang';b.id='lockBtn';$('#meBtn').after(b);
     b.addEventListener('click',()=>{if(!S.pinHash)pinDialog('set');else if(isLocked())pinDialog('enter');else{ss.set(PK(),'0');ls.set('fo-parentdev','');applyLock()}})}
   if(!$('#chgPin')){const c=document.createElement('button');c.type='button';c.className='x';c.id='chgPin';c.style.marginTop='6px';c.textContent='🔐 '+t('chgPin');c.addEventListener('click',pinChange);$('#phoneCal').after(c);drawPin()}
@@ -1582,7 +1585,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check. App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v40';
+window.FO_BUILD = 'v41';
 // Web push key (Firebase console → Project settings → Cloud Messaging → Web Push certificates). Public by design.
 window.FO_VAPID = '';
 window.FO_RECAPTCHA_TYPE = 'enterprise';      // 'enterprise' (default) or 'v3' for a classic reCAPTCHA v3 key
@@ -1640,8 +1643,8 @@ if (!window.FO_CONFIG || !window.FO_AI_ON) { window.FO_AI_RES(null); } else {
 {
 const L={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const lang=()=>L.get('fo-lang')==='ar'?'ar':'en';
-const W={en:{title:'Family organizer',welcome:'Welcome! Set up your family board',sub:'Each family gets its own private board. Only devices with your family code can see it.',invPh:'Invite code (from whoever gave you this app)',badInvite:'That invite code is not valid. Check it with whoever gave you the app.',usedInvite:'That invite code has already been used. Ask for a new one.',needInvite:'Enter your invite code to create a board.',denied:'The database refused the request. Check that the Firestore rules were published (Rules tab → Publish).',create:'Create our family board',fromBackup:'Start from a backup file (optional)',or:'or join your family',codePh:'Family code, e.g. ab12c-…',join:'Join',notFound:'No family board found with that code. Check it and try again.',offline:'Could not connect. Check the internet and try again.',authOff:'Sign-in is not enabled in Firebase yet (Authentication → Anonymous).',famH:'Your family code',famSub:'Share this link or code with your family. Anyone who has it can open and edit this board, so only share it with family.',copy:'Copy link',copied:'Copied ✓',wa:'Send on WhatsApp',backup:'Download backup',autoBk:'Automatic weekly copies on this device:',useBk:'Restore',sureBk:'Tap again to replace the board',restore:'Restore from backup',switchF:'Use a different family on this device',close:'Close',localH:'Saved on this device only',localSub:'Firebase is not set up, so this board is kept in this browser only and does not sync. You can still download and restore backups.',restored:'Backup restored ✓',badFile:'That file is not a family board backup.',btn:'👪 Family'},
-ar:{title:'منظّم العائلة',welcome:'أهلاً! جهّز لوحة عائلتك',sub:'لكل عائلة لوحتها الخاصة. فقط الأجهزة التي لديها رمز عائلتك يمكنها رؤيتها.',invPh:'رمز الدعوة (من الشخص الذي أعطاك التطبيق)',badInvite:'رمز الدعوة غير صحيح. تحقّق منه مع من أعطاك التطبيق.',usedInvite:'تم استخدام رمز الدعوة من قبل. اطلب رمزاً جديداً.',needInvite:'أدخل رمز الدعوة لإنشاء لوحة.',denied:'رفضت قاعدة البيانات الطلب. تأكّد من نشر قواعد Firestore (تبويب Rules ← Publish).',create:'أنشئ لوحة عائلتنا',fromBackup:'ابدأ من ملف نسخة احتياطية (اختياري)',or:'أو انضم إلى عائلتك',codePh:'رمز العائلة، مثل ab12c-…',join:'انضمام',notFound:'لا توجد لوحة بهذا الرمز. تحقّق منه وحاول مرة أخرى.',offline:'تعذّر الاتصال. تحقّق من الإنترنت وحاول مرة أخرى.',authOff:'تسجيل الدخول غير مفعّل في Firebase بعد (Authentication ← Anonymous).',famH:'رمز عائلتك',famSub:'شارك هذا الرابط أو الرمز مع عائلتك. أي شخص لديه الرمز يمكنه فتح اللوحة وتعديلها، فشاركه مع العائلة فقط.',copy:'نسخ الرابط',copied:'تم النسخ ✓',wa:'إرسال عبر واتساب',backup:'تنزيل نسخة احتياطية',autoBk:'نسخ أسبوعية تلقائية على هذا الجهاز:',useBk:'استعادة',sureBk:'اضغط مرة أخرى لاستبدال اللوحة',restore:'استعادة من نسخة احتياطية',switchF:'استخدام عائلة أخرى على هذا الجهاز',close:'إغلاق',localH:'محفوظة على هذا الجهاز فقط',localSub:'لم يتم إعداد Firebase، لذا تُحفظ اللوحة في هذا المتصفح فقط ولا تتزامن. يمكنك تنزيل النسخ الاحتياطية واستعادتها.',restored:'تمت الاستعادة ✓',badFile:'هذا الملف ليس نسخة احتياطية للوحة العائلة.',btn:'👪 العائلة'}};
+const W={en:{title:'Family organizer',welcome:'Welcome! Set up your family board',sub:'Each family gets its own private board. Only devices with your family code can see it.',invPh:'Invite code (from whoever gave you this app)',badInvite:'That invite code is not valid. Check it with whoever gave you the app.',usedInvite:'That invite code has already been used. Ask for a new one.',needInvite:'Enter your invite code to create a board.',denied:'The database refused the request. Check that the Firestore rules were published (Rules tab → Publish).',create:'Create our family board',fromBackup:'Start from a backup file (optional)',or:'or join your family',codePh:'Family code, e.g. ab12c-…',join:'Join',notFound:'No family board found with that code. Check it and try again.',offline:'Could not connect. Check the internet and try again.',authOff:'Sign-in is not enabled in Firebase yet (Authentication → Anonymous).',famH:'Your family code',famSub:'Share this link or code with your family. Anyone who has it can open and edit this board, so only share it with family.',copy:'Copy link',copied:'Copied ✓',wa:'Send on WhatsApp',backup:'Download backup',autoBk:'Automatic weekly copies on this device:',useBk:'Restore',sureBk:'Tap again to replace the board',restore:'Restore from backup',switchF:'Use a different family on this device',close:'Close',localH:'Saved on this device only',localSub:'Firebase is not set up, so this board is kept in this browser only and does not sync. You can still download and restore backups.',restored:'Backup restored ✓',badFile:'That file is not a family board backup.',btn:'👪 Family',chg:'🔑 Change the family code',chgPin:'Enter the parent PIN to change the family code.',chgSub:'Do this if someone outside the family has the code. You get a new code, and nothing on the board is lost.',chgOut:'The old code stops working right away. Every phone and tablet in the family needs the new link once, so be ready to send it.',chgGo:'Change the code',cancel:'Cancel',chgBusy:'Changing…',chgDone:'✓ The code is changed. Send the new link to your family now: their phones and tablets ask for it.',chgSave:'Your last change is not saved yet. Check the internet and try again.',chgRules:'The database refused the new code. Its rules need the latest update first (Firestore → Rules → Publish).',movedH:'The family code was changed',movedSub:'This device still has the old code. Ask a parent for the new link and open it here, or type the new code.',oldCode:'That is the old code. Ask a parent for the new one.'},
+ar:{title:'منظّم العائلة',welcome:'أهلاً! جهّز لوحة عائلتك',sub:'لكل عائلة لوحتها الخاصة. فقط الأجهزة التي لديها رمز عائلتك يمكنها رؤيتها.',invPh:'رمز الدعوة (من الشخص الذي أعطاك التطبيق)',badInvite:'رمز الدعوة غير صحيح. تحقّق منه مع من أعطاك التطبيق.',usedInvite:'تم استخدام رمز الدعوة من قبل. اطلب رمزاً جديداً.',needInvite:'أدخل رمز الدعوة لإنشاء لوحة.',denied:'رفضت قاعدة البيانات الطلب. تأكّد من نشر قواعد Firestore (تبويب Rules ← Publish).',create:'أنشئ لوحة عائلتنا',fromBackup:'ابدأ من ملف نسخة احتياطية (اختياري)',or:'أو انضم إلى عائلتك',codePh:'رمز العائلة، مثل ab12c-…',join:'انضمام',notFound:'لا توجد لوحة بهذا الرمز. تحقّق منه وحاول مرة أخرى.',offline:'تعذّر الاتصال. تحقّق من الإنترنت وحاول مرة أخرى.',authOff:'تسجيل الدخول غير مفعّل في Firebase بعد (Authentication ← Anonymous).',famH:'رمز عائلتك',famSub:'شارك هذا الرابط أو الرمز مع عائلتك. أي شخص لديه الرمز يمكنه فتح اللوحة وتعديلها، فشاركه مع العائلة فقط.',copy:'نسخ الرابط',copied:'تم النسخ ✓',wa:'إرسال عبر واتساب',backup:'تنزيل نسخة احتياطية',autoBk:'نسخ أسبوعية تلقائية على هذا الجهاز:',useBk:'استعادة',sureBk:'اضغط مرة أخرى لاستبدال اللوحة',restore:'استعادة من نسخة احتياطية',switchF:'استخدام عائلة أخرى على هذا الجهاز',close:'إغلاق',localH:'محفوظة على هذا الجهاز فقط',localSub:'لم يتم إعداد Firebase، لذا تُحفظ اللوحة في هذا المتصفح فقط ولا تتزامن. يمكنك تنزيل النسخ الاحتياطية واستعادتها.',restored:'تمت الاستعادة ✓',badFile:'هذا الملف ليس نسخة احتياطية للوحة العائلة.',btn:'👪 العائلة',chg:'🔑 تغيير رمز العائلة',chgPin:'أدخل رمز الوالدين لتغيير رمز العائلة.',chgSub:'استخدم هذا إذا حصل شخص من خارج العائلة على الرمز. ستحصل على رمز جديد ولن يضيع شيء من اللوحة.',chgOut:'يتوقف الرمز القديم عن العمل فوراً. يحتاج كل هاتف وجهاز لوحي في العائلة إلى الرابط الجديد مرة واحدة، فكن مستعداً لإرساله.',chgGo:'غيّر الرمز',cancel:'إلغاء',chgBusy:'جارٍ التغيير…',chgDone:'✓ تم تغيير الرمز. أرسل الرابط الجديد إلى عائلتك الآن: ستطلبه هواتفهم وأجهزتهم.',chgSave:'لم يُحفظ آخر تغيير بعد. تحقّق من الإنترنت وحاول مرة أخرى.',chgRules:'رفضت قاعدة البيانات الرمز الجديد. يجب تحديث قواعدها أولاً (Firestore ← Rules ← Publish).',movedH:'تم تغيير رمز العائلة',movedSub:'ما زال هذا الجهاز يستخدم الرمز القديم. اطلب الرابط الجديد من أحد الوالدين وافتحه هنا، أو اكتب الرمز الجديد.',oldCode:'هذا هو الرمز القديم. اطلب الرمز الجديد من أحد الوالدين.'}};
 const w=k=>W[lang()][k];
 const cfg=window.FO_CONFIG,$$=s=>document.querySelector(s);
 const clean=c=>String(c||'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -1652,7 +1655,7 @@ let fam=clean(qs.get('family')||L.get('fo-family'));
 if(qs.get('family')){L.set('fo-family',fam);history.replaceState(null,'',location.pathname)}
 let saver=null,rev=0,pendingRev=0,ref=null,db=null;
 function validState(o){return o&&typeof o==='object'&&Array.isArray(o.members)&&Array.isArray(o.habits)}
-function overlay(html){$$('.fo-ov')?.remove();const o=document.createElement('div');o.className='cheer fo-ov';o.style.cursor='default';o.innerHTML=`<div class="fo-card">${html}</div>`;document.body.appendChild(o);return o}
+function overlay(html){$$('.fo-ov')?.remove();const o=document.createElement('div');o.className='cheer fo-ov';o.style.cursor='default';o.style.overflowY='auto';o.innerHTML=`<div class="fo-card">${html}</div>`;document.body.appendChild(o);return o}
 function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 const readFile=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);validState(o)?res(o):rej()}catch(e){rej()}};r.onerror=rej;r.readAsText(f)});
 
@@ -1675,7 +1678,7 @@ function installShim(){
   window.claude={use:n=>n==='sample'?aiP():n==='dictation'?aiP().then(s=>s?dict:null):Promise.resolve(map[n]||null)};
 }
 const BK={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('fo-backups',1);r.onupgradeneeded=()=>r.result.createObjectStore('b',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
-  async all(){const d=await this.open();return new Promise(res=>{const q=d.transaction('b').objectStore('b').getAll();q.onsuccess=()=>res((q.result||[]).filter(x=>x.fam===fam).sort((a,b)=>b.at-a.at));q.onerror=()=>res([])})},
+  async all(f=fam){const d=await this.open();return new Promise(res=>{const q=d.transaction('b').objectStore('b').getAll();q.onsuccess=()=>res((q.result||[]).filter(x=>x.fam===f).sort((a,b)=>b.at-a.at));q.onerror=()=>res([])})},
   async put(x){const d=await this.open();return new Promise(res=>{const tx=d.transaction('b','readwrite');tx.objectStore('b').put(x);tx.oncomplete=res;tx.onerror=res})},
   async del(id){const d=await this.open();return new Promise(res=>{const tx=d.transaction('b','readwrite');tx.objectStore('b').delete(id);tx.oncomplete=res;tx.onerror=res})}};
 async function autoBackup(){try{const st=window.FO_last;if(!st||st.sample||!fam||!(st.members||[]).length)return;const list=await BK.all();
@@ -1697,15 +1700,72 @@ window.FO_push={
   async sync(member,lang){const tok=L.get('fo-push-token');if(!tok||!db)return;
     await db.collection('families').doc(fam).collection('push').doc(tok).set({member:member||'',lang:lang||'en',tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Dubai',at:firebase.firestore.FieldValue.serverTimestamp()})},
   async disable(){const tok=L.get('fo-push-token');L.del('fo-push-token');if(tok&&db){try{await db.collection('families').doc(fam).collection('push').doc(tok).delete()}catch(e){}}try{await firebase.messaging().deleteToken()}catch(e){}}};
+/* ---- changing the family code ----
+   The code is the id of the family's document, so a new code means a new document. One transaction copies the board
+   there and blanks the old document, leaving only `next`: a hash of the new code. A device that already knows the new
+   code can follow it, and anyone else holding the old code learns nothing. The rules allow exactly this move.
+   'fo-next:<old code>' on a device holds the new code. It is written before the move, so a lost reply cannot lose the board. */
+const sha=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x))),b=>b.toString(16).padStart(2,'0')).join('');
+async function follow(old,next){const nx=L.get('fo-next:'+old);return nx&&await sha(nx)===next?nx:''}
+let moving=false;
+async function changeCode(){
+  const id=L.get('fo-next:'+fam)||newId(),next=await sha(id);L.set('fo-next:'+fam,id);
+  if(L.get('fo-next:'+fam)!==id)throw{code:'storage'};
+  moving=true;
+  try{await db.runTransaction(async tx=>{const s=await tx.get(ref),d=s.data();if(!d)throw{code:'gone'};
+      if(d.next){if(d.next===next)return;throw{code:'gone'}}
+      const ts=firebase.firestore.FieldValue.serverTimestamp(),n={state:d.state,rev:1,updated:ts,from:fam};if(d.invite!=null)n.invite=d.invite;
+      tx.set(db.collection('families').doc(id),n);tx.update(ref,{state:'null',rev:(d.rev||0)+1,updated:ts,next})})
+  }catch(e){moving=false;throw e}
+  L.set('fo-family',id);L.set('fo-newcode',id);location.reload()}
+/* First opening under a new code: bring over what this device kept under the old one (whose screen it is, settings,
+   unsaved changes, backups, slideshow photos, notification sign-up). */
+async function adopt(old,members){
+  if(L.get('fo-from:'+fam)===old)return;
+  try{for(const x of (await BK.all(old)).reverse()){await BK.put({...x,id:fam+':'+x.at,fam});await BK.del(x.id)}}catch(e){}
+  try{await movePhotos('fo-photos-'+old+':','fo-photos-'+fam+':')}catch(e){}
+  for(const st of ['localStorage','sessionStorage'])try{const s=window[st];for(const k of Object.keys(s)){if(!k.includes(old+':'))continue;
+    const n=k.replace(old+':',fam+':');if(s.getItem(n)===null)s.setItem(n,s.getItem(k));s.removeItem(k)}}catch(e){}
+  L.del('fo-cache:'+old);L.set('fo-next:'+old,fam);L.set('fo-from:'+fam,old);
+  const tok=L.get('fo-push-token');if(tok){db.collection('families').doc(old).collection('push').doc(tok).delete().catch(()=>{});
+    window.FO_push.sync(members.some(m=>m.id===L.get(fam+':fo-me'))?L.get(fam+':fo-me'):'',lang()).catch(()=>{})}}
+async function movePhotos(a,b){
+  const open=(n,make)=>new Promise((res,rej)=>{const r=indexedDB.open(n,1);r.onupgradeneeded=()=>{if(make)r.result.createObjectStore('p',{keyPath:'id'});else r.transaction.abort()};r.onsuccess=()=>res(r.result);r.onerror=e=>{e.preventDefault();make?rej(r.error):res(null)}});
+  const done=(d,m,f)=>new Promise((res,rej)=>{const x=d.transaction('p',m),q=f(x.objectStore('p'));x.oncomplete=()=>res(q.result);x.onerror=x.onabort=()=>rej(x.error)});
+  const from=await open(a,false);if(!from)return;const to=await open(b,true);
+  for(const k of await done(from,'readonly',s=>s.getAllKeys())){const v=await done(from,'readonly',s=>s.get(k));await done(to,'readwrite',s=>s.put(v))}
+  from.close();to.close();indexedDB.deleteDatabase(a)}
+function codeDialog(){
+  const o=overlay(`<h3>${w('chg')}</h3><p class="mute" style="margin:0">${w('chgSub')}</p><p style="margin:12px 0 0;font-weight:600">${w('chgOut')}</p>
+    <button class="pri big" id="foGo">${w('chgGo')}</button><div class="fo-err" id="foErr" role="alert"></div><button class="x big" id="foX">${w('cancel')}</button>`);
+  const go=o.querySelector('#foGo'),x=o.querySelector('#foX'),err=o.querySelector('#foErr');x.addEventListener('click',()=>o.remove());
+  go.addEventListener('click',async()=>{go.disabled=x.disabled=true;go.textContent=w('chgBusy');err.textContent='';
+    let m='';
+    try{if(await window.FO_board.flush())await changeCode();else m=w('chgSave')}
+    catch(e){const c=String(e&&e.code||'error');if(c==='gone'){location.reload();return}
+      m=c.includes('permission')?w('chgRules'):w('offline')+' ['+c+']'}
+    if(m){err.textContent=m;go.disabled=x.disabled=false;go.textContent=w('chgGo')}})}
+function movedScreen(){
+  const o=overlay(`<h3>${w('movedH')}</h3><p class="mute" style="margin:0">${w('movedSub')}</p>
+    <input id="foCode" placeholder="${w('codePh')}" aria-label="${w('codePh')}" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr">
+    <button class="pri big" id="foJoin">${w('join')}</button><div class="fo-err" id="foErr" role="alert"></div><button class="x big" id="foSw">${w('switchF')}</button>`);
+  wireJoin(o);o.querySelector('#foSw').addEventListener('click',()=>{L.del('fo-family');location.reload()})}
+function wireJoin(o){
+  const say=k=>{o.querySelector('#foErr').textContent=w(k)};
+  const join=async()=>{const c=clean(o.querySelector('#foCode').value);if(c.length<20)return say('notFound');
+    try{const s=await db.collection('families').doc(c).get();if(!s.exists)return say('notFound');
+      const nx=s.data().next;if(nx&&!await follow(c,nx))return say('oldCode');L.set('fo-family',c);location.reload()}catch(err){say('notFound')}};
+  o.querySelector('#foJoin').addEventListener('click',join);o.querySelector('#foCode').addEventListener('keydown',e=>{if(e.key==='Enter')join()})}
 function startMain(state){window.FO_last=state;window.FO_PREFIX=fam+':';setTimeout(autoBackup,15000);setInterval(autoBackup,6*3600e3);
   $$('#state').textContent=state?JSON.stringify(state).replace(/</g,'\\u003c'):'null';
   installShim();const s=document.createElement('script');s.textContent=$$('#mainjs').textContent;document.body.appendChild(s);
-  const b=document.createElement('button');b.id='fob';b.type='button';b.textContent=w('btn');b.addEventListener('click',famDialog);document.body.appendChild(b)}
+  const b=document.createElement('button');b.id='fob';b.type='button';b.textContent=w('btn');b.addEventListener('click',()=>famDialog());document.body.appendChild(b);
+  if(L.get('fo-newcode')===fam){L.del('fo-newcode');famDialog(w('chgDone'))}}
 
-function famDialog(){
+function famDialog(note){
   const local=!cfg,link=location.origin+location.pathname+'?family='+fam;
   const o=overlay(local?`<h3>${w('localH')}</h3><p class="mute">${w('localSub')}</p>`:
-    `<h3>${w('famH')}</h3><p class="mute" style="margin:0">${w('famSub')}</p><div class="fo-code">${pretty(fam)}</div><button class="pri big" id="foCopy">${w('copy')}</button><a class="btn big" id="foWa" style="justify-content:center;text-decoration:none;color:inherit;margin-top:10px" target="_blank" rel="noopener">${w('wa')}</a>`)
+    `<h3>${w('famH')}</h3>${note?`<p role="status" style="margin:0 0 8px;font-weight:600">${note}</p>`:''}<p class="mute" style="margin:0">${w('famSub')}</p><div class="fo-code">${pretty(fam)}</div><button class="pri big" id="foCopy">${w('copy')}</button><a class="btn big" id="foWa" style="justify-content:center;text-decoration:none;color:inherit;margin-top:10px" target="_blank" rel="noopener">${w('wa')}</a>${ref&&!note?`<button class="big" id="foChg">${w('chg')}</button>`:''}`)
   ;o.querySelector('.fo-card').insertAdjacentHTML('beforeend',`<div class="fo-sep"></div><button class="big" id="foBak">${w('backup')}</button><label class="btn big" style="justify-content:center;margin-top:10px">${w('restore')}<input type="file" accept="application/json,.json" id="foRes"></label><div id="foBks"></div><div class="fo-err" id="foErr"></div>${local?'':`<button class="x big" id="foSw">${w('switchF')}</button>`}<button class="x big" id="foX">${w('close')}</button>`);
   const wa=o.querySelector('#foWa');if(wa)wa.href='https://wa.me/?text='+encodeURIComponent(w('title')+': '+link);
   o.querySelector('#foCopy')?.addEventListener('click',async e=>{try{await navigator.clipboard.writeText(link);e.target.textContent=w('copied')}catch(err){e.target.textContent=link}});
@@ -1716,6 +1776,7 @@ function famDialog(){
     b.addEventListener('click',async e=>{const k=e.target.closest('[data-bk]');if(!k)return;const x=list.find(y=>y.id===k.dataset.bk);if(!x)return;
       if(k.dataset.sure!=='1'){k.dataset.sure='1';k.textContent=w('sureBk');return}
       try{const st=x.state;st.sample=false;await forceWrite(st);o.querySelector('#foErr').textContent=w('restored');setTimeout(()=>location.reload(),600)}catch(err){o.querySelector('#foErr').textContent=w('badFile')}})});
+  o.querySelector('#foChg')?.addEventListener('click',()=>window.FO_board.askParent(codeDialog,w('chgPin')));
   o.querySelector('#foSw')?.addEventListener('click',()=>{L.del('fo-family');location.reload()});
   o.querySelector('#foX').addEventListener('click',()=>o.remove());
 }
@@ -1745,9 +1806,7 @@ function welcome(msg){
     bt.set(db.collection('families').doc(id),{state:JSON.stringify(st),rev:1,updated:ts,invite:inv});
     bt.update(invRef,{usedBy:id,usedAt:ts});
     try{await bt.commit();L.set('fo-family',id);location.reload()}catch(x){err(String(x&&x.code).includes('permission')?'denied':'offline');o.querySelector('#foErr').textContent+=' ['+(x&&x.code||'error')+']'}});
-  const join=async()=>{const c=clean(o.querySelector('#foCode').value);if(c.length<20){o.querySelector('#foErr').textContent=w('notFound');return}
-    try{const s=await db.collection('families').doc(c).get();if(!s.exists){o.querySelector('#foErr').textContent=w('notFound');return}L.set('fo-family',c);location.reload()}catch(err){o.querySelector('#foErr').textContent=w('notFound')}};
-  o.querySelector('#foJoin').addEventListener('click',join);o.querySelector('#foCode').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
+  wireJoin(o);
 }
 
 (async()=>{
@@ -1765,7 +1824,10 @@ function welcome(msg){
     const c=L.get('fo-cache:'+fam);if(c){try{const o=JSON.parse(c);rev=o.rev;startMain(o.state);return}catch(err){}}
     welcome(w('offline'));return}
   if(!snap.exists){L.del('fo-family');fam='';welcome(w('notFound'));return}
-  const d=snap.data();rev=d.rev||0;try{state=JSON.parse(d.state||'null')}catch(e){state=null}
+  const d=snap.data();
+  if(d.next){L.del('fo-cache:'+fam);const nx=await follow(fam,d.next);if(nx){L.set('fo-family',nx);location.reload()}else movedScreen();return}
+  rev=d.rev||0;try{state=JSON.parse(d.state||'null')}catch(e){state=null}
+  if(d.from)await adopt(d.from,state&&state.members||[]);
   L.set('fo-cache:'+fam,JSON.stringify({rev,state}));
   saver=async json=>{let next=0;const text=JSON.stringify(json);
     /* the rules allow under 900,000 characters and Firestore 1 MiB per document; Arabic takes 2 bytes a letter */
@@ -1773,7 +1835,7 @@ function welcome(msg){
     await db.runTransaction(async tx=>{const s=await tx.get(ref);const r=s.exists?(s.data().rev||0):0;if(r!==rev)throw{code:'conflict'};next=r+1;pendingRev=next;
       tx.update(ref,{state:text,rev:next,updated:firebase.firestore.FieldValue.serverTimestamp()})});
     rev=next;window.FO_last=json;L.set('fo-cache:'+fam,JSON.stringify({rev,state:json}))};
-  ref.onSnapshot(s=>{if(!s.exists)return;const r=s.data().rev||0;if(r>rev&&r!==pendingRev&&!s.metadata.hasPendingWrites)location.reload()},()=>{});
+  ref.onSnapshot(s=>{if(!s.exists||moving)return;const r=s.data().rev||0;if(r>rev&&r!==pendingRev&&!s.metadata.hasPendingWrites)location.reload()},()=>{});
   startMain(state);
 })();
 }
