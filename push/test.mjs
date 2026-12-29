@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { plan, attention, zoned, zoneOf } from './plan.mjs';
+import { plan, attention, nextDue, zoned, zoneOf } from './plan.mjs';
 import { prayers } from './pray.mjs';
 
 const TZ = 'Asia/Dubai', at = (d, t) => zoned(d, t, TZ);
@@ -54,6 +54,13 @@ test('an event for several people reaches each of them and nobody else', () => {
   assert.deepEqual(who(go('16:00')), ['T-any', 'T-mum']);
   Object.assign(S.events[0], { member: '', members: [] });
   assert.equal(go('16:00').length, 4);
+});
+
+test('the job knows the next minute with something to send', () => {
+  const S = board({ events: [{ id: 'e', title: 'Dentist', date: D, time: '16:03', member: 'c', rem: 0 }] }), now = at(D, '16:00') + 20e3;
+  assert.equal(nextDue(S, toks, now, now + 6.5 * 60e3, TZ), at(D, '16:03'));
+  assert.equal(nextDue(S, toks, now, now + 2 * 60e3, TZ), 0);
+  assert.equal(nextDue(S, toks, at(D, '16:03') + 5e2, at(D, '16:10'), TZ), 0);
 });
 
 test('list reminders and check-ins', () => {

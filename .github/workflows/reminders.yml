@@ -1,7 +1,7 @@
 name: Phone reminders
 
 # Send due reminders to phones that turned notifications on.
-# GitHub often starts scheduled runs hours late, so a free timer (cron-job.org) also starts
+# GitHub often starts scheduled runs hours late, so a timer on a Windows PC also starts
 # this job every 5 minutes; see "Phone notifications" in README.md. The schedule is a backup.
 # Free for public repositories. Needs the FIREBASE_SERVICE_ACCOUNT secret
 # (Settings → Secrets and variables → Actions); without it the job does nothing.
@@ -25,7 +25,7 @@ concurrency:
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12 # it can wait up to 6.5 minutes for a reminder's exact time
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
