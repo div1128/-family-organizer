@@ -23,14 +23,16 @@ subs.forEach(d => {
   const x = d.data(); (byFam.get(fam.id) || byFam.set(fam.id, { ref: fam, toks: [] }).get(fam.id)).toks.push({ id: d.id, ref: d.ref, member: x.member || '', lang: x.lang || 'en', tz: x.tz || 'Asia/Dubai' });
 });
 
-let sent = 0, failed = 0, removed = 0;
+let phones = 0, sent = 0, failed = 0, removed = 0;
 for (const { ref, toks } of byFam.values()) {
   const snap = await ref.get(); if (!snap.exists) continue;
   let S; try { S = JSON.parse(snap.data().state); } catch { continue; }
   if (!S || S.sample) continue;
+  phones += toks.length;
   const seenRef = db.collection('meta').doc('seen-' + ref.id), seen = (await seenRef.get()).data() || null;
   const todo = attention(S, toks, seen, now, zoneOf(toks));
-  const list = [...plan(S, toks, from, now, zoneOf(toks)), ...todo.out];
+  const test = process.env.SEND_TEST !== 'true' ? [] : toks.map(x => ({ token: x.id, id: 'test', lang: x.lang === 'ar' ? 'ar' : 'en', title: x.lang === 'ar' ? '🔔 إشعار تجريبي' : '🔔 Test notification', body: x.lang === 'ar' ? 'الإشعارات تعمل على هذا الجهاز.' : 'Notifications work on this device.' }));
+  const list = [...test, ...plan(S, toks, from, now, zoneOf(toks)), ...todo.out];
   for (let i = 0; i < list.length; i += 400) {
     const chunk = list.slice(i, i + 400);
     const res = await fcm.sendEach(chunk.map(n => ({
@@ -51,4 +53,4 @@ for (const { ref, toks } of byFam.values()) {
   if (todo.seen) await seenRef.set(todo.seen);
 }
 await metaRef.set({ last: now }, { merge: true });
-console.log(`Families with phones: ${byFam.size}. Sent: ${sent}. Failed: ${failed}. Old devices removed: ${removed}.`);
+console.log(`Families: ${byFam.size}. Phones: ${phones}. Sent: ${sent}. Failed: ${failed}. Old devices removed: ${removed}.`);
