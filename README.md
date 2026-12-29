@@ -40,7 +40,8 @@ Never commit family backups or other family data to this repository – it is pu
 ## Changing the family code
 If someone outside the family has the code, a parent can replace it: **👪 Family → Change the family code**, then the
 parent PIN. The board moves to the new code with everything on it, and the old code stops opening it. Every other device
-asks for the new link once and then keeps its own settings. This needs the current `firestore.rules` to be published.
+asks for the new link once and then keeps its own settings and notifications. On an iPhone, paste the link into the app on the
+Home Screen. On the PC with the reminders timer, open the timer file again and type 2. This needs the current `firestore.rules` to be published.
 
 ## Also included
 - **Prayer times** for UAE cities (or the device's location), calculated on the device, with optional reminders.
