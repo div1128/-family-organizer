@@ -110,6 +110,12 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
   return out;
 }
 
+// The next minute, up to `until`, at which plan() has something to send; 0 if there is none.
+export function nextDue(S, tokens, now, until, tz) {
+  for (let at = (Math.floor(now / 60e3) + 1) * 60e3; at <= until; at += 60e3) if (plan(S, tokens, now, at, tz).length) return at;
+  return 0;
+}
+
 const isGro = l => /grocer|shopping|مشتريات|تسوق|بقالة/i.test(l.name || '');
 // Same rule as isOk in index.html: approval holds for the name and amount that were approved.
 const approved = i => !!i.ok && (!('qty' in i) || i.ok === JSON.stringify([String(i.text).trim().toLowerCase(), +i.qty || 0, (+i.qty && i.unit) || '']));
