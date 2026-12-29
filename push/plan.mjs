@@ -51,7 +51,7 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
   const fmt = (time, lang) => {
     if (!okTime(time)) return '';
     const [h, m] = time.split(':').map(Number);
-    return new Date(Date.UTC(2000, 0, 1, h, m)).toLocaleTimeString(lang === 'ar' ? 'ar-AE' : 'en-GB', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
+    return new Date(Date.UTC(2000, 0, 1, h, m)).toLocaleTimeString(lang === 'ar' ? 'ar-AE' : 'en-GB', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit', hour12: true });
   };
   const names = e => evWho(S, e).map(id => M(id).name);
   // member: one id, or a list of ids; none means everyone

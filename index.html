@@ -563,7 +563,7 @@ if(window.claude&&claude.use){
 }else stK='preview';
 
 /* clock */
-function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
+function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit',hour12:true});
   $('#dates').textContent=d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(hj(d)?' · '+hj(d):'')}
 setInterval(tick,15000);
 
@@ -589,7 +589,7 @@ function langMenu(anchor){const old=document.querySelector('.lmenu');old?.remove
 $('#langBtn').addEventListener('click',e=>langMenu(e.currentTarget));
 
 /* render */
-const fmtT=s=>{if(!s)return'';const [h,m]=s.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit'})};
+const fmtT=s=>{if(!s)return'';const [h,m]=s.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit',hour12:true})};
 const fmtDT=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})};
 function opts(sel,blank){$(sel).innerHTML=(blank?`<option value="">${esc(blank)}</option>`:'')+S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}
 function render(){
@@ -1501,7 +1501,7 @@ function prayCalc(date,lat,lng,tz){const R=Math.PI/180,sin=d=>Math.sin(d*R),cos=
 const PRK=['fajr','dhuhr','asr','maghrib','isha'];
 function prayConf(){return Object.assign({on:true,remind:true,city:'dubai'},S.prayer||{})}
 function prayTimes(d){const c=prayConf();const ll=c.city==='here'&&isFinite(c.lat)?[c.lat,c.lng]:PRAY_CITIES[c.city]||PRAY_CITIES.dubai;return prayCalc(d,ll[0],ll[1],-d.getTimezoneOffset()/60)}
-const hm=d=>d.toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit'});
+const hm=d=>d.toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit',hour12:true});
 function renderPray(){const c=prayConf(),card=$('#prayCard'),hp=$('#hpray');if(!card||!hp)return;hp.style.display=c.on?'':'none';if(!c.on)return;
   const now=new Date(),P=prayTimes(now);if(!P){card.style.display='none';return}
   let nk=PRK.find(k=>P[k]>now),nt=nk?P[nk]:null;if(!nk){nk='fajr';nt=prayTimes(addD(now,1)).fajr}
@@ -1510,7 +1510,7 @@ function renderPray(){const c=prayConf(),card=$('#prayCard'),hp=$('#hpray');if(!
   const mins=Math.max(0,Math.round((nt-now)/60000)),txt=mins>=60?`${Math.floor(mins/60)}h ${mins%60}m`:`${mins}m`;
   const cd=lang==='ar'?txt.replace('h',' س').replace('m',' د'):txt;$('#prayNext').textContent=t('prayIn',t('pr_'+nk),cd);
   hp.title=t('prayH')+' · '+(c.city==='here'?t('prayHere'):t('city_'+c.city));
-  hp.innerHTML='<div class="hp ic" aria-hidden="true">🕌</div>'+PRK.map(k=>{const nx=k===nk&&P[k]>now;return`<div class="hp${nx?' next':''}"><span>${esc(t('pr_'+k))}</span><b>${esc(hm(P[k]))}</b>${nx?`<i>${esc(cd)}</i>`:''}</div>`}).join('')}
+  hp.innerHTML='<div class="hp ic" aria-hidden="true">🕌</div>'+PRK.map(k=>{const nx=k===nk&&P[k]>now;return`<div class="hp${nx?' next':''}"><span>${esc(t('pr_'+k))}</span><b>${esc(hm(P[k]).replace(/\s*[ap]m$/i,''))}</b>${nx?`<i>${esc(cd)}</i>`:''}</div>`}).join('')}
 setInterval(renderPray,30000);
 {const w=document.createElement('div');w.className='pz';w.style.marginTop='10px';
  w.innerHTML=`<label class="row mute" style="font-size:14px"><span id="prayForL"></span><select id="praySel" style="width:auto"></select></label><label class="row mute" style="font-size:14px;margin-top:6px"><input type="checkbox" id="prayRemT" style="width:22px;height:22px;min-height:0;accent-color:#9d8be0"><span id="prayRemL"></span></label><label class="row mute" style="font-size:14px;margin-top:4px"><input type="checkbox" id="prayOffT" style="width:22px;height:22px;min-height:0;accent-color:#9d8be0"><span id="prayOffL"></span></label><p class="mute" id="prayNoteL" style="font-size:12px;margin:4px 0 0"></p>`;
@@ -1536,7 +1536,7 @@ async function startShow(){if($('#show'))return;const recs=await IDB.all();showU
   const o=document.createElement('div');o.id='show';if(!srcs.length)o.classList.add('empty');o.setAttribute('role','dialog');o.innerHTML=`<div class="showinfo"><b id="shClock"></b><span id="shDate"></span><span id="shPray"></span></div>`;
   srcs.forEach(u=>{const i=document.createElement('img');i.src=u;i.alt='';o.prepend(i)});document.body.appendChild(o);
   let n=0;const imgs=[...o.querySelectorAll('img')].reverse();const step=()=>{imgs.forEach((im,i)=>im.classList.toggle('on',i===n%imgs.length));n++;
-    const d=new Date();o.querySelector('#shClock').textContent=d.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});o.querySelector('#shDate').textContent=d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})+(hj(d)?' · '+hj(d):'');
+    const d=new Date();o.querySelector('#shClock').textContent=d.toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit',hour12:true});o.querySelector('#shDate').textContent=d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})+(hj(d)?' · '+hj(d):'');
     const c=prayConf();if(c.on){const P=prayTimes(d),k=PRK.find(k=>P&&P[k]>d);o.querySelector('#shPray').textContent=k?'🕌 '+t('pr_'+k)+' '+hm(P[k]):''}};
   step();showTimer=setInterval(step,9000);o.addEventListener('click',()=>{clearInterval(showTimer);o.remove();lastAct=Date.now()})}
 function showMins(){return +(ls.get('fo-show')||0)}

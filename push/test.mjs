@@ -32,10 +32,10 @@ test('events are announced ahead of time, repeats included', () => {
 
 test('the text says the day and the current time of the event', () => {
   const S = board({ events: [{ id: 'e', title: 'Dentist', date: '2026-12-25', time: '16:00', member: 'c', rem: 1440 }] });
-  assert.match(run(S, '16:00').find(n => n.token === 'T-any').body, /^Tomorrow 16:00/);
+  assert.match(run(S, '16:00').find(n => n.token === 'T-any').body, /^Tomorrow 4:00\spm/);
   Object.assign(S.events[0], { date: D, time: '22:15', rem: 0 }); // edited
   assert.equal(run(S, '16:00').length, 0);
-  assert.match(run(S, '22:15').find(n => n.token === 'T-any').body, /^Today 22:15/);
+  assert.match(run(S, '22:15').find(n => n.token === 'T-any').body, /^Today 10:15\spm/);
 });
 
 test('one device with a wrong time zone does not shift the reminders', () => {
