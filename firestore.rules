@@ -17,7 +17,10 @@ service cloud.firestore {
 
     // One document per family. The 20-character family code is the key:
     // only a device that knows the code can open or change that family's board.
-    // A new board can only be created with an unused invite code.
+    // A new board can only be created with an unused invite code, or by changing a family's code.
+    // Changing the code moves the board to a new document and blanks the old one in the same step.
+    // The old document keeps only `next`, a hash of the new code: it proves which document replaced it,
+    // allows one replacement only, and does not reveal the new code to someone who has the old one.
     match /families/{fid} {
       allow get: if request.auth != null && fid.size() >= 20;
       allow create: if request.auth != null && fid.size() >= 20
@@ -27,9 +30,27 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/Invites/$(request.resource.data.invite)).data.get('usedBy', null) == null
         && getAfter(/databases/$(database)/documents/Invites/$(request.resource.data.invite)).data.usedBy == fid
         && request.resource.data.state.size() < 900000;
+      // The new document, when the code changes.
+      allow create: if request.auth != null && fid.size() >= 20
+        && request.resource.data.keys().hasOnly(['state', 'rev', 'updated', 'invite', 'from'])
+        && request.resource.data.rev == 1
+        && request.resource.data.from is string
+        && get(/databases/$(database)/documents/families/$(request.resource.data.from)).data.get('next', null) == null
+        && getAfter(/databases/$(database)/documents/families/$(request.resource.data.from)).data.next == hashing.sha256(fid).toHexString().lower()
+        && request.resource.data.get('invite', null) == get(/databases/$(database)/documents/families/$(request.resource.data.from)).data.get('invite', null)
+        && request.resource.data.state.size() < 900000;
+      // The old document, when the code changes. After this it can never be written again.
       allow update: if request.auth != null
-        && request.resource.data.keys().hasOnly(['state', 'rev', 'updated', 'invite'])
+        && resource.data.get('next', null) == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'rev', 'updated', 'next'])
+        && request.resource.data.next is string && request.resource.data.next.size() == 64
+        && request.resource.data.state == 'null'
+        && request.resource.data.rev == resource.data.rev + 1;
+      allow update: if request.auth != null
+        && resource.data.get('next', null) == null
+        && request.resource.data.keys().hasOnly(['state', 'rev', 'updated', 'invite', 'from'])
         && request.resource.data.get('invite', null) == resource.data.get('invite', null)
+        && request.resource.data.get('from', null) == resource.data.get('from', null)
         && request.resource.data.rev == resource.data.rev + 1
         && request.resource.data.state.size() < 900000;
       allow list, delete: if false;
