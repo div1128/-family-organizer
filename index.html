@@ -563,9 +563,12 @@ if(window.claude&&claude.use){
 }else stK='preview';
 
 /* clock */
-function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit',hour12:true});
+function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit',hour12:true});if($('#shClock'))$('#shClock').textContent=$('#clock').textContent;
   $('#dates').textContent=d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(hj(d)?' · '+hj(d):'')}
-setInterval(tick,15000);
+/* runs f as each minute starts, so clocks change with the phone's own, and at once when the app is opened again */
+function onMinute(f){let w=0;const go=()=>{clearTimeout(w);f();w=setTimeout(go,60000-Date.now()%60000+20)};w=setTimeout(go,60000-Date.now()%60000+20);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});addEventListener('pageshow',go)}
+onMinute(tick);
 
 /* language */
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -1336,7 +1339,7 @@ function due(){const now=new Date(),out=[],me=ls.get('fo-me')||'',mine=id=>!me||
   return out.filter(([id,d])=>!isNaN(d)&&now>=d&&now-d<6*3600e3&&!fired[id])}
 function checkRem(){const list=due();if(!list.length)return;list.forEach(([id,,title,sub])=>{fired[id]=Date.now();toast(title,sub||t('reminder'))});chime();say(list.map(x=>x[2]+'. '+(x[3]||'')).join('. '));
   const cut=Date.now()-3*864e5;for(const k in fired)if(fired[k]<cut)delete fired[k];ls.set('fo-fired',JSON.stringify(fired))}
-setInterval(checkRem,20000);setTimeout(checkRem,1500);
+setInterval(checkRem,20000);onMinute(checkRem);setTimeout(checkRem,1500);
 
 /* reminders: phone calendar (.ics with alarm) */
 const icsEsc=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
