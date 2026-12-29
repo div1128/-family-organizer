@@ -2,7 +2,7 @@
 // that has devices signed up. Needs the FIREBASE_SERVICE_ACCOUNT repository secret.
 // Prints only counts, because this repository's job logs are public.
 import admin from 'firebase-admin';
-import { plan, attention } from './plan.mjs';
+import { plan, attention, zoneOf } from './plan.mjs';
 
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
 if (!raw) { console.log('No FIREBASE_SERVICE_ACCOUNT secret yet: nothing to send.'); process.exit(0); }
@@ -29,8 +29,8 @@ for (const { ref, toks } of byFam.values()) {
   let S; try { S = JSON.parse(snap.data().state); } catch { continue; }
   if (!S || S.sample) continue;
   const seenRef = db.collection('meta').doc('seen-' + ref.id), seen = (await seenRef.get()).data() || null;
-  const todo = attention(S, toks, seen, now, toks[0].tz);
-  const list = [...plan(S, toks, from, now, toks[0].tz), ...todo.out];
+  const todo = attention(S, toks, seen, now, zoneOf(toks));
+  const list = [...plan(S, toks, from, now, zoneOf(toks)), ...todo.out];
   for (let i = 0; i < list.length; i += 400) {
     const chunk = list.slice(i, i + 400);
     const res = await fcm.sendEach(chunk.map(n => ({
