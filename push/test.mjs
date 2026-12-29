@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { plan, attention, zoned } from './plan.mjs';
+import { plan, attention, zoned, zoneOf } from './plan.mjs';
 import { prayers } from './pray.mjs';
 
 const TZ = 'Asia/Dubai', at = (d, t) => zoned(d, t, TZ);
@@ -28,6 +28,19 @@ test('events are announced ahead of time, repeats included', () => {
   assert.match(l[0].title, /Dentist/);
   S.events[0].rem = -1;
   assert.equal(run(S, '15:02').length, 0);
+});
+
+test('the text says the day and the current time of the event', () => {
+  const S = board({ events: [{ id: 'e', title: 'Dentist', date: '2026-12-25', time: '16:00', member: 'c', rem: 1440 }] });
+  assert.match(run(S, '16:00').find(n => n.token === 'T-any').body, /^Tomorrow 4:00\spm/);
+  Object.assign(S.events[0], { date: D, time: '22:15', rem: 0 }); // edited
+  assert.equal(run(S, '16:00').length, 0);
+  assert.match(run(S, '22:15').find(n => n.token === 'T-any').body, /^Today 10:15\spm/);
+});
+
+test('one device with a wrong time zone does not shift the reminders', () => {
+  assert.equal(zoneOf([{ tz: 'UTC' }, { tz: TZ }]), TZ);
+  assert.equal(zoneOf([{ tz: 'Europe/Paris' }, { tz: TZ }, { tz: 'Europe/Paris' }]), 'Europe/Paris');
 });
 
 test('an event for several people reaches each of them and nobody else', () => {

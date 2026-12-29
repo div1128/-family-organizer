@@ -4,10 +4,10 @@
 import { prayers } from './pray.mjs';
 
 const TX = {
-  en: { rem: 'Reminder', tasks: 'Unfinished tasks', left: n => n === 1 ? '1 task left' : `${n} tasks left`, appts: 'Appointments', tomorrow: 'Tomorrow', task: 'Task',
+  en: { rem: 'Reminder', tasks: 'Unfinished tasks', left: n => n === 1 ? '1 task left' : `${n} tasks left`, appts: 'Appointments', today: 'Today', tomorrow: 'Tomorrow', task: 'Task',
     gro: n => n === 1 ? '1 grocery item needs approval' : `${n} grocery items need approval`, rew: n => `${n} claimed a reward`,
     pray: n => `Time for ${n} prayer`, fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
-  ar: { rem: 'تذكير', tasks: 'مهام غير منجزة', left: n => n === 1 ? 'مهمة واحدة متبقية' : `${n} مهام متبقية`, appts: 'المواعيد', tomorrow: 'غداً', task: 'مهمة',
+  ar: { rem: 'تذكير', tasks: 'مهام غير منجزة', left: n => n === 1 ? 'مهمة واحدة متبقية' : `${n} مهام متبقية`, appts: 'المواعيد', today: 'اليوم', tomorrow: 'غداً', task: 'مهمة',
     gro: n => n === 1 ? 'صنف واحد بانتظار الموافقة' : `أصناف بانتظار الموافقة: ${n}`, rew: n => `مكافأة جديدة: ${n}`,
     pray: n => `حان وقت صلاة ${n}`, fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' },
 };
@@ -39,6 +39,9 @@ export function occurs(e, k) {
 // Who an event is for (same rule as evW in index.html). An empty list means everyone.
 const evWho = (S, e) => (Array.isArray(e.members) && e.members.includes(e.member) ? e.members : [e.member]).filter(id => (S.members || []).some(m => m.id === id));
 
+// The time zone most of the family's devices use, so one device with a wrong clock setting can't shift every reminder.
+export const zoneOf = toks => { const n = {}; toks.forEach(x => { n[x.tz] = (n[x.tz] || 0) + 1; }); return Object.keys(n).sort((a, b) => n[b] - n[a] || (b === 'Asia/Dubai') - (a === 'Asia/Dubai'))[0]; };
+
 // state: the family board; tokens: [{id, member, lang}]; window (from, now] in ms.
 // Returns [{token, id, title, body, lang}].
 export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
@@ -48,7 +51,7 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
   const fmt = (time, lang) => {
     if (!okTime(time)) return '';
     const [h, m] = time.split(':').map(Number);
-    return new Date(Date.UTC(2000, 0, 1, h, m)).toLocaleTimeString(lang === 'ar' ? 'ar-AE' : 'en-GB', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
+    return new Date(Date.UTC(2000, 0, 1, h, m)).toLocaleTimeString(lang === 'ar' ? 'ar-AE' : 'en-GB', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit', hour12: true });
   };
   const names = e => evWho(S, e).map(id => M(id).name);
   // member: one id, or a list of ids; none means everyone
@@ -62,7 +65,7 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
       const k = addDays(today, i);
       if (!occurs(e, k)) continue;
       const at = zoned(k, e.time, tz) - e.rem * 60000;
-      if (inWin(at)) send(`e:${e.id}:${k}`, evWho(S, e), L => ({ title: '📅 ' + e.title, body: [fmt(e.time, L), names(e).join(L === 'ar' ? '، ' : ', ')].filter(Boolean).join(' · ') || TX[L].rem }));
+      if (inWin(at)) send(`e:${e.id}:${k}`, evWho(S, e), L => ({ title: '📅 ' + e.title, body: [[k === today ? TX[L].today : k === addDays(today, 1) ? TX[L].tomorrow : new Date(k + 'T00:00Z').toLocaleDateString(L === 'ar' ? 'ar-AE' : 'en-GB', { timeZone: 'UTC', weekday: 'long' }), fmt(e.time, L)].filter(Boolean).join(' '), names(e).join(L === 'ar' ? '، ' : ', ')].filter(Boolean).join(' · ') || TX[L].rem }));
     }
   });
   // Daily task reminders

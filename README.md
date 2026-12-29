@@ -27,6 +27,8 @@ Each phone gets its own person's reminders, plus those for everyone. An event ca
    `Authorization: Bearer <token>` and `Accept: application/vnd.github+json`. The token is a fine-grained GitHub token for this repository only, with only Actions: Read and write.
 4. **Each phone**: open the board, choose who the screen is for, tap "Turn on phone notifications". On an iPhone, add the board to the Home Screen first and open it from there.
 
+To check delivery, run the "Phone reminders" workflow by hand with the test box ticked: every signed-up phone gets a test notification.
+
 Tests: `node --test push/test.mjs`
 
 Until step 2 of the setup is done, the app runs in "this device only" mode (saved in the browser, no sync).
