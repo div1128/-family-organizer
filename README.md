@@ -40,5 +40,5 @@ Never commit family backups or other family data to this repository – it is pu
 - **Photo slideshow** on the wall screen after a set idle time. Photos stay on that device only.
 - **Install as an app**: `manifest.webmanifest`, icons and `sw.js` let browsers add it to the home screen, full screen, and keep working offline.
 - **Colour themes**.
-- **Grocery approval**: anyone can add groceries, but in shopping mode an item can only be ticked off once a parent approves it with the parent PIN. Items added or changed later need approving again. Only a parent can set quantities; everyone else adds items by name.
+- **Grocery approval**: anyone can add groceries, but an item can only be ticked off once a parent approves it with the parent PIN. On the board, a parent ticking an item approves it too. Items added or changed later need approving again. Only a parent can set quantities; everyone else adds items by name.
 - **Parent PIN** (lock mode): only a parent can change the board, and the same PIN approves the groceries. Set `PIN_ON` to `false` in `index.html` to ask for it only when approving groceries; saved PINs are kept.
