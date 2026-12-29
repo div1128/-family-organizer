@@ -22,9 +22,10 @@ Each phone gets its own person's reminders, plus those for everyone. An event ca
 1. **Web push key** (optional): Firebase's built-in key is used while `window.FO_VAPID` in `index.html` is empty. To use your own: Firebase → Project settings → Cloud Messaging → Web Push certificates → Generate key pair, and put the public key there.
 2. **Server key**: Firebase → Project settings → Service accounts → Generate new private key. Paste the whole file into a GitHub repository
    secret named `FIREBASE_SERVICE_ACCOUNT` (Settings → Secrets and variables → Actions). Never put it anywhere else.
-3. **Timer**: GitHub's own schedule can be hours late, so a free cron-job.org job starts the "Phone reminders" workflow every 5 minutes:
-   `POST https://api.github.com/repos/div1128/-family-organizer/actions/workflows/reminders.yml/dispatches` with the body `{"ref":"main"}` and the headers
-   `Authorization: Bearer <token>` and `Accept: application/vnd.github+json`. The token is a fine-grained GitHub token for this repository only, with only Actions: Read and write.
+3. **Timer**: GitHub's own schedule can be hours late, so a Windows PC starts the "Phone reminders" workflow every 5 minutes. Double-click `push/family-reminders-timer.cmd`
+   on the PC and follow it; open it again to change the token or remove the timer. It needs a fine-grained GitHub token for this repository only, with only Actions: Read and write,
+   which stays encrypted on that PC. It works while the PC is on, awake and signed in. After a break, reminders from the last 3 hours are still sent; GitHub's schedule is the backup.
+   Several timers can run together, because each run only sends what came due since the last one.
 4. **Each phone**: open the board, choose who the screen is for, tap "Turn on phone notifications". On an iPhone, add the board to the Home Screen first and open it from there.
 
 To check delivery, run the "Phone reminders" workflow by hand with the test box ticked: every signed-up phone gets a test notification.
