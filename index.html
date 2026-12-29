@@ -485,10 +485,11 @@ function mergeObj(b,m,t){const o={...t};for(const k in m){if(JSON.stringify(m[k]
 /* if this device rearranged the profiles, keep its order; people only the other device knows go last */
 function mergeOrder(b,m,out){const ids=a=>a.map(x=>x.id),bi=ids(b),mi=ids(m);if(bi.filter(i=>mi.includes(i)).join()===mi.filter(i=>bi.includes(i)).join())return out;
   const at=x=>{const i=mi.indexOf(x.id);return i<0?1e9:i};return [...out].sort((x,y)=>at(x)-at(y))}
-function mergeState(b,m,t){const o={...t};for(const c of ['members','habits','lists','events','rewards','secs'])if(c!=='secs'||b[c]||m[c]||t[c])o[c]=merge3(b[c]||[],m[c]||[],t[c]||[]);o.members=mergeOrder(b.members||[],m.members||[],o.members);if(JSON.stringify(m.spent)!==JSON.stringify(b.spent))o.spent={...(t.spent||{}),...(m.spent||{})};if(JSON.stringify(m.nudges)!==JSON.stringify(b.nudges))o.nudges=m.nudges;if(m.family!==b.family)o.family=m.family;if(m.pinHash!==b.pinHash){o.pinHash=m.pinHash;o.pinSalt=m.pinSalt}if(m.palette!==b.palette)o.palette=m.palette;if(m.starter)o.starter=true;if(JSON.stringify(m.aisles)!==JSON.stringify(b.aisles))o.aisles=m.aisles;for(const c of ['pics','cat','sec']){const bp=b[c]||{},mp=m[c]||{},op={...(t[c]||{})};for(const k of new Set([...Object.keys(bp),...Object.keys(mp)]))if(mp[k]!==bp[k]){if(mp[k])op[k]=mp[k];else delete op[k]}if(b[c]||m[c]||t[c])o[c]=op}if(JSON.stringify(m.mealAvoid)!==JSON.stringify(b.mealAvoid))o.mealAvoid=m.mealAvoid;if(JSON.stringify(m.prayer)!==JSON.stringify(b.prayer))o.prayer=m.prayer;o.sample=false;if(m.fresh!==b.fresh)o.fresh=m.fresh;return o}
-const BASE=JSON.parse(JSON.stringify(S));let restored=false;
+function mergeState(b,m,t){const o={...t};for(const c of ['members','habits','lists','events','rewards','secs'])if(c!=='secs'||b[c]||m[c]||t[c])o[c]=merge3(b[c]||[],m[c]||[],t[c]||[]);o.members=mergeOrder(b.members||[],m.members||[],o.members);for(const c of ['spent','kept']){const bs=b[c]||{},ms=m[c]||{},os={...(t[c]||{})};for(const k of new Set([...Object.keys(bs),...Object.keys(ms)])){const d=(ms[k]||0)-(bs[k]||0);if(d)os[k]=(os[k]||0)+d}if(b[c]||m[c]||t[c])o[c]=os}if(JSON.stringify(m.nudges)!==JSON.stringify(b.nudges))o.nudges=m.nudges;if(m.family!==b.family)o.family=m.family;if(m.pinHash!==b.pinHash){o.pinHash=m.pinHash;o.pinSalt=m.pinSalt}if(m.palette!==b.palette)o.palette=m.palette;if(m.starter)o.starter=true;if(JSON.stringify(m.aisles)!==JSON.stringify(b.aisles))o.aisles=m.aisles;for(const c of ['pics','cat','sec']){const bp=b[c]||{},mp=m[c]||{},op={...(t[c]||{})};for(const k of new Set([...Object.keys(bp),...Object.keys(mp)]))if(mp[k]!==bp[k]){if(mp[k])op[k]=mp[k];else delete op[k]}if(b[c]||m[c]||t[c])o[c]=op}if(JSON.stringify(m.mealAvoid)!==JSON.stringify(b.mealAvoid))o.mealAvoid=m.mealAvoid;if(JSON.stringify(m.prayer)!==JSON.stringify(b.prayer))o.prayer=m.prayer;o.sample=false;if(m.fresh!==b.fresh)o.fresh=m.fresh;return o}
+/* BASE is the board as the database last had it. Changes made here are worked out against it */
+let BASE=JSON.parse(JSON.stringify(S)),restored=false;
 try{const p=JSON.parse(ls.get('fo-pending')||'null');ls.set('fo-pending','');
-  if(p&&p.mine&&p.base&&Date.now()-p.at<864e5&&!(p.base.sample&&S.sample)){const mg=mergeState(p.base,p.mine,S);if(JSON.stringify(mg)!==JSON.stringify(S)){S=mg;restored=true}}}catch(e){}
+  if(p&&p.mine&&p.base&&Date.now()-p.at<30*864e5&&!(p.base.sample&&S.sample)){const mg=mergeState(p.base,p.mine,S);if(JSON.stringify(mg)!==JSON.stringify(S)){S=mg;restored=true}}}catch(e){}
 let view={tv:ls.get('fo-tv')||'day',wk:0,who:'all',list:S.lists[0]?.id,ai:'quick',cal:'month',mon:new Date(new Date().getFullYear(),new Date().getMonth(),1),sel:key(new Date())};
 const M=id=>S.members.find(m=>m.id===id);
 const av=(id,cls='')=>{const m=M(id);if(!m)return'';return`<span class="av ${cls}" style="background-color:${esc(m.color)}" title="${esc(m.name)}">${esc(m.name[0])}</span>`};
@@ -543,7 +544,8 @@ const secNorm=x=>String(x).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').tr
 let dict=null,tts=null,smpImg=false,dictOn=false,art=null,dl=null,smp=undefined,timer=0,edits=0,pubs=Promise.resolve(),dirty=false,readOnly=false;
 const st=k=>$('#saveSt').textContent=k?t(k):'';let stK=S.sample?'sample':'saved';
 const setSt=k=>{stK=k;st(k)};
-function save(delay=1500){if(readOnly)return;dirty=true;edits++;S.sample=false;ls.set('fo-pending',JSON.stringify({base:BASE,mine:S,at:Date.now()}));setSt('saving');clearTimeout(timer);timer=setTimeout(pub,delay);render()}
+function save(delay=1500){if(readOnly)return;dirty=true;edits++;S.sample=false;keepPending();setSt('saving');clearTimeout(timer);timer=setTimeout(pub,delay);render()}
+const keepPending=()=>ls.set('fo-pending',JSON.stringify({base:BASE,mine:S,at:Date.now()}));
 /* closing the app soon after a change must not leave the old version for the phone reminders: save at once */
 function saveNow(){if(!timer)return;pub()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});addEventListener('pagehide',saveNow);
@@ -551,7 +553,23 @@ function buildDoc(){const j=JSON.stringify(S).replace(/</g,'\\u003c');return TEM
 /* one at a time: two saves at once would look like a conflict with another device */
 function pub(){clearTimeout(timer);timer=0;return pubs=pubs.then(pub1)}
 async function pub1(){if(!art){setSt(dirty?'localOnly':'');return}
-  const n=edits;try{dropBigPhotos();await art.publish(buildDoc());if(n===edits){dirty=false;ls.set('fo-pending','');setSt('saved')}}catch(e){const c=e&&e.code;if(c==='not_granted'||c==='not_writer'){readOnly=true;ls.set('fo-pending','');setSt('viewOnly')}else if(c==='conflict')setSt('conflict');else if(c==='too_big'){setSt('tooBig');toast(t('couldNot'),t('tooBigSub'))}else setSt('couldNot')}}
+  if(!dirty)return;
+  for(let i=0;;i++){const n=edits;try{dropBigPhotos();const sent=JSON.stringify(S);await art.publish(buildDoc());BASE=JSON.parse(sent);if(n===edits){dirty=false;ls.set('fo-pending','');setSt('saved')}else keepPending();return}
+    catch(e){const c=e&&e.code;
+      /* another device saved first. Its changes are merged in by now (FO_sync), so try again */
+      if(c==='conflict'&&i<6){await new Promise(r=>setTimeout(r,Math.random()*250*(i+1)));continue}
+      if(c==='not_granted'||c==='not_writer'){readOnly=true;ls.set('fo-pending','');setSt('viewOnly')}else if(c==='too_big'){setSt('tooBig');toast(t('couldNot'),t('tooBigSub'))}else setSt('couldNot');return}}}
+/* makes a equal to b but keeps the objects in it, because an open window can be holding one */
+function into(a,b){const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);for(const k of Object.keys(a))if(!(k in b))delete a[k];
+  for(const k of Object.keys(b)){const x=a[k],y=b[k];if(JSON.stringify(x)===JSON.stringify(y))continue;
+    a[k]=Array.isArray(x)&&Array.isArray(y)&&y.every(i=>i&&i.id)?y.map(i=>{const o=x.find(j=>j&&j.id===i.id);return o?into(o,i):i}):plain(x)&&plain(y)?into(x,y):y}return a}
+/* a newer board from another device is brought in without reloading, so that typing and open windows stay */
+window.FO_sync=R=>{if(!R||!Array.isArray(R.members)||document.querySelector('.wiz'))return false;
+  const was=JSON.stringify(S.members);into(S,JSON.parse(JSON.stringify(dirty?mergeState(BASE,S,R):R)));BASE=JSON.parse(JSON.stringify(R));if(dirty)keepPending();
+  if(view.who!=='all'&&!GRP[view.who]&&!M(view.who))view.who='all';
+  if(JSON.stringify(S.members)!==was){const f=['#hWho','#iWho','#eRep','#eRem','#mRole'].map(q=>[$(q),$(q).value]);fillForms();f.forEach(([e,v])=>{if([...e.options].some(o=>o.value===v))e.value=v})}
+  render();if(kidId)kidView(kidId);return true};
+window.FO_resume=()=>{if(dirty)pub()};
 if(restored){dirty=true;stK='saving'}
 addEventListener('online',()=>{if(dirty)pub()});setInterval(()=>{if(dirty&&stK==='couldNot'&&navigator.onLine!==false)pub()},30000);
 if(window.claude&&claude.use){
@@ -569,6 +587,12 @@ function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString(
 function onMinute(f){let w=0;const go=()=>{clearTimeout(w);f();w=setTimeout(go,60000-Date.now()%60000+20)};w=setTimeout(go,60000-Date.now()%60000+20);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});addEventListener('pageshow',go)}
 onMinute(tick);
+/* a board left open moves on to the new day */
+let dayK=key(new Date());
+onMinute(()=>{const k=key(new Date()),o=dayK;if(k===o)return;dayK=k;const n=new Date(),d=new Date(o+'T00:00');
+  if(view.sel===o)view.sel=k;if($('#eDate').value===o&&!$('#eTitle').value)$('#eDate').value=k;
+  if(view.mon.getFullYear()===d.getFullYear()&&view.mon.getMonth()===d.getMonth())view.mon=new Date(n.getFullYear(),n.getMonth(),1);
+  render();if(kidId)kidView(kidId)});
 
 /* language */
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -714,7 +738,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     floatText(cx,cy,`+1 ${pick(t('cheers'))}${m&&m.role==='Child'?', '+m.name:''}!`);
     if(all&&mine.length)setTimeout(()=>bigCheer(m),650);
     return}
-  if(D.dh){S.habits=S.habits.filter(x=>x.id!==D.dh);save();return}
+  if(D.dh){dropHabit(D.dh);save();return}
   if(D.de){const [id,k]=D.de.split('|'),ev=S.events.find(x=>x.id===id);if(ev&&ev.rep&&k){ev.skip=[...(ev.skip||[]),k]}else S.events=S.events.filter(x=>x.id!==id);save();return}
   if(D.ed){editSheet(D.ed);return}
   if(b.id==='kidGo'){kidView(view.who);return}
@@ -738,7 +762,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     if(navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent))navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');return}
   if(b.id==='clearDone'){const L=S.lists.find(l=>l.id===view.list);if(L){L.items=L.items.filter(i=>!i.done);save()}return}
 });
-document.addEventListener('change',e=>{const c=e.target;if(c.dataset.i){const L=S.lists.find(l=>l.id===view.list);const it=L.items.find(i=>i.id===c.dataset.i);it.done=c.checked;
+document.addEventListener('change',e=>{const c=e.target;if(c.dataset.i){const L=S.lists.find(l=>l.id===view.list);const it=L.items.find(i=>i.id===c.dataset.i);if(c.checked&&!mayTick(L,it)){c.checked=false;flash('⏳ '+t('okWait'));return}it.done=c.checked;
   if(c.checked){const r=c.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,24);happy(.6);save(3500)}else save()}});
 
 /* weekly star chart */
@@ -838,10 +862,11 @@ function hdBuild(){const me=M(hdId);if(!me)return;
   q('#hdGroF').addEventListener('submit',e=>{e.preventDefault();const v=q('#hdGroIn').value.trim().slice(0,80);if(!v)return;groList().items.push(groTyped(v,me.id));q('#hdGroIn').value='';save()});
   q('#hdRemF').addEventListener('submit',e=>{e.preventDefault();const v=q('#hdRemIn').value.trim().slice(0,120),at=q('#hdRemAt').value;if(!v||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at))return;remList().items.push({id:uid(),text:v,member:me.id,remind:at,done:false,by:me.id});q('#hdRemIn').value='';q('#hdRemAt').value='';save()});
   q('#hdCust').addEventListener('click',hdCustom);q('#hdBack')?.addEventListener('click',hdClose);q('#hdLangB')?.addEventListener('click',e=>langMenu(e.currentTarget));q('#hdCookGo').addEventListener('click',hdCook);q('#hdPick').addEventListener('click',()=>pkOpen(groList().id,true));q('#hdShop').addEventListener('click',()=>shopMode(groList().id,true));
-  $('#helperDash').addEventListener('click',e=>{const b=e.target.closest('[data-hi],[data-hdel],[data-hmiss]');if(!b)return;
-    if(b.dataset.hi){S.lists.forEach(l=>l.items.forEach(i=>{if(i.id===b.dataset.hi){i.done=!i.done;if(i.done){const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,24);happy(.6)}}}));save(3000);return}
-    if(b.dataset.hdel){const L=remList();L.items=L.items.filter(i=>!(i.id===b.dataset.hdel&&i.member===me.id));save();return}
-    if(b.dataset.hmiss){const G=groList();JSON.parse(b.dataset.hmiss).forEach(x=>{const n=groItem(String(x).slice(0,80),me.id);if(!G.items.some(i=>!i.done&&picKey(i.text)===picKey(n.text)))G.items.push(n)});b.disabled=true;b.textContent=HL('added');save()}})}
+  /* the page is rebuilt inside the same box, so this is added only once */
+  const hb=$('#helperDash');if(hb._on)return;hb._on=true;hb.addEventListener('click',e=>{const b=e.target.closest('[data-hi],[data-hdel],[data-hmiss]');if(!b)return;
+    if(b.dataset.hi){S.lists.forEach(l=>l.items.forEach(i=>{if(i.id===b.dataset.hi){if(!i.done&&!mayTick(l,i)){flash('⏳ '+HL('okWait'));return}i.done=!i.done;if(i.done){const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,24);happy(.6)}}}));save(3000);return}
+    if(b.dataset.hdel){const L=remList();L.items=L.items.filter(i=>!(i.id===b.dataset.hdel&&i.member===hdId));save();return}
+    if(b.dataset.hmiss){const G=groList();JSON.parse(b.dataset.hmiss).forEach(x=>{const n=groItem(String(x).slice(0,80),hdId);if(!G.items.some(i=>!i.done&&picKey(i.text)===picKey(n.text)))G.items.push(n)});b.disabled=true;b.textContent=HL('added');save()}})}
 function hdFill(fromTr){const box=$('#helperDash');if(!box||!box.firstChild)return;drawPush();const me=M(hdId);if(!me)return;const q=x=>box.querySelector(x),now=new Date(),tk=key(now),code=hlang();
   box.dir=['ur','ar'].includes(code)?'rtl':'ltr';box.lang=code;{const H=me.hd||{};box.dataset.lay=H.layout||'cards';box.querySelectorAll('[data-sec]').forEach(x=>{x.hidden=(H.hide||[]).includes(x.dataset.sec)})}
   box.querySelectorAll('[data-hl]').forEach(e=>{e.textContent=HL(e.dataset.hl)});q('#hdGroIn').placeholder=HL('groPh');q('#hdRemIn').placeholder=HL('remPh');q('#hdIng').placeholder=HL('cookPh');
@@ -889,6 +914,8 @@ async function hdCook(){const box=$('#helperDash'),out=box.querySelector('#hdCoo
    that were approved, so an item changed later, on any device, waits for approval again. It is emptied rather than
    deleted, because mergeObj only carries over fields that are there ---- */
 const okSig=i=>{const w='qty' in i?i:qtyRead(i.text),n=qtyNum(w.qty);return JSON.stringify([String(w.text).trim().toLowerCase(),n,n&&w.unit||''])};
+/* outside shopping mode: a parent ticking a grocery approves it, anyone else has to wait */
+const mayTick=(L,i)=>{if(!isGro(L)||isOk(i))return true;if(!okMay())return false;i.ok=okSig(i);return true};
 const isOk=i=>!!i.ok&&i.ok===okSig(i),okLeft=L=>L.items.filter(i=>!i.done&&!isOk(i));
 /* approving asks for the parent PIN, whether or not PIN_ON is set, and does not unlock the rest of the board. It lasts until
    everything is approved, shopping mode closes, or 5 minutes pass. The first PIN can only be chosen on a parent's profile; once there is one, a parent can
@@ -1201,20 +1228,25 @@ function editSheet(ref){const [k,id]=ref.split(':');let o=S.events.find(x=>x.id=
   if(k==='i')h=`<h3>${esc(t('editItem'))}</h3><input id="xT" value="${esc(o.text)}" maxlength="120">${isGro(L)&&okMay()?`<div id="xQ">${qtyF(o)}</div><p class="mute" id="xQe" role="alert" style="margin:0;color:#c0503c"></p>`:''}<div class="row"><select id="xW" style="flex:1">${who(o.member,t('anyone'))}</select></div>
     <label>${esc(t('remindAt'))}<input type="datetime-local" id="xRa" value="${esc(o.remind||'')}"></label>`;
   w.innerHTML=`<div class="fo-card es">${h}<div class="row" style="justify-content:space-between;margin-top:4px"><button type="button" class="x" id="xDel">🗑 ${esc(t(k==='e'&&o.rep?'delAllRep':'delAll'))}</button><span class="row"><button type="button" class="btn" id="xNo">${esc(t('cancel'))}</button><button type="button" class="pri" id="xOk">${esc(t('save'))}</button></span></div></div>`;
-  document.body.appendChild(w);const q=s=>w.querySelector(s);q('#xT').focus();if(q('#xQ'))qtyBind(q('#xQ'));
+  document.body.appendChild(w);const q=s=>w.querySelector(s),was=JSON.parse(JSON.stringify(o));q('#xT').focus();if(q('#xQ'))qtyBind(q('#xQ'));
   q('#xRep')?.addEventListener('change',()=>{q('#xUL').hidden=!q('#xRep').value});
   const close=()=>w.remove();q('#xNo').onclick=close;w.addEventListener('click',e=>{if(e.target===w)close()});
-  q('#xDel').onclick=()=>{if(k==='e')S.events=S.events.filter(x=>x.id!==id);if(k==='h')S.habits=S.habits.filter(x=>x.id!==id);if(k==='i')L.items=L.items.filter(x=>x.id!==id);close();save()};
-  q('#xOk').onclick=()=>{const T=q('#xT').value.trim().slice(0,120);if(!T){q('#xT').focus();return}const W=q('#xW')?.value,okW=M(W)?W:'';
+  q('#xDel').onclick=()=>{if(k==='e')S.events=S.events.filter(x=>x.id!==id);if(k==='h')dropHabit(id);if(k==='i')L.items=L.items.filter(x=>x.id!==id);close();save()};
+  q('#xOk').onclick=()=>{const T=q('#xT').value.trim().slice(0,120);if(!T){q('#xT').focus();return}const W=q('#xW')?.value,okW=M(W)?W:'',cur=JSON.parse(JSON.stringify(o));
     if(k==='e'){o.title=T;if(/^\d{4}-\d\d-\d\d$/.test(q('#xD').value))o.date=q('#xD').value;o.time=q('#xTm').value;Object.assign(o,evSet(wpkGet(q('#xWho'))));o.rem=+q('#xR').value;o.rep=q('#xRep').value;o.until=o.rep?q('#xU').value:'';if(!o.rep)delete o.skip;const lk=q('#xL').value.trim();o.link=/^https?:\/\/\S+$/i.test(lk)?lk:''}
     if(k==='h'){const days=[...w.querySelectorAll('.dd input:checked')].map(x=>+x.value);if(!days.length)return;o.title=T;if(okW)o.member=okW;o.time=q('#xTm').value;o.days=days}
     if(k==='i'){let n={};if(q('#xQ')){n=qtyGet(q('#xQ'));if(!n){q('#xQe').textContent=t('qtyBad');q('#xQ .qn').focus();return}}let T1=T;if(isGro(L)&&!q('#xQ')&&T!==o.text){const a=qtyRead(o.text);T1=qtyRead(T).text;if(!('qty' in o))n={qty:a.qty||0,unit:a.unit||''}}Object.assign(o,n,{text:T1});o.member=okW;o.remind=q('#xRa').value;if(isGro(L))catAdd(T1)}
+    /* fields not touched here keep what another device changed while this was open */
+    const nz=v=>JSON.stringify(v==null||(Array.isArray(v)&&!v.length)?'':v);
+    for(const f of Object.keys(cur))if(f!=='id'&&nz(o[f])===nz(was[f])&&nz(cur[f])!==nz(was[f]))o[f]=cur[f];
     close();save()}}
 
 /* celebrations */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function starCount(id){return S.habits.filter(h=>h.member===id).reduce((n,h)=>n+Object.keys(h.done||{}).length,0)-((S.spent||{})[id]||0)}
+function starCount(id){return S.habits.filter(h=>h.member===id).reduce((n,h)=>n+Object.keys(h.done||{}).length,0)+((S.kept||{})[id]||0)-((S.spent||{})[id]||0)}
+/* deleting a task keeps the stars it earned (S.kept) */
+function dropHabit(id){const h=S.habits.find(x=>x.id===id),n=h?Object.keys(h.done||{}).length:0;if(n)S.kept={...(S.kept||{}),[h.member]:((S.kept||{})[h.member]||0)+n};S.habits=S.habits.filter(x=>x.id!==id)}
 function say(x){if(!tts||ls.get('fo-voice')!=='1')return;tts.speak(String(x).slice(0,1900),{language:lang==='ar'?'ar':'en'}).catch(()=>{})}
 function readAloud(x){if(!tts)return;tts.speak(String(x).slice(0,1900),{language:lang==='ar'?'ar':'en'}).catch(()=>{})}
 const fx=$('#fx'),g=fx.getContext('2d');let parts=[],raf=0;
@@ -1249,7 +1281,7 @@ function saveMember(){const m=M(view.who);if(!m)return;const n=$('#emName').valu
 $('#editMember').addEventListener('submit',e=>{e.preventDefault();saveMember();$('#emName').blur()});
 $('#emName').addEventListener('change',saveMember);$('#emRole').addEventListener('change',saveMember);
 $('#addHabit').addEventListener('submit',e=>{e.preventDefault();const days=[...document.querySelectorAll('#hDays input:checked')].map(i=>+i.value);if(!days.length)return;S.habits.push({id:uid(),member:$('#hWho').value,title:$('#hTitle').value.trim(),days,time:$('#hTime').value,done:{}});$('#hTitle').value='';$('#hTime').value='';save()});
-$('#addEvent').addEventListener('submit',e=>{e.preventDefault();S.events.push({id:uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,time:$('#eTime').value,...evSet(wpkGet($('#eWho'))),rem:+$('#eRem').value,rep:$('#eRep').value});$('#eRep').value='';view.sel=$('#eDate').value;const nd=new Date(view.sel+'T00:00');view.mon=new Date(nd.getFullYear(),nd.getMonth(),1);$('#eTitle').value='';$('#eRem').value='-1';$('#eWho').innerHTML=wpk([]);save()});
+$('#addEvent').addEventListener('submit',e=>{e.preventDefault();S.events.push({id:uid(),title:$('#eTitle').value.trim(),date:$('#eDate').value,time:$('#eTime').value,...evSet(wpkGet($('#eWho'))),rem:+$('#eRem').value,rep:$('#eRep').value});$('#eRep').value='';$('#eTime').value='';const picked=$('#eDate').value===view.sel;view.sel=$('#eDate').value;const nd=new Date(view.sel+'T00:00');view.mon=new Date(nd.getFullYear(),nd.getMonth(),1);$('#eTitle').value='';/* a day picked in the calendar stays for the next event; a typed one doesn't */if(!picked)$('#eDate').value=key(new Date());$('#eRem').value='-1';$('#eWho').innerHTML=wpk([]);save()});
 $('#addItem').addEventListener('submit',e=>{e.preventDefault();const L=S.lists.find(l=>l.id===view.list);if(!L)return;const tx=$('#iText').value.trim();if(!tx)return;const more={member:$('#iWho').value,remind:$('#iRem').value};
   if(isGro(L)){const n=okMay()?qtyGet($('#iQty')):{qty:0};if(!n){toast($('#iQty .qn').value,t('qtyBad'));$('#iQty .qn').focus();return}const it=Object.assign(groTyped(tx,ls.get('fo-me')||''),more,n.qty?n:{});L.items.push(it);catAdd(it.text);qtyReset()}else L.items.push({id:uid(),text:tx,done:false,...more});
   $('#iText').value='';$('#iRem').value='';save()});
@@ -1262,7 +1294,7 @@ function setMe(id,ok){if(!ok&&guarded()&&id!==ls.get('fo-me')){const cur=ls.get(
   if(m&&m.role==='Parent')pinDialog('enter',()=>{ls.set('fo-parentdev',m.id);applyLock()})}
 /* Rearrange the profiles: a parent turns it on in the main board menu, then drags them into order there. */
 function arrange(){if(needPin()){pinDialog(S.pinHash?'enter':'set',arrange);return}
-  dragSheet({title:t('arrangeT'),sub:t('arrangeSub'),tiles:S.members.map(m=>({id:m.id,name:m.name,html:av(m.id)})),ids:()=>S.members.map(m=>m.id),keep:ids=>{S.members=ids.map(M).filter(Boolean);fillForms();save()}})}
+  dragSheet({title:t('arrangeT'),sub:t('arrangeSub'),tiles:S.members.map(m=>({id:m.id,name:m.name,html:av(m.id)})),ids:()=>S.members.map(m=>m.id),keep:ids=>{S.members=[...ids.map(M).filter(Boolean),...S.members.filter(m=>!ids.includes(m.id))];fillForms();save()}})}
 /* The order of the store's sections, used by the grocery list, shopping mode and the WhatsApp message */
 function storeOrder(){if(isLocked()){pinDialog('enter',storeOrder);return}
   const now=()=>aisleOrder().filter(k=>k!=='other'),mine=mySecs();
@@ -1344,19 +1376,23 @@ setInterval(checkRem,20000);onMinute(checkRem);setTimeout(checkRem,1500);
 /* reminders: phone calendar (.ics with alarm) */
 const icsEsc=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
 const icsDT=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}00`;
+/* the end date and the removed days of a repeating event; and the first day, from today, that a task falls on */
+const icsRep=e=>e.rep?'FREQ='+{d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[e.rep]+(e.until?';UNTIL='+e.until.replace(/-/g,'')+'T235959':''):'';
+const icsSkip=e=>e.rep?(e.skip||[]).map(k=>'EXDATE:'+icsDT(at(k,e.time))):[];
+const icsFirst=h=>{const n=new Date();for(let i=0;i<7;i++){const d=addD(n,i);if(h.days.includes(d.getDay()))return at(key(d),h.time)}return at(key(n),h.time)};
 async function phoneCal(){if(!dl)return;const me=ls.get('fo-me')||'',P=M(me),now=new Date(),td=key(now),evs=[],BY=d=>['SU','MO','TU','WE','TH','FR','SA'][d];
   const hs=S.habits.filter(h=>!P||h.member===me),who=id=>M(id)?.name||'';
-  hs.filter(h=>h.time).forEach(h=>evs.push({uid:h.id,start:at(td,h.time),title:E(h.title)+h.title+(P?'':' · '+who(h.member)),rr:'FREQ=WEEKLY;BYDAY='+h.days.map(BY).join(','),al:0}));
+  hs.filter(h=>h.time).forEach(h=>evs.push({uid:h.id,start:icsFirst(h),title:E(h.title)+h.title+(P?'':' · '+who(h.member)),rr:'FREQ=WEEKLY;BYDAY='+h.days.map(BY).join(','),al:0}));
   (S.nudges||(S.nudge?[S.nudge]:[])).forEach((nt,i)=>{if(hs.length)evs.push({uid:'check'+i+'-'+(me||'all'),start:at(td,nt),title:'✅ '+t('checkT',P?P.name:t('asMain')),desc:hs.map(h=>(P?'':who(h.member)+': ')+h.title+' ('+h.days.map(d=>dayN(d)).join(' ')+')').join(' · '),rr:'FREQ=DAILY',al:0})});
-  S.events.filter(e=>(e.date>=td||(e.rep&&(!e.until||e.until>=td)))&&(!P||evFor(e,me))).forEach(e=>evs.push({uid:e.id,rr:e.rep?'FREQ='+{d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[e.rep]+(e.until?';UNTIL='+e.until.replace(/-/g,'')+'T235959':''):'',start:at(e.date,e.time),title:E(e.title)+e.title+(!P&&evN(e)?' · '+evN(e):''),al:e.rem>=0?e.rem:(e.time?60:0)}));
+  S.events.filter(e=>(e.date>=td||(e.rep&&(!e.until||e.until>=td)))&&(!P||evFor(e,me))).forEach(e=>evs.push({uid:e.id,rr:icsRep(e),ex:icsSkip(e),start:at(e.date,e.time),title:E(e.title)+e.title+(!P&&evN(e)?' · '+evN(e):''),al:e.rem>=0?e.rem:(e.time?60:0)}));
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Family organizer//EN'];
-  evs.forEach(v=>L.push('BEGIN:VEVENT',`UID:${v.uid}@family-organizer`,`DTSTAMP:${icsDT(now)}`,`DTSTART:${icsDT(v.start)}`,'DURATION:PT15M',`SUMMARY:${icsEsc(v.title)}`,...(v.desc?[`DESCRIPTION:${icsEsc(v.desc)}`]:[]),...(v.rr?['RRULE:'+v.rr]:[]),'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(v.title)}`,`TRIGGER:-PT${v.al}M`,'END:VALARM','END:VEVENT'));
+  evs.forEach(v=>L.push('BEGIN:VEVENT',`UID:${v.uid}@family-organizer`,`DTSTAMP:${icsDT(now)}`,`DTSTART:${icsDT(v.start)}`,'DURATION:PT15M',`SUMMARY:${icsEsc(v.title)}`,...(v.desc?[`DESCRIPTION:${icsEsc(v.desc)}`]:[]),...(v.rr?['RRULE:'+v.rr]:[]),...(v.ex||[]),'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(v.title)}`,`TRIGGER:-PT${v.al}M`,'END:VALARM','END:VEVENT'));
   L.push('END:VCALENDAR');const ics=L.join('\r\n')+'\r\n',fn=((P?P.name:'family').replace(/[^\p{L}\p{N} _-]/gu,'')||'family')+' reminders.ics';
   try{await dl.save({filename:fn,data:new Blob([ics],{type:'text/calendar'})})}catch(e){try{await dl.save({filename:fn,data:ics})}catch(e2){}}}
 async function toPhone(ref){const [k,id]=ref.split(':');let start,title,trig='PT0M',rr='';
-  if(k==='e'){const e=S.events.find(x=>x.id===id);if(!e)return;start=at(e.date,e.time);title=e.title;trig=`-PT${Math.max(0,e.rem)}M`;if(e.rep)rr=`RRULE:FREQ=${{d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[e.rep]}\r\n`}
+  if(k==='e'){const e=S.events.find(x=>x.id===id);if(!e)return;start=at(e.date,e.time);title=e.title;trig=`-PT${Math.max(0,e.rem)}M`;if(e.rep)rr=['RRULE:'+icsRep(e),...icsSkip(e),''].join('\r\n')}
   if(k==='i'){let it;S.lists.forEach(l=>l.items.forEach(i=>{if(i.id===id)it=i}));if(!it)return;start=new Date(it.remind);title=it.text}
-  if(k==='h'){const h=S.habits.find(x=>x.id===id);if(!h)return;start=at(key(new Date()),h.time);title=h.title+(M(h.member)?' · '+M(h.member).name:'');rr=`RRULE:FREQ=WEEKLY;BYDAY=${h.days.map(d=>['SU','MO','TU','WE','TH','FR','SA'][d]).join(',')}\r\n`}
+  if(k==='h'){const h=S.habits.find(x=>x.id===id);if(!h)return;start=icsFirst(h);title=h.title+(M(h.member)?' · '+M(h.member).name:'');rr=`RRULE:FREQ=WEEKLY;BYDAY=${h.days.map(d=>['SU','MO','TU','WE','TH','FR','SA'][d]).join(',')}\r\n`}
   const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Family organizer//EN\r\nBEGIN:VEVENT\r\nUID:${id}@family-organizer\r\nDTSTAMP:${icsDT(new Date())}\r\nDTSTART:${icsDT(start)}\r\nDURATION:PT30M\r\nSUMMARY:${icsEsc(title)}\r\n${rr}BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${icsEsc(title)}\r\nTRIGGER:${trig}\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
   if(!dl)return;try{await dl.save({filename:'reminder.ics',data:new Blob([ics],{type:'text/calendar'})})}catch(e){try{await dl.save({filename:'reminder.ics',data:ics})}catch(e2){if(!(e2&&/declin|cancel|abort/i.test(e2.code||e2.message||'')))toast(t('reminder'),t('phoneFail'))}}}
 
@@ -1591,7 +1627,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check. App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v42';
+window.FO_BUILD = 'v43';
 window.FO_PUSH_ON = true;        // set to false to hide the phone notifications button
 // Optional web push key of your own (Firebase console → Project settings → Cloud Messaging → Web Push certificates). Public by design.
 // While it is empty, Firebase uses its built-in one.
@@ -1661,7 +1697,7 @@ const newId=()=>{const a='abcdefghijkmnpqrstuvwxyz23456789',r=new Uint32Array(20
 const qs=new URLSearchParams(location.search);
 let fam=clean(qs.get('family')||L.get('fo-family'));
 if(qs.get('family')){L.set('fo-family',fam);history.replaceState(null,'',location.pathname)}
-let saver=null,rev=0,pendingRev=0,ref=null,db=null;
+let saver=null,rev=0,ref=null,db=null;
 function validState(o){return o&&typeof o==='object'&&Array.isArray(o.members)&&Array.isArray(o.habits)}
 function overlay(html){$$('.fo-ov')?.remove();const o=document.createElement('div');o.className='cheer fo-ov';o.style.cursor='default';o.innerHTML=`<div class="fo-card">${html}</div>`;document.body.appendChild(o);return o}
 function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
@@ -1670,7 +1706,7 @@ const readFile=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>
 /* the platform shim the board's code expects */
 function installShim(){
   const art={publish:async html=>{const m=html.match(/<script id="state" type="application\/json">([\s\S]*?)<\/script>/);if(!m)throw{code:'bad'};const json=JSON.parse(m[1]);
-    try{await saver(json)}catch(e){if(e&&e.code==='conflict')setTimeout(()=>location.reload(),250);throw e&&e.code?e:{code:'error'}}}};
+    try{await saver(json)}catch(e){throw e&&e.code?e:{code:'error'}}}};
   const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}};
   let cb=null;const tts=('speechSynthesis' in window)?{onState(f){cb=f},stop(){speechSynthesis.cancel()},speak(text,o={}){return new Promise((res,rej)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(Array.isArray(text)?text.map(x=>x.text).join(' '):String(text));u.lang=o.language==='ar'?'ar-SA':'en-GB';u.onstart=()=>cb&&cb({state:'speaking'});u.onend=()=>{cb&&cb({state:'idle',reason:'completed'});res()};u.onerror=()=>{cb&&cb({state:'idle',reason:'error'});rej({code:'error'})};speechSynthesis.speak(u)}catch(e){rej({code:'error'})}})}}:null;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1761,31 +1797,58 @@ function welcome(msg){
   o.querySelector('#foJoin').addEventListener('click',join);o.querySelector('#foCode').addEventListener('keydown',e=>{if(e.key==='Enter')join()});
 }
 
+/* ---- talking to the database ---- */
+let saving=false,held=null;
+const offline=async()=>{throw{code:'offline'}};
+/* a newer board from another device: merge it into the open page. If the page can't, reload */
+function take(d){if(saving){held=d;return}held=null;if(!d||(d.rev||0)===rev)return;
+  let st=null;try{st=JSON.parse(d.state||'null')}catch(e){}
+  if(!window.FO_sync||!window.FO_sync(st)){location.reload();return}
+  rev=d.rev||0;window.FO_last=st;L.set('fo-cache:'+fam,JSON.stringify({rev,state:st}))}
+async function write(json){let next=0,newer=null;const text=JSON.stringify(json);
+  /* the rules allow under 900,000 characters and Firestore 1 MiB per document; Arabic takes 2 bytes a letter */
+  if(text.length>=900000||new Blob([text]).size>1040000)throw{code:'too_big'};
+  saving=true;
+  try{await db.runTransaction(async tx=>{newer=null;const s=await tx.get(ref);const r=s.exists?(s.data().rev||0):0;if(r!==rev){newer=s.data();throw{code:'conflict'}}next=r+1;
+      tx.update(ref,{state:text,rev:next,updated:firebase.firestore.FieldValue.serverTimestamp()})});
+    rev=next;window.FO_last=json;L.set('fo-cache:'+fam,JSON.stringify({rev,state:json}))}
+  catch(e){
+    /* two devices saving at the same moment: the rules refuse the second one, because the board has moved on */
+    if(!newer&&/permission-denied|aborted|failed-precondition/.test(String(e&&e.code)))try{const s=await ref.get({source:'server'});if(s.exists&&(s.data().rev||0)!==rev)newer=s.data()}catch(x){}
+    if(newer){saving=false;take(newer);throw{code:'conflict'}}throw e}
+  finally{saving=false;setTimeout(()=>{if(held)take(held)},0)}}
+function live(){saver=write;let first=true;ref.onSnapshot(s=>{if(!s.exists){if(!s.metadata.fromCache)location.reload();return}
+    const d=s.data();if((d.rev||0)>rev)take(d);
+    if(first&&!s.metadata.fromCache){first=false;window.FO_resume&&window.FO_resume()}},()=>{})}
+/* the Firebase files did not load with the page, as it was opened without internet */
+async function loadSdk(){for(const x of document.querySelectorAll('script[src*="firebasejs/"]'))await new Promise((res,rej)=>{const n=document.createElement('script');n.src=x.src;n.onload=res;n.onerror=()=>{n.remove();rej({code:'offline'})};document.head.appendChild(n)})}
+async function signIn(){if(!window.firebase||!firebase.firestore)await loadSdk();
+  if(!db){firebase.initializeApp(cfg);db=firebase.firestore();
+    if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+  await firebase.auth().signInAnonymously();if(fam.length>=20)ref=db.collection('families').doc(fam)}
+/* the board was opened from this device's copy: keep trying to connect, then send what changed here and get what changed elsewhere */
+function reconnect(){let busy=false,done=false;const go=async()=>{if(busy||done)return;busy=true;try{await signIn();done=true;clearInterval(iv);live()}catch(e){}finally{busy=false}};
+  const iv=setInterval(go,15000);addEventListener('online',go);document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});go()}
+
 (async()=>{
-  if(cfg&&!window.firebase&&fam.length>=20&&L.get('fo-cache:'+fam)){try{const o=JSON.parse(L.get('fo-cache:'+fam));rev=o.rev;saver=async()=>{throw{code:'offline'}};startMain(o.state);return}catch(e){}}
-  if(!cfg||!window.firebase){ /* this device only */
+  let kept=null;if(cfg&&fam.length>=20)try{kept=JSON.parse(L.get('fo-cache:'+fam)||'null')}catch(e){}
+  if(!cfg||(!window.firebase&&!kept)){ /* this device only */
     fam='local';let st=null;try{st=JSON.parse(L.get('fo-local-state')||'null')}catch(e){}
     saver=async json=>{L.set('fo-local-state',JSON.stringify(json));window.FO_last=json};startMain(st);return}
-  firebase.initializeApp(cfg);db=firebase.firestore();
-  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-  try{await firebase.auth().signInAnonymously()}catch(e){const c=fam.length>=20&&L.get('fo-cache:'+fam);if(c){try{const o=JSON.parse(c);rev=o.rev;saver=async()=>{throw{code:'offline'}};startMain(o.state);return}catch(x){}}overlay(`<h3>${w('title')}</h3><div class="fo-err">${w(e&&String(e.code).includes('operation-not-allowed')?'authOff':'offline')}</div>`);return}
-  if(fam.length<20){welcome();return}
-  ref=db.collection('families').doc(fam);
-  let snap=null,state=null;
-  try{snap=await ref.get()}catch(e){
-    const c=L.get('fo-cache:'+fam);if(c){try{const o=JSON.parse(c);rev=o.rev;startMain(o.state);return}catch(err){}}
-    welcome(w('offline'));return}
+  const fromCopy=()=>{rev=kept.rev;saver=offline;startMain(kept.state);reconnect()};
+  if(!window.firebase){fromCopy();return}
+  /* with a copy on this device, don't wait long for a slow connection */
+  let step='auth',snap=null;
+  const load=(async()=>{await signIn();step='get';if(ref)snap=await ref.get()})();
+  try{await(kept?Promise.race([load,new Promise((_,rej)=>setTimeout(()=>{rej({code:'slow'})},4000))]):load)}
+  catch(e){load.catch(()=>{});if(kept){fromCopy();return}
+    if(step==='get'){welcome(w('offline'));return}
+    overlay(`<h3>${w('title')}</h3><div class="fo-err">${w(e&&String(e.code).includes('operation-not-allowed')?'authOff':'offline')}</div>`);return}
+  if(!ref){welcome();return}
   if(!snap.exists){L.del('fo-family');fam='';welcome(w('notFound'));return}
-  const d=snap.data();rev=d.rev||0;try{state=JSON.parse(d.state||'null')}catch(e){state=null}
+  const d=snap.data();let state=null;rev=d.rev||0;try{state=JSON.parse(d.state||'null')}catch(e){state=null}
   L.set('fo-cache:'+fam,JSON.stringify({rev,state}));
-  saver=async json=>{let next=0;const text=JSON.stringify(json);
-    /* the rules allow under 900,000 characters and Firestore 1 MiB per document; Arabic takes 2 bytes a letter */
-    if(text.length>=900000||new Blob([text]).size>1040000)throw{code:'too_big'};
-    await db.runTransaction(async tx=>{const s=await tx.get(ref);const r=s.exists?(s.data().rev||0):0;if(r!==rev)throw{code:'conflict'};next=r+1;pendingRev=next;
-      tx.update(ref,{state:text,rev:next,updated:firebase.firestore.FieldValue.serverTimestamp()})});
-    rev=next;window.FO_last=json;L.set('fo-cache:'+fam,JSON.stringify({rev,state:json}))};
-  ref.onSnapshot(s=>{if(!s.exists)return;const r=s.data().rev||0;if(r>rev&&r!==pendingRev&&!s.metadata.hasPendingWrites)location.reload()},()=>{});
-  startMain(state);
+  live();startMain(state);
 })();
 }
 </script>
