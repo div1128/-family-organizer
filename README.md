@@ -27,6 +27,8 @@ Each phone gets its own person's reminders, plus those for everyone. An event ca
    `Authorization: Bearer <token>` and `Accept: application/vnd.github+json`. The token is a fine-grained GitHub token for this repository only, with only Actions: Read and write.
 4. **Each phone**: open the board, choose who the screen is for, tap "Turn on phone notifications". On an iPhone, add the board to the Home Screen first and open it from there.
 
+To check delivery, run the "Phone reminders" workflow by hand with the test box ticked: every signed-up phone gets a test notification.
+
 Tests: `node --test push/test.mjs`
 
 Until step 2 of the setup is done, the app runs in "this device only" mode (saved in the browser, no sync).
@@ -43,5 +45,5 @@ asks for the new link once and then keeps its own settings. This needs the curre
 - **Photo slideshow** on the wall screen after a set idle time. Photos stay on that device only.
 - **Install as an app**: `manifest.webmanifest`, icons and `sw.js` let browsers add it to the home screen, full screen, and keep working offline.
 - **Colour themes**.
-- **Grocery approval**: anyone can add groceries, but in shopping mode an item can only be ticked off once a parent approves it with the parent PIN. Items added or changed later need approving again. Only a parent can set quantities; everyone else adds items by name.
+- **Grocery approval**: anyone can add groceries, but an item can only be ticked off once a parent approves it with the parent PIN. On the board, a parent ticking an item approves it too. Items added or changed later need approving again. Only a parent can set quantities; everyone else adds items by name.
 - **Parent PIN** (lock mode): only a parent can change the board, and the same PIN approves the groceries. Set `PIN_ON` to `false` in `index.html` to ask for it only when approving groceries; saved PINs are kept.
