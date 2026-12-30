@@ -24,6 +24,12 @@ export const zoned = (date, time, tz) => {
 export const dkey = (ms, tz) => { const p = parts(ms, tz); return `${p.year}-${p.month}-${p.day}`; };
 const addDays = (k, n) => { const d = new Date(k + 'T00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const dow = k => new Date(k + 'T00:00Z').getUTCDay();
+// Does a task fall on day k? Same rule as dueOn in index.html: weekdays, only some weeks of the month (h.wk; week 1 starts
+// on the first Monday), or a "when needed" job from the day it was switched on (h.on), gone the day after it is ticked with h.once.
+export function dueOn(h, k) {
+  if ('on' in h) return !!h.on && k >= h.on && !(h.once && Object.keys(h.done || {}).some(x => x >= h.on && x < k));
+  return (h.days || []).includes(dow(k)) && (!(h.wk || []).length || h.wk.includes(Math.ceil(+addDays(k, -((dow(k) + 6) % 7)).slice(8) / 7)));
+}
 const okDate = k => /^\d{4}-\d\d-\d\d$/.test(k || '');
 const okTime = t => /^\d\d:\d\d$/.test(t || '');
 
@@ -72,7 +78,7 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
   (S.habits || []).forEach(h => {
     if (!okTime(h.time)) return;
     days.forEach(k => {
-      if (!(h.days || []).includes(dow(k)) || (h.done || {})[k]) return;
+      if (!dueOn(h, k) || (h.done || {})[k]) return;
       const at = zoned(k, h.time, tz);
       if (inWin(at)) send(`h:${h.id}:${k}`, h.member, L => ({ title: '✅ ' + h.title, body: M(h.member)?.name || TX[L].task }));
     });
@@ -91,7 +97,7 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
     tokens.forEach(tok => {
       const me = M(tok.member), L = TX[tok.lang] ? tok.lang : 'en', lines = []; let tot = 0;
       (S.members || []).filter(m => !me || m.id === me.id).forEach(m => {
-        const left = (S.habits || []).filter(h => h.member === m.id && (h.days || []).includes(dow(k)) && !(h.done || {})[k]);
+        const left = (S.habits || []).filter(h => h.member === m.id && dueOn(h, k) && !(h.done || {})[k]);
         if (left.length) { tot += left.length; lines.push((me ? '' : m.name + ': ') + left.map(h => h.title).join(', ')); }
       });
       const ap = (S.events || []).filter(e => !me || !evWho(S, e).length || evWho(S, e).includes(me.id))

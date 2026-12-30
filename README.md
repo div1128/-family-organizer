@@ -47,5 +47,6 @@ Home Screen. On the PC with the reminders timer, open the timer file again and t
 - **Prayer times** for UAE cities (or the device's location), calculated on the device, with optional reminders.
 - **Install as an app**: `manifest.webmanifest`, icons and `sw.js` let browsers add it to the home screen, full screen, and keep working offline.
 - **Colour themes**.
+- **Cleaning rota**: a task can have steps, fall only in some weeks of the month (week 1 starts on the first Monday), or be "when needed" and switched on for the day. **Load from a file** adds a whole schedule after a preview; the format is described above `rotaRead` in `index.html`. Keep the files themselves out of this repository.
 - **Grocery approval**: anyone can add groceries, but an item can only be ticked off once a parent approves it with the parent PIN. On the board, a parent ticking an item approves it too. Items added or changed later need approving again. Only a parent can set quantities; everyone else adds items by name.
 - **Parent PIN** (lock mode): only a parent can change the board, and the same PIN approves the groceries. Set `PIN_ON` to `false` in `index.html` to ask for it only when approving groceries; saved PINs are kept.
