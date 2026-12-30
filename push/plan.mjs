@@ -25,10 +25,10 @@ export const dkey = (ms, tz) => { const p = parts(ms, tz); return `${p.year}-${p
 const addDays = (k, n) => { const d = new Date(k + 'T00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const dow = k => new Date(k + 'T00:00Z').getUTCDay();
 // Does a task fall on day k? Same rule as dueOn in index.html: weekdays, only some weeks of the month (h.wk; week 1 starts
-// on the first Monday), or a "when needed" job from the day it was switched on (h.on), gone the day after it is ticked with h.once.
+// on the first Monday), not before h.from, or a "when needed" job from the day it was switched on (h.on), gone the day after it is ticked with h.once.
 export function dueOn(h, k) {
   if ('on' in h) return !!h.on && k >= h.on && !(h.once && Object.keys(h.done || {}).some(x => x >= h.on && x < k));
-  return (h.days || []).includes(dow(k)) && (!(h.wk || []).length || h.wk.includes(Math.ceil(+addDays(k, -((dow(k) + 6) % 7)).slice(8) / 7)));
+  return !(h.from && k < h.from) && (h.days || []).includes(dow(k)) && (!(h.wk || []).length || h.wk.includes(Math.ceil(+addDays(k, -((dow(k) + 6) % 7)).slice(8) / 7)));
 }
 const okDate = k => /^\d{4}-\d\d-\d\d$/.test(k || '');
 const okTime = t => /^\d\d:\d\d$/.test(t || '');
