@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { plan, attention, nextDue, zoned, zoneOf } from './plan.mjs';
+import { plan, attention, nextDue, zoned, zoneOf, dueOn } from './plan.mjs';
 import { prayers } from './pray.mjs';
 
 const TZ = 'Asia/Dubai', at = (d, t) => zoned(d, t, TZ);
@@ -124,4 +124,18 @@ test('a claimed reward alerts parents, but old claims do not', () => {
   S.rewards.push({ id: 's', member: 'c', title: 'Cinema', claimed: D });
   const b = attention(S, toks, a.seen, at(D, '15:05'), TZ);
   assert.deepEqual(b.out.map(n => n.body), ['Cinema', 'Cinema']);
+});
+
+test('monthly and when-needed tasks are only due on their days', () => {
+  const wk = (n, k) => dueOn({ days: [5], wk: [n] }, k);
+  assert.ok(wk(1, '2027-01-08')); // the first Monday of January 2027 is the 4th
+  assert.ok(wk(4, '2027-01-01') && !wk(1, '2027-01-01')); // still in the week of Monday 28 December
+  assert.ok(!wk(1, '2027-01-15') && !wk(1, '2027-01-07'));
+  const once = { days: [], on: '2027-01-05', once: true, done: { '2027-01-06': true } };
+  assert.deepEqual(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07'].map(k => dueOn(once, k)), [false, true, true, false]);
+  assert.ok(!dueOn({ days: [], on: '' }, D) && dueOn({ days: [], on: '2027-01-05', done: { '2027-01-06': true } }, '2027-01-07'));
+  const S = board({ nudges: ['12:00'], habits: [{ id: 'h', title: 'Deep clean', member: 'c', days: [4], wk: [1], done: {} }] });
+  assert.equal(run(S, '12:00').length, 0); // 24 December is in week 3
+  S.habits[0].wk = [3];
+  assert.deepEqual(who(run(S, '12:00')), ['T-any', 'T-omar']);
 });
