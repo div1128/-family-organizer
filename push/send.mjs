@@ -6,6 +6,7 @@
 // Prints only counts, because this repository's job logs are public.
 import admin from 'firebase-admin';
 import { plan, attention, nextDue, zoneOf } from './plan.mjs';
+import { cleanProof } from './proof.mjs';
 
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
 if (!raw) { console.log('No FIREBASE_SERVICE_ACCOUNT secret yet: nothing to send.'); process.exit(0); }
@@ -60,7 +61,7 @@ async function send(chunk, toks) {
   }
 }
 
-const start = Date.now(), last = ((await metaRef.get()).data() || {}).last;
+const start = Date.now(), meta = (await metaRef.get()).data() || {}, last = meta.last;
 // From the last run on (it can start late), at most 3 hours back
 let now = start, next = await round(last ? Math.max(last, now - 3 * 3600e3) : now - 20 * 60e3, now, start + AHEAD, process.env.SEND_TEST === 'true');
 while (next) {
@@ -69,4 +70,7 @@ while (next) {
   await new Promise(r => setTimeout(r, Math.max(0, wake - Date.now())));
   const from = now; now = Date.now(); next = await round(from, now, start + AHEAD);
 }
-console.log(`Families: ${total.families}. Phones: ${total.phones}. Sent: ${total.sent}. Failed: ${total.failed}. Old devices removed: ${total.removed}. Ran for ${Math.round((Date.now() - start) / 1000)} seconds.`);
+// About once an hour; a problem here must not stop the reminders
+let photos = 0;
+if (!(start - meta.clean < 55 * 60e3)) try { photos = await cleanProof(db, Date.now()); await metaRef.set({ clean: start }, { merge: true }); } catch { console.log('Old photos could not be checked this time.'); }
+console.log(`Families: ${total.families}. Phones: ${total.phones}. Sent: ${total.sent}. Failed: ${total.failed}. Old devices removed: ${total.removed}. Old photos deleted: ${photos}. Ran for ${Math.round((Date.now() - start) / 1000)} seconds.`);

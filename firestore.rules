@@ -56,6 +56,21 @@ service cloud.firestore {
       allow list, delete: if false;
     }
 
+    // Photos of finished cleaning steps, deleted after a week by the app and the reminder job.
+    // Only a device with the current family code can add or open one, and it needs the photo's own 20-character id.
+    match /families/{fid}/proof/{pid} {
+      allow get: if request.auth != null && fid.size() >= 20
+        && get(/databases/$(database)/documents/families/$(fid)).data.get('next', null) == null;
+      allow create: if request.auth != null && fid.size() >= 20 && pid.size() == 20
+        && exists(/databases/$(database)/documents/families/$(fid))
+        && get(/databases/$(database)/documents/families/$(fid)).data.get('next', null) == null
+        && request.resource.data.keys().hasOnly(['img', 'at'])
+        && request.resource.data.img is string && request.resource.data.img.size() < 300000
+        && request.resource.data.at == request.time;
+      allow delete: if request.auth != null && fid.size() >= 20;
+      allow list, update: if false;
+    }
+
     // Phone notification sign-ups: one per device, saying whose reminders it wants.
     // Devices with the family code can add or remove their own; nobody can read them
     // except the scheduled reminder job (which uses a private server key).
