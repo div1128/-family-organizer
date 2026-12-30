@@ -17,6 +17,7 @@ their devices join with the board's **family code**. Data is stored in Google Fi
 ## Phone notifications
 What is sent: timed tasks, event reminders, list reminders, the unfinished-tasks check-ins, prayer times (when "Prayer reminders" is on),
 and, to parents, groceries waiting for approval and rewards the children claimed. Those two wait until 07:00 if they happen after 22:00.
+At 21:45 parents also get a summary of the day: what each helper finished and missed. It only goes to phones where "who is this screen for" is a parent. If it can't be sent before 22:00, it comes after 07:00.
 Each phone gets its own person's reminders, plus those for everyone. An event can be for several people, and each of them is reminded.
 
 1. **Web push key** (optional): Firebase's built-in key is used while `window.FO_VAPID` in `index.html` is empty. To use your own: Firebase → Project settings → Cloud Messaging → Web Push certificates → Generate key pair, and put the public key there.

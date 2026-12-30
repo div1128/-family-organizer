@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { plan, attention, nextDue, zoned, zoneOf, dueOn } from './plan.mjs';
+import { plan, attention, summary, nextDue, zoned, zoneOf, dueOn } from './plan.mjs';
 import { prayers } from './pray.mjs';
 
 const TZ = 'Asia/Dubai', at = (d, t) => zoned(d, t, TZ);
@@ -140,4 +140,53 @@ test('monthly and when-needed tasks are only due on their days', () => {
   assert.equal(run(S, '12:00').length, 0); // 24 December is in week 3
   S.habits[0].wk = [3];
   assert.deepEqual(who(run(S, '12:00')), ['T-any', 'T-omar']);
+});
+
+const helpers = habits => { const S = board({ habits: habits.map((h, i) => ({ id: 'h' + i, member: 'x', days: [0, 1, 2, 3, 4, 5, 6], done: {}, ...h })) });
+  S.members.push({ id: 'x', name: 'Ana', role: 'Helper' }, { id: 'y', name: 'Ben', role: 'Helper' }); return S; };
+const E = '2026-12-25';
+
+test('the evening summary reaches parents once, at 21:45', () => {
+  const S = helpers([{ title: 'Kitchen', done: { [D]: true } }, { title: 'Ironing' }, { title: 'Wash car', member: 'y', done: { [D]: true } }]);
+  const a = attention(S, toks, null, at(D, '21:40'), TZ);
+  assert.equal(a.out.length, 0);
+  const b = attention(S, toks, a.seen, at(D, '21:45'), TZ);
+  assert.deepEqual(who(b.out), ['T-mum']);
+  assert.equal(b.out[0].title, "📋 Today's work: 1 missed");
+  assert.equal(b.out[0].body, 'Ana: 1 of 2 done. Missed: Ironing. Finished: Kitchen\nBen: 1 of 1 done. Finished: Wash car');
+  assert.deepEqual(attention(S, toks, b.seen, at(D, '21:50'), TZ), { out: [], seen: null });
+  assert.equal(attention(S, toks, b.seen, at(E, '07:00'), TZ).out.length, 0);
+  assert.equal(attention(S, toks, b.seen, at(E, '21:46'), TZ).out.length, 1);
+});
+
+test('a summary that could not go out before 22:00 comes the next morning, about the day before', () => {
+  const S = helpers([{ title: 'Kitchen', done: { [E]: true } }]), seen = { gro: [], rew: [], sum: '2026-12-23' };
+  assert.equal(attention(S, toks, seen, at(D, '22:10'), TZ).out.length, 0);
+  const m = attention(S, toks, seen, at(E, '07:00'), TZ);
+  assert.equal(m.out[0].title, "📋 Yesterday's work: 1 missed");
+  assert.equal(m.seen.sum, D);
+  // the first run ever, or the first after this was added, does not report about yesterday
+  assert.equal(attention(S, toks, { gro: [], rew: [] }, at(E, '09:00'), TZ).out.length, 0);
+});
+
+test('tasks that are not due are not missed', () => {
+  assert.equal(summary(helpers([{ title: 'A', from: E }, { title: 'B', days: [], on: '' }, { title: 'C', days: [1] }, { title: 'D', member: 'c' }]), D, 'en'), null);
+  assert.equal(attention(helpers([{ title: 'A', from: E }]), toks, null, at(D, '21:45'), TZ).out.length, 0);
+  const job = { title: 'Breakfast', days: [], once: true, on: D }, S = helpers([job]);
+  assert.equal(summary(S, D, 'en').body, 'Ana: 0 of 1 done. Still open: Breakfast');
+  assert.match(summary(S, E, 'en').body, /Missed: Breakfast/);
+  Object.assign(S.habits[0], { done: { [D]: true }, on: '' }); // ticked, then switched off
+  assert.equal(summary(S, D, 'en').body, 'Ana: 1 of 1 done. Finished: Breakfast');
+});
+
+test('a half-done task says how many steps were ticked', () => {
+  const S = helpers([{ title: 'Cars', each: true, steps: ['a', 'b', 'c'], sd: { [D + '|0']: 1, [D + '|2']: 1, ['2026-12-23|1']: 1 } }]);
+  assert.match(summary(S, D, 'en').body, /Missed: Cars \(2 of 3 steps\)/);
+  assert.match(summary(S, D, 'ar').body, /2 من 3/);
+});
+
+test('a long summary stays short enough and still has every helper', () => {
+  const S = helpers(Array.from({ length: 40 }, (_, i) => ({ title: 'A task with quite a long name ' + i, member: i % 2 ? 'x' : 'y' })));
+  for (const L of ['en', 'ar']) { const b = summary(S, D, L).body; assert.ok(b.length <= 590 && /Ana/.test(b) && /Ben/.test(b), b); }
+  assert.match(summary(S, D, 'en').body, /\d+ more/);
 });
