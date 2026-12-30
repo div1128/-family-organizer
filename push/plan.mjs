@@ -27,12 +27,16 @@ export const dkey = (ms, tz) => { const p = parts(ms, tz); return `${p.year}-${p
 const addDays = (k, n) => { const d = new Date(k + 'T00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const dow = k => new Date(k + 'T00:00Z').getUTCDay();
 // Does a task fall on day k? Same rule as dueOn in index.html: weekdays, only some weeks of the month (h.wk; week 1 starts
-// on the first Monday), not before h.from, or a "when needed" job from the day it was switched on (h.on), gone the day after it is ticked with h.once.
+// on the first Monday), not before h.from, every second week from h.from with h.alt, or a "when needed" job from the day it was switched on (h.on), gone the day after it is ticked with h.once.
 // off: the board's S.noSchool, {'YYYY-MM-DD': 1}. On those weekdays a task with h.sch 'on' is left out and one with 'off' is added.
-export function dueOn(h, k, off) {
+// work: the board's S.offWork, {'person id|YYYY-MM-DD': 1}. A task with h.job is left out when that person is off, or off the day after with h.eve.
+const monday = k => addDays(k, -((dow(k) + 6) % 7));
+const altOn = (h, k) => !h.alt || !h.from || Math.round((Date.parse(monday(k)) - Date.parse(monday(h.from))) / 6048e5) % 2 === 0;
+export function dueOn(h, k, off, work) {
+  if (h.job && work && work[h.job + '|' + (h.eve ? addDays(k, 1) : k)]) return false;
   if (h.sch && off && off[k] && dow(k) > 0 && dow(k) < 6) { if (h.sch === 'on') return false; if (!(h.from && k < h.from)) return true; }
   if ('on' in h) return !!h.on && k >= h.on && !(h.once && Object.keys(h.done || {}).some(x => x >= h.on && x < k));
-  return !(h.from && k < h.from) && (h.days || []).includes(dow(k)) && (!(h.wk || []).length || h.wk.includes(Math.ceil(+addDays(k, -((dow(k) + 6) % 7)).slice(8) / 7)));
+  return !(h.from && k < h.from) && (h.days || []).includes(dow(k)) && (!(h.wk || []).length || h.wk.includes(Math.ceil(+addDays(k, -((dow(k) + 6) % 7)).slice(8) / 7))) && altOn(h, k);
 }
 const okDate = k => /^\d{4}-\d\d-\d\d$/.test(k || '');
 const okTime = t => /^\d\d:\d\d$/.test(t || '');
@@ -82,7 +86,7 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
   (S.habits || []).forEach(h => {
     if (!okTime(h.time)) return;
     days.forEach(k => {
-      if (!dueOn(h, k, S.noSchool) || (h.done || {})[k]) return;
+      if (!dueOn(h, k, S.noSchool, S.offWork) || (h.done || {})[k]) return;
       const at = zoned(k, h.time, tz);
       if (inWin(at)) send(`h:${h.id}:${k}`, h.member, L => ({ title: '✅ ' + h.title, body: M(h.member)?.name || TX[L].task }));
     });
@@ -101,7 +105,7 @@ export function plan(S, tokens, from, now, tz = 'Asia/Dubai') {
     tokens.forEach(tok => {
       const me = M(tok.member), L = TX[tok.lang] ? tok.lang : 'en', lines = []; let tot = 0;
       (S.members || []).filter(m => !me || m.id === me.id).forEach(m => {
-        const left = (S.habits || []).filter(h => h.member === m.id && dueOn(h, k, S.noSchool) && !(h.done || {})[k]);
+        const left = (S.habits || []).filter(h => h.member === m.id && dueOn(h, k, S.noSchool, S.offWork) && !(h.done || {})[k]);
         if (left.length) { tot += left.length; lines.push((me ? '' : m.name + ': ') + left.map(h => h.title).join(', ')); }
       });
       const ap = (S.events || []).filter(e => !me || !evWho(S, e).length || evWho(S, e).includes(me.id))
