@@ -2,7 +2,7 @@ name: Phone reminders
 
 # Send due reminders to phones that turned notifications on.
 # GitHub often starts scheduled runs hours late, so a timer on a Windows PC also starts
-# this job every 5 minutes; see "Phone notifications" in README.md. The schedule is a backup.
+# this job every 5 minutes. When the online sender (online-reminders.yml) is running, this job leaves the reminders to it; see "Phone notifications" in README.md. The schedule is a backup.
 # Free for public repositories. Needs the FIREBASE_SERVICE_ACCOUNT secret
 # (Settings → Secrets and variables → Actions); without it the job does nothing.
 on:

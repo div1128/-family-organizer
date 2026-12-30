@@ -27,11 +27,16 @@ Each phone gets its own person's reminders, plus those for everyone. An event ca
    with only Actions: Read and write, and the family link, to notice changes. Both stay encrypted on that PC. It works while the PC is on, awake and signed in. After a break, reminders
    from the last 3 hours are still sent; GitHub's schedule is the backup. Several timers can run together, because each run only sends what came due since the last one.
    Reminders with a time go out at that minute, because a run waits for anything due before the next one. One added less than about 2 minutes ahead can be a little late.
-4. **Each phone**: open the board, choose who the screen is for, tap "Turn on phone notifications". On an iPhone, add the board to the Home Screen first and open it from there.
+   The timer isn't needed while the online sender (next step) runs, but it can stay as a backup.
+4. **Online sender** (no PC needed): a small program on Cloudflare's free plan looks at the boards at the start of every minute and sends what is due, so a reminder added a minute ahead is on time too.
+   Create a free Cloudflare account (no card), make an API token there from the "Edit Cloudflare Workers" template, and save it as the repository secret `CLOUDFLARE_API_TOKEN`. Then run the "Online reminders" workflow once;
+   it also updates the sender whenever `push/` changes on `main`. The server key from step 2 is copied to Cloudflare as a secret. While the online sender works, the "Phone reminders" workflow stands back and its log says so;
+   if the online sender stops for 3 minutes, that workflow takes over. Both claim each stretch of time before sending, so nothing is sent twice. To stop it, delete the Worker `family-reminders` in Cloudflare and the secret.
+5. **Each phone**: open the board, choose who the screen is for, tap "Turn on phone notifications". On an iPhone, add the board to the Home Screen first and open it from there.
 
 To check delivery, run the "Phone reminders" workflow by hand with the test box ticked: every signed-up phone gets a test notification.
 
-Tests: `node --test push/test.mjs`
+Tests: `node --test push/test.mjs push/online/test.mjs`
 
 Until step 2 of the setup is done, the app runs in "this device only" mode (saved in the browser, no sync).
 

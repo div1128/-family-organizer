@@ -1,0 +1,17 @@
+# The online reminder sender. Put online by .github/workflows/online-reminders.yml; see "Phone notifications" in README.md.
+name = "family-reminders"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false # it has no web address: nobody can call it
+preview_urls = false
+
+[triggers]
+crons = ["* * * * *"]
+
+[[durable_objects.bindings]]
+name = "CLOCK"
+class_name = "Clock"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Clock"]

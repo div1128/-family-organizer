@@ -1,0 +1,55 @@
+name: Online reminders
+
+# Puts the online reminder sender (push/online) on Cloudflare's free plan, and updates it when the push code changes.
+# Needs the CLOUDFLARE_API_TOKEN secret, next to FIREBASE_SERVICE_ACCOUNT; without it this does nothing.
+# This repository's job logs are public: nothing here may print a key or the account's number.
+on:
+  push:
+    branches: [main]
+    paths: ['push/**', '.github/workflows/online-reminders.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: online-reminders
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - id: ready
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"
+          else echo "CLOUDFLARE_API_TOKEN or FIREBASE_SERVICE_ACCOUNT is not saved yet: nothing to do."; fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.yes
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.yes
+        with:
+          node-version: 22
+      - name: Test
+        if: steps.ready.outputs.yes
+        run: node --test push/test.mjs push/online/test.mjs
+      - name: Put online
+        if: steps.ready.outputs.yes
+        run: |
+          api() { curl -sS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' "https://api.cloudflare.com/client/v4/accounts$1" "${@:2}"; }
+          id=$(api '' | jq -r '.result[0].id // empty')
+          if [ -z "$id" ]; then echo "::error::Cloudflare does not accept the token, or it is not for an account. Make a new one from the Edit Cloudflare Workers template."; exit 1; fi
+          echo "::add-mask::$id"
+          # A new account has no workers.dev name yet, and Cloudflare asks for one before the first upload. The sender itself has no address.
+          if [ -z "$(api "/$id/workers/subdomain" | jq -r '.result.subdomain // empty')" ]; then
+            api "/$id/workers/subdomain" -X PUT -d "{\"subdomain\":\"fr-$(openssl rand -hex 6)\"}" | jq -r 'if .success then "Account is ready." else "Could not set a workers.dev name: \([.errors[]?.code])" end'
+          fi
+          umask 077
+          jq -n '{FIREBASE_SERVICE_ACCOUNT: env.FIREBASE_SERVICE_ACCOUNT}' > "$RUNNER_TEMP/secrets.json"
+          CLOUDFLARE_ACCOUNT_ID=$id npx --yes wrangler@4.177.0 deploy --config push/online/wrangler.toml --secrets-file "$RUNNER_TEMP/secrets.json"
+          rm -f "$RUNNER_TEMP/secrets.json"
