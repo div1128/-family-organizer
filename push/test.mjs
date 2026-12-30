@@ -143,3 +143,32 @@ test('monthly and when-needed tasks are only due on their days', () => {
   S.habits[0].wk = [3];
   assert.deepEqual(who(run(S, '12:00')), ['T-any', 'T-omar']);
 });
+
+test('days with no school hide school tasks and show the ones for days off', () => {
+  const lunch = { id: 'l', title: 'Lunch bags', member: 'c', days: [1, 2, 4], time: '07:00', sch: 'on', done: {} };
+  const wash = { id: 'w', title: 'Wash', member: 'c', days: [], on: '', once: true, sch: 'off', done: {} }, off = { [D]: 1, '2026-12-26': 1 };
+  assert.ok(dueOn(lunch, D) && dueOn(lunch, D, {}) && !dueOn(lunch, D, off));
+  assert.ok(!dueOn(wash, D, {}) && dueOn(wash, D, off) && !dueOn(wash, '2026-12-25', off));
+  assert.ok(!dueOn(wash, '2026-12-26', off)); // a Saturday
+  assert.ok(dueOn({ days: [4] }, D, off)); // other tasks stay
+  const S = board({ nudges: ['12:00'], habits: [lunch, wash] });
+  assert.equal(run(S, '07:00').length, 2);
+  assert.match(run(S, '12:00')[0].body, /Lunch bags/);
+  S.noSchool = off;
+  assert.equal(run(S, '07:00').length, 0);
+  assert.ok(run(S, '12:00').length === 2 && run(S, '12:00').every(n => /Wash/.test(n.body) && !/Lunch/.test(n.body)));
+});
+
+test('the app and the reminders agree on which days a task falls', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const rule = html.match(/const wkNo=[\s\S]*?(?=\nconst hj=)/)[0];
+  const app = new Function('S', 'key', 'addD', rule + ';return dueOn');
+  const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const off = { '2027-01-04': 1, '2027-01-08': 1, '2027-01-09': 1 }, due = app({ noSchool: off }, key, addD);
+  const kinds = [{ days: [1, 2, 4] }, { days: [5], wk: [1] }, { days: [1, 5], from: '2027-01-06' }, { days: [0, 5], from: '2027-01-01', alt: true }, { days: [], on: '' }, { days: [], on: '2027-01-05', once: true, done: { '2027-01-06': true } }];
+  for (const h of kinds) for (const sch of ['', 'on', 'off']) for (let i = 0; i < 40; i++) {
+    const d = new Date(2026, 11, 25 + i), t = { ...h, sch };
+    assert.equal(due(t, d), dueOn(t, key(d), off), `${JSON.stringify(t)} ${key(d)}`);
+  }
+});
