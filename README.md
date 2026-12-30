@@ -45,7 +45,6 @@ Home Screen. On the PC with the reminders timer, open the timer file again and t
 
 ## Also included
 - **Prayer times** for UAE cities (or the device's location), calculated on the device, with optional reminders.
-- **Photo slideshow** on the wall screen after a set idle time. Photos stay on that device only.
 - **Install as an app**: `manifest.webmanifest`, icons and `sw.js` let browsers add it to the home screen, full screen, and keep working offline.
 - **Colour themes**.
 - **Grocery approval**: anyone can add groceries, but an item can only be ticked off once a parent approves it with the parent PIN. On the board, a parent ticking an item approves it too. Items added or changed later need approving again. Only a parent can set quantities; everyone else adds items by name.
