@@ -133,6 +133,8 @@ test('monthly and when-needed tasks are only due on their days', () => {
   assert.ok(!wk(1, '2027-01-15') && !wk(1, '2027-01-07'));
   const from = k => dueOn({ days: [0, 1, 2, 3, 4, 5, 6], from: '2027-01-04' }, k);
   assert.ok(!from('2027-01-03') && from('2027-01-04') && from('2027-01-05'));
+  const alt = { days: [5], from: '2027-01-01', alt: true };
+  assert.deepEqual(['2026-12-18', '2027-01-01', '2027-01-08', '2027-01-15', '2027-01-22', '2027-01-29', '2027-02-05', '2027-02-12', '2027-02-26'].map(k => dueOn(alt, k)), [false, true, false, true, false, true, false, true, true]);
   const once = { days: [], on: '2027-01-05', once: true, done: { '2027-01-06': true } };
   assert.deepEqual(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07'].map(k => dueOn(once, k)), [false, true, true, false]);
   assert.ok(!dueOn({ days: [], on: '' }, D) && dueOn({ days: [], on: '2027-01-05', done: { '2027-01-06': true } }, '2027-01-07'));
@@ -164,7 +166,7 @@ test('the app and the reminders agree on which days a task falls', () => {
   const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const off = { '2027-01-04': 1, '2027-01-08': 1, '2027-01-09': 1 }, work = { 'p|2027-01-05': 1, 'p|2027-01-08': 1, 'q|2027-01-04': 1 }, due = app({ noSchool: off, offWork: work }, key, addD);
-  const kinds = [{ days: [1, 2, 4] }, { days: [5], wk: [1] }, { days: [1, 5], from: '2027-01-06' }, { days: [], on: '' }, { days: [], on: '2027-01-05', once: true, done: { '2027-01-06': true } }];
+  const kinds = [{ days: [1, 2, 4] }, { days: [5], wk: [1] }, { days: [1, 5], from: '2027-01-06' }, { days: [0, 5], from: '2027-01-01', alt: true }, { days: [], on: '' }, { days: [], on: '2027-01-05', once: true, done: { '2027-01-06': true } }];
   for (const h of kinds) for (const sch of ['', 'on', 'off']) for (const j of [{}, { job: 'p' }, { job: 'p', eve: true }]) for (let i = 0; i < 40; i++) {
     const d = new Date(2026, 11, 25 + i), t = { ...h, sch, ...j };
     assert.equal(due(t, d), dueOn(t, key(d), off, work), `${JSON.stringify(t)} ${key(d)}`);
