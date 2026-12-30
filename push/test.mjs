@@ -133,6 +133,8 @@ test('monthly and when-needed tasks are only due on their days', () => {
   assert.ok(!wk(1, '2027-01-15') && !wk(1, '2027-01-07'));
   const from = k => dueOn({ days: [0, 1, 2, 3, 4, 5, 6], from: '2027-01-04' }, k);
   assert.ok(!from('2027-01-03') && from('2027-01-04') && from('2027-01-05'));
+  const alt = { days: [5], from: '2027-01-01', alt: true };
+  assert.deepEqual(['2026-12-18', '2027-01-01', '2027-01-08', '2027-01-15', '2027-01-22', '2027-01-29', '2027-02-05', '2027-02-12', '2027-02-26'].map(k => dueOn(alt, k)), [false, true, false, true, false, true, false, true, true]);
   const once = { days: [], on: '2027-01-05', once: true, done: { '2027-01-06': true } };
   assert.deepEqual(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07'].map(k => dueOn(once, k)), [false, true, true, false]);
   assert.ok(!dueOn({ days: [], on: '' }, D) && dueOn({ days: [], on: '2027-01-05', done: { '2027-01-06': true } }, '2027-01-07'));
