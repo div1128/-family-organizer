@@ -441,7 +441,7 @@ const ls={get(k){try{return localStorage.getItem(LK(k))}catch(e){return null}},s
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 /* The parent PIN locks the board, and also approves the groceries (okAsk). With PIN_ON set to false it is only asked for
    when approving, and nothing is locked. The saved PIN (S.pinHash, S.pinSalt) is kept either way. */
-const PIN_ON=true;
+const PIN_ON=false;
 const hasPin=()=>PIN_ON&&!!S.pinHash,needPin=()=>PIN_ON&&(!S.pinHash||isLocked());
 document.body.classList.toggle('nopin',!PIN_ON);
 const PK=()=>'fo-unlock:'+(window.FO_PREFIX||'');
@@ -1599,7 +1599,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check. App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v45';
+window.FO_BUILD = 'v46';
 window.FO_PUSH_ON = true;        // set to false to hide the phone notifications button
 // Optional web push key of your own (Firebase console → Project settings → Cloud Messaging → Web Push certificates). Public by design.
 // While it is empty, Firebase uses its built-in one.
