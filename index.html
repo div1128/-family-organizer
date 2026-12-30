@@ -441,7 +441,7 @@ const ls={get(k){try{return localStorage.getItem(LK(k))}catch(e){return null}},s
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 /* The parent PIN locks the board, and also approves the groceries (okAsk). With PIN_ON set to false it is only asked for
    when approving, and nothing is locked. The saved PIN (S.pinHash, S.pinSalt) is kept either way. */
-const PIN_ON=false;
+const PIN_ON=true;
 const hasPin=()=>PIN_ON&&!!S.pinHash,needPin=()=>PIN_ON&&(!S.pinHash||isLocked());
 document.body.classList.toggle('nopin',!PIN_ON);
 const PK=()=>'fo-unlock:'+(window.FO_PREFIX||'');
@@ -933,7 +933,7 @@ function okAsk(fn){if(okPass()||okOpen())return fn();if(!S.pinHash&&!isPar())ret
 function okGive(ids){okAsk(()=>{const L=S.lists.find(l=>l.id===shopId);if(!L)return;okLeft(L).forEach(i=>{if(ids.includes(i.id))i.ok=okSig(i)});if(!okLeft(L).length)okUntil=0;save(800);flash('✓ '+t('okDone'))})}
 function okDrop(id){if(!okMay())return;const L=S.lists.find(l=>l.id===shopId);if(!L)return;L.items=L.items.filter(i=>i.id!==id);save()}
 /* the current PIN comes first, so that a child can't replace it */
-function pinChange(){const only=isLocked(),set=()=>pinDialog('set',null,{only,sub:t(PIN_ON?'pinSetSub':'okPinS'),title:S.pinHash?t('pinNewT'):''});if(S.pinHash)pinDialog('enter',set,{only,sub:t('pinOld')});else if(isPar())set()}
+function pinChange(){const only=isLocked(),set=()=>pinDialog('set',null,{only,sub:t(PIN_ON?'pinSetSub':'okPinS'),title:S.pinHash?t('pinNewT'):''});if(S.pinHash)pinDialog('enter',set,{only,sub:t('pinOld')});else if(PIN_ON||isPar())set()}
 function drawPin(){const b=$('#chgPin');if(!b)return;b.textContent='🔐 '+t(S.pinHash?'chgPin':'setPin');b.style.display=PIN_ON||isPar()?'':'none'}
 /* short: only the ⏳, for the board, where the bar above the list explains it */
 const okTag=(i,x,short)=>i.done||isOk(i)?'':short?` <span class="okw" role="img" aria-label="${esc(x)}" title="${esc(x)}">⏳</span>`:` <span class="okw">⏳ ${esc(x)}</span>`;
@@ -1405,6 +1405,7 @@ function showWho(){document.querySelector('.wpick')?.remove();const me=ls.get('f
   o.querySelector('h3').textContent=t('whoT');o.querySelector('.mute').textContent=t('whoSub');o.querySelector('.opts button span:last-child').textContent=t('mainBoard');
   if(S.members.length>1){const a=document.createElement('button');a.type='button';a.className='btn arrgo';a.style.justifyContent='center';a.textContent=(needPin()?'🔒 ':'↕ ')+t('arrangeT');a.addEventListener('click',()=>{o.remove();arrange()});o.querySelector('.opts').after(a)}
   if(rmMay()){const a=document.createElement('button');a.type='button';a.className='btn arrgo rmgo';a.style.justifyContent='center';a.textContent=(needPin()?'🔒 ':'🗑 ')+t('removePerson');a.addEventListener('click',()=>{o.remove();rmSheet('')});o.firstElementChild.append(a)}
+  if(PIN_ON||isPar()){const a=document.createElement('button');a.type='button';a.className='btn arrgo pingo';a.style.justifyContent='center';a.textContent='🔐 '+t(S.pinHash?'chgPin':'setPin');a.addEventListener('click',()=>{o.remove();pinChange()});o.firstElementChild.append(a)}
   o.addEventListener('click',e=>{if(e.target===o)o.remove()});document.body.appendChild(o);o.querySelector('[aria-pressed=true]')?.focus()}
 $('#addReward').addEventListener('submit',e=>{e.preventDefault();if(!M($('#rWho').value))return;S.rewards=S.rewards||[];S.rewards.push({id:uid(),member:$('#rWho').value,title:$('#rTitle').value.trim(),cost:Math.max(1,+$('#rCost').value||20),claimed:''});$('#rTitle').value='';save()});
 $('#voiceT').addEventListener('change',e=>{ls.set('fo-voice',e.target.checked?'1':'');if(e.target.checked)say(t('voiceCheers'))});
@@ -1685,7 +1686,7 @@ window.FO_CONFIG = {
 <script>
 window.FO_AI_ON = true;          // set to false to hide the AI helpers
 window.FO_RECAPTCHA_KEY = '';  // Fraud Defense (reCAPTCHA Enterprise) site key for Firebase App Check. App Check paused. Enterprise key to restore later: 6LdKqEcuAAAAACc8x8uTDDNvfxLXoeopY5hvY45S
-window.FO_BUILD = 'v50';
+window.FO_BUILD = 'v51';
 window.FO_PUSH_ON = true;        // set to false to hide the phone notifications button
 // Optional web push key of your own (Firebase console → Project settings → Cloud Messaging → Web Push certificates). Public by design.
 // While it is empty, Firebase uses its built-in one.
